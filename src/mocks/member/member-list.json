@@ -1,0 +1,178 @@
+{
+  "code": "SUCCESS",
+  "data": {
+    "list": [
+      {
+        "member_id": "MEM-000001",
+        "name": "Nguyen An",
+        "phone": "090******1",
+        "email": "member001@example.test",
+        "id_card": "001******001",
+        "gender": "Nam",
+        "seniority": "2 tháng",
+        "joined_status": "JOINED",
+        "joined_date": "20/01/2021"
+      },
+      {
+        "member_id": "MEM-000002",
+        "name": "Tran Binh",
+        "phone": "091******2",
+        "email": "member002@example.test",
+        "id_card": "002******002",
+        "gender": "Nam",
+        "seniority": "6 tháng",
+        "joined_status": "PENDING",
+        "joined_date": "15/03/2021"
+      },
+      {
+        "member_id": "MEM-000003",
+        "name": "Le Huong",
+        "phone": "092******3",
+        "email": "member003@example.test",
+        "id_card": "003******003",
+        "gender": "Nữ",
+        "seniority": "1 năm",
+        "joined_status": "JOINED",
+        "joined_date": "01/06/2020"
+      },
+      {
+        "member_id": "MEM-000004",
+        "name": "Pham Minh",
+        "phone": "093******4",
+        "email": "member004@example.test",
+        "id_card": "004******004",
+        "gender": "Nam",
+        "seniority": "3 năm",
+        "joined_status": "LOCKED",
+        "joined_date": "11/09/2019"
+      },
+      {
+        "member_id": "MEM-000005",
+        "name": "Vo Thanh",
+        "phone": "094******5",
+        "email": "member005@example.test",
+        "id_card": "005******005",
+        "gender": "Nam",
+        "seniority": "8 tháng",
+        "joined_status": "JOINED",
+        "joined_date": "18/11/2022"
+      },
+      {
+        "member_id": "MEM-000006",
+        "name": "Nguyen Mai",
+        "phone": "095******6",
+        "email": "member006@example.test",
+        "id_card": "006******006",
+        "gender": "Nữ",
+        "seniority": "5 năm",
+        "joined_status": "JOINED",
+        "joined_date": "08/08/2018"
+      },
+      {
+        "member_id": "MEM-000007",
+        "name": "Hoang Khoa",
+        "phone": "096******7",
+        "email": "member007@example.test",
+        "id_card": "007******007",
+        "gender": "Nam",
+        "seniority": "10 tháng",
+        "joined_status": "PENDING",
+        "joined_date": "25/12/2023"
+      },
+      {
+        "member_id": "MEM-000008",
+        "name": "Dang Linh",
+        "phone": "097******8",
+        "email": "member008@example.test",
+        "id_card": "008******008",
+        "gender": "Nữ",
+        "seniority": "4 năm",
+        "joined_status": "JOINED",
+        "joined_date": "03/02/2020"
+      },
+      {
+        "member_id": "MEM-000009",
+        "name": "Bui Tuan",
+        "phone": "098******9",
+        "email": "member009@example.test",
+        "id_card": "009******009",
+        "gender": "Nam",
+        "seniority": "7 tháng",
+        "joined_status": "LOCKED",
+        "joined_date": "09/10/2024"
+      },
+      {
+        "member_id": "MEM-000010",
+        "name": "Do Quynh",
+        "phone": "099******0",
+        "email": "member010@example.test",
+        "id_card": "010******010",
+        "gender": "Nữ",
+        "seniority": "2 năm",
+        "joined_status": "JOINED",
+        "joined_date": "30/04/2022"
+      },
+      {
+        "member_id": "MEM-000011",
+        "name": "Pham Long",
+        "phone": "090******11",
+        "email": "member011@example.test",
+        "id_card": "011******011",
+        "gender": "Nam",
+        "seniority": "9 tháng",
+        "joined_status": "PENDING",
+        "joined_date": "14/05/2023"
+      },
+      {
+        "member_id": "MEM-000012",
+        "name": "Le Thu",
+        "phone": "091******12",
+        "email": "member012@example.test",
+        "id_card": "012******012",
+        "gender": "Nữ",
+        "seniority": "6 năm",
+        "joined_status": "JOINED",
+        "joined_date": "07/07/2017"
+      },
+      {
+        "member_id": "MEM-000013",
+        "name": "Nguyen Hai",
+        "phone": "092******13",
+        "email": "member013@example.test",
+        "id_card": "013******013",
+        "gender": "Nam",
+        "seniority": "1 tháng",
+        "joined_status": "JOINED",
+        "joined_date": "01/06/2025"
+      },
+      {
+        "member_id": "MEM-000014",
+        "name": "Tran Ngoc",
+        "phone": "093******14",
+        "email": "member014@example.test",
+        "id_card": "014******014",
+        "gender": "Nữ",
+        "seniority": "2 năm",
+        "joined_status": "LOCKED",
+        "joined_date": "19/09/2021"
+      },
+      {
+        "member_id": "MEM-000015",
+        "name": "Vu Duc",
+        "phone": "094******15",
+        "email": "member015@example.test",
+        "id_card": "015******015",
+        "gender": "Nam",
+        "seniority": "11 tháng",
+        "joined_status": "JOINED",
+        "joined_date": "12/01/2024"
+      }
+    ]
+  },
+  "message": "SUCCESS",
+  "metadata": {
+    "page": 1,
+    "page_size": 10,
+    "total_page": 15
+  }
+}

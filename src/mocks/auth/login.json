@@ -1,0 +1,27 @@
+{
+  "code": "SUCCESS",
+  "data": {
+    "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjb25nbGQ0IiwiaWRDb21wYW55IjoxLCJpc3MiOiJsb3lhbHR5LWluc2lkZS1hcGkiLCJmdWxsTmFtZSI6IkxEQyIsImV4cCI6MTc4NDg3OTYwNiwiaWF0IjoxNzg0ODc3ODA2LCJ1c2VySWQiOjEsImp0aSI6ImQ1NDdmMmE4LTQ0YTktNDM5My05ZDBjLWE1MTM2OGQ1OTI2OSIsInVzZXJuYW1lIjoiY29uZ2xkNCJ9.FVWaY6wXNMBV39mapo_zvr-Za8ZQa-sKwUoZhGbRyHI",
+    "token_type": "Bearer",
+    "expires_in": 1800,
+    "user": {
+      "id": 1,
+      "id_company": 1,
+      "email": "congld4@fpt.com",
+      "username": "congld4",
+      "full_name": "LDC",
+      "is_admin": false,
+      "description": null,
+      "is_active": true,
+      "id_roles": [],
+      "roles": [],
+      "created_at": null,
+      "updated_at": null
+    }
+  },
+  "message": "SUCCESS",
+  "metadata": {
+    "timestamp": "2026-07-24T14:23:26.395077+07:00",
+    "request_id": "7gCFQ42FJI"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "code": "SUCCESS",
+  "data": {
+    "list": [
+      {
+        "code": "ALL",
+        "title": "Tất cả"
+      },
+      {
+        "code": "HI_FPT",
+        "title": "Hi FPT"
+      },
+      {
+        "code": "FPT",
+        "title": "FPT"
+      },
+      {
+        "code": "INSIDE",
+        "title": "Inside"
+      }
+    ]
+  },
+  "message": "SUCCESS",
+  "metadata": {
+    "timestamp": "2026-07-23T16:21:15.772755373+07:00",
+    "request_id": "vrEKkpOwHJ"
+  }
+}
