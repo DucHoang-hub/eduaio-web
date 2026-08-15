@@ -2,7 +2,7 @@ import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import { Avatar, Dropdown, type MenuProps } from 'antd';
 import debounce from 'lodash.debounce';
 
-import LogoFpt from '@/assets/svg/logo-fpt.svg?react';
+import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import { TIME_DELAY } from '@/constants/app.constants';
 import { useAuthStore, usePostAuthLogout } from '@/features/auth';
 
@@ -41,8 +41,8 @@ const AppHeader = () => {
   return (
     <header className="border-b border-gray-100 px-3 fixed top-0 left-0 right-0 z-50 bg-white flex items-center justify-between h-16">
       <section className="flex items-center gap-3">
-        <LogoFpt height={35} width={115} />
-        <span className="uppercase font-semibold">Loyalty management</span>
+        <LogoEdu height={150} width={158} />
+        <span className="uppercase font-semibold">EduAio management</span>
       </section>
 
       <section>

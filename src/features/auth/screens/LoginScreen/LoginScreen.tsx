@@ -1,6 +1,7 @@
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import debounce from 'lodash.debounce';
 
+import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import AppButton from '@/components/AppButton/AppButton';
 import AppMessage from '@/components/AppMessage/AppMessage';
 import {
@@ -38,11 +39,7 @@ const LoginScreen = () => {
             Đăng nhập
           </h1>
 
-          <img
-            src="https://hcmfpt.vn/vnt_upload/about/FPT_Telecom_logo.svg"
-            alt="log-fpt"
-            className="h-7.5"
-          />
+          <LogoEdu height={60} width={160} />
         </div>
 
         <AppForm
