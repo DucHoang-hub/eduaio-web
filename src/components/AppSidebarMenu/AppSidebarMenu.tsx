@@ -3,8 +3,11 @@ import { Menu } from 'antd';
 import { type FC, memo } from 'react';
 import { useLocation } from 'react-router';
 
+import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import { MENU_APP } from '@/constants/menu.constants';
 import { cn } from '@/utils';
+
+import AppButton from '../AppButton/AppButton';
 
 type AppSidebarMenuProps = {
   collapsed: boolean;
@@ -20,15 +23,24 @@ const AppSidebarMenu: FC<AppSidebarMenuProps> = ({
   return (
     <aside
       className={cn(
-        'fixed h-screen border-r border-gray-200 bg-white transition-all duration-300 overflow-hidden z-20',
-        collapsed ? 'w-20.5' : 'w-62.5'
+        'fixed top-0 h-screen border-r border-gray-400 bg-[#DCDCDC] transition-all duration-300 overflow-hidden z-60',
+        collapsed ? 'w-20.5' : 'w-56'
       )}
     >
-      <div
-        className="flex cursor-pointer justify-end p-3"
-        onClick={onToggleCollapse}
-      >
-        {collapsed ? <DoubleRightOutlined /> : <DoubleLeftOutlined />}
+      {!collapsed && (
+        <div className="flex h-26 items-center justify-center border-gray-400 px-3">
+          <LogoEdu height={140} width={158} />
+        </div>
+      )}
+
+      <div className="relative z-10 flex justify-end p-2">
+        <AppButton
+          type="text"
+          icon={collapsed ? <DoubleRightOutlined /> : <DoubleLeftOutlined />}
+          onClick={onToggleCollapse}
+          className="flex items-center justify-center"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        />
       </div>
 
       <Menu
@@ -36,7 +48,7 @@ const AppSidebarMenu: FC<AppSidebarMenuProps> = ({
         items={MENU_APP}
         selectedKeys={[pathname]}
         inlineCollapsed={collapsed}
-        className="border-none!"
+        className="border-none! bg-[#DCDCDC]!"
       />
     </aside>
   );

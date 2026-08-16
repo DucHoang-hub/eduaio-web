@@ -1,6 +1,9 @@
 import {
-  BookOutlined,
+  AuditOutlined,
+  BarChartOutlined,
   DesktopOutlined,
+  SafetyCertificateOutlined,
+  UsergroupAddOutlined,
   UserSwitchOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
@@ -19,8 +22,8 @@ export const MENU_APP: MenuItem[] = [
   },
   {
     key: '/test',
-    label: 'Vận hành chương trình',
-    icon: <BookOutlined />,
+    label: 'Người dùng',
+    icon: <UsergroupAddOutlined />,
     children: [
       {
         key: MemberPaths.MEMBER,
@@ -28,5 +31,20 @@ export const MENU_APP: MenuItem[] = [
         label: <Link to={MemberPaths.MEMBER}>Hội viên</Link>,
       },
     ],
+  },
+  {
+    key: HomePaths.HOME,
+    icon: <SafetyCertificateOutlined />,
+    label: <Link to={HomePaths.HOME}>Phân quyền</Link>,
+  },
+  {
+    key: HomePaths.HOME,
+    icon: <AuditOutlined />,
+    label: <Link to={HomePaths.HOME}>Nhật ký hoạt động</Link>,
+  },
+  {
+    key: HomePaths.HOME,
+    icon: <BarChartOutlined />,
+    label: <Link to={HomePaths.HOME}>Báo cáo hệ thống</Link>,
   },
 ];
