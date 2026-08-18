@@ -9,8 +9,11 @@ import {
 import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
+import { ActivityPaths } from '@/features/activity/constants/activity.paths';
 import { HomePaths } from '@/features/home';
 import { MemberPaths } from '@/features/member/constants/member.paths';
+import { PermissionPaths } from '@/features/permission/constants/permission.paths';
+import { ReportPaths } from '@/features/report/constants/report.paths';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -21,7 +24,7 @@ export const MENU_APP: MenuItem[] = [
     label: <Link to={HomePaths.HOME}>Trang chủ</Link>,
   },
   {
-    key: '/test',
+    key: 'users',
     label: 'Người dùng',
     icon: <UsergroupAddOutlined />,
     children: [
@@ -33,18 +36,18 @@ export const MENU_APP: MenuItem[] = [
     ],
   },
   {
-    key: HomePaths.HOME,
+    key: PermissionPaths.PERMISSION,
     icon: <SafetyCertificateOutlined />,
-    label: <Link to={HomePaths.HOME}>Phân quyền</Link>,
+    label: <Link to={PermissionPaths.PERMISSION}>Phân quyền</Link>,
   },
   {
-    key: HomePaths.HOME,
+    key: ActivityPaths.ACTIVITY,
     icon: <AuditOutlined />,
-    label: <Link to={HomePaths.HOME}>Nhật ký hoạt động</Link>,
+    label: <Link to={ActivityPaths.ACTIVITY}>Nhật ký hoạt động</Link>,
   },
   {
-    key: HomePaths.HOME,
+    key: ReportPaths.REPORT,
     icon: <BarChartOutlined />,
-    label: <Link to={HomePaths.HOME}>Báo cáo hệ thống</Link>,
+    label: <Link to={ReportPaths.REPORT}>Báo cáo hệ thống</Link>,
   },
 ];

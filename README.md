@@ -1,6 +1,6 @@
-# Loyalty Management - Inside FE
+# EduAoi Management - Inside FE
 
-Dự án quản lý loyalty được xây dựng với React + TypeScript + Vite, sử dụng Ant Design cho UI components và TanStack Query để quản lý state server.
+Dự án quản lý EduAoi được xây dựng với React + TypeScript + Vite, sử dụng Ant Design cho UI components và TanStack Query để quản lý state server.
 
 ## 📋 Yêu cầu hệ thống
 
