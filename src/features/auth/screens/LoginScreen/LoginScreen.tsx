@@ -39,8 +39,10 @@ const LoginScreen = () => {
   }, TIME_DELAY);
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-gragradient-to-br from-slate-100 via-gray-50 ro-teal-50/30 p-6">
-      <div className="flex flex-1 items-center justify-center">
+    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#f4f7f9] p-6">
+      <div className="pointer-events-none absolute -top-32 -left-32 h-[500px] w-[550px] rounded-full bg-[#94a3b8]/60 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-[600px] w-[600px] rounded-full bg-[#6ee7b7]/60 blur-[110px]" />
+      <div className="relative z-10 flex flex-1 items-center justify-center">
         <div className="flex w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl">
           <div className="relative hidden w-5/12 flex-col justify-between bg-[#132c4e] p-10 text-white md:flex">
             <div>
@@ -68,8 +70,8 @@ const LoginScreen = () => {
           </div>
 
           <div className="flex flex-1 flex-col justify-center p-8 md:p-12">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+            <div className="mb-8">
+              <h1 className="text-4xl font-bold text-gray-900">
                 Chào mừng trở lại
               </h1>
             </div>
@@ -79,12 +81,12 @@ const LoginScreen = () => {
               onFinish={handleSubmitForm}
               schema={authLoginSchema}
               initialValues={initAuthLoginValues}
-              className="mt-6 space-y-4"
+              className="mt-6 flex flex-col gap-5"
             >
               <FormField
                 label={
                   <span className="text-xs font-semibold text-gray-600 tracking-wide">
-                    EMAIL
+                    Username or Email
                   </span>
                 }
                 name="email"
@@ -100,7 +102,7 @@ const LoginScreen = () => {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-semibold text-gray-600 tracking-wide">
-                    MẬT KHẨU
+                    Password
                   </span>
                 </div>
                 <FormField name="password" noStyle>

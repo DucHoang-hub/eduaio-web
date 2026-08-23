@@ -6,6 +6,7 @@ import {
 } from '@ant-design/icons';
 import { Avatar, Dropdown, type MenuProps } from 'antd';
 import debounce from 'lodash.debounce';
+import { useNavigate } from 'react-router';
 
 import { TIME_DELAY } from '@/constants/app.constants';
 import { useAuthStore, usePostAuthLogout } from '@/features/auth';
@@ -16,6 +17,7 @@ type AppHeaderProps = {
 };
 
 const AppHeader = ({ collapsed }: AppHeaderProps) => {
+  const navigate = useNavigate();
   const { logout, user } = useAuthStore();
   const { mutate: postAuthLogout } = usePostAuthLogout();
 
@@ -58,11 +60,19 @@ const AppHeader = ({ collapsed }: AppHeaderProps) => {
         <span className="font-semibold">EduAio Management</span>
       </section>
 
-      <section>
+      <section className="flex items-center gap-6 justify-end pr-6">
+        <QuestionCircleOutlined
+          className="cursor-pointer hover:opacity-75 transition-opacity"
+          style={{ fontSize: '24px' }}
+          onClick={() => navigate('/question')}
+        />
+        <BellOutlined
+          className="cursor-pointer hover:opacity-75 transition-opacity"
+          style={{ fontSize: '24px' }}
+          onClick={() => navigate('/notify')}
+        />
         <Dropdown menu={{ items }} placement="bottomLeft" trigger={['click']}>
-          <div className="flex items-center gap-10 cursor-pointer justify-end pr-6">
-            <QuestionCircleOutlined style={{ fontSize: '24px' }} />
-            <BellOutlined style={{ fontSize: '24px' }} />
+          <div className="flex items-center gap-3 cursor-pointer">
             <Avatar />
             <span>{user?.fullName}</span>
           </div>
