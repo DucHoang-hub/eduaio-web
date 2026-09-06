@@ -1,27 +1,32 @@
 import type { FormInstance } from 'antd';
-import type { Rule } from 'antd/es/form';
-import { type AnyObjectSchema, string, ValidationError } from 'yup';
+import { type AnyObjectSchema, reach, string, ValidationError } from 'yup';
 
 export const createYupRule = (
   schema: AnyObjectSchema,
   form: FormInstance,
   path: string
-): Rule => ({
+) => ({
   async validator() {
+    const values = form.getFieldsValue(true);
+
     try {
-      const fields = schema.describe().fields;
+      reach(schema, path, values); // cần truyền value để resolve đúng nhánh .when()/.lazy()
+    } catch {
+      return Promise.resolve(); // path này không do yup quản lý -> bỏ qua
+    }
 
-      if (!(path in fields)) {
-        return Promise.resolve();
-      }
-
-      await schema.validateAt(path, form.getFieldsValue(true));
-
+    try {
+      await schema.validateAt(path, values);
       return Promise.resolve();
     } catch (error) {
-      const yupError = error as ValidationError;
-
-      return Promise.reject(yupError.message);
+      if (error instanceof ValidationError) {
+        // eslint-disable-next-line no-console
+        console.table([
+          {
+            yupPath: error.path,
+          },
+        ]);
+      }
     }
   },
 });

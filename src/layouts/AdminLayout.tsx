@@ -5,7 +5,7 @@ import AppHeader from '@/components/AppHeader/AppHeader';
 import AppSidebarMenu from '@/components/AppSidebarMenu/AppSidebarMenu';
 import { cn } from '@/utils/cn';
 
-const DefaultLayout = () => {
+const AdminLayout = () => {
   const [collapsed, setCollapsed] = useState<boolean>(false);
   return (
     <div id="default-layout" className="min-h-screen">
@@ -28,4 +28,4 @@ const DefaultLayout = () => {
   );
 };
 
-export default DefaultLayout;
+export default AdminLayout;

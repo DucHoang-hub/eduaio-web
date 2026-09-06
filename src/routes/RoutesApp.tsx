@@ -4,14 +4,14 @@ import { useRoutes } from 'react-router';
 
 import AuthGuard from '@/features/auth/components/AuthGuard/AuthGuard';
 import GuestGuard from '@/features/auth/components/GuestGuard/GuestGuard';
-import DefaultLayout from '@/layouts/DefaultLayout';
+import AdminLayout from '@/layouts/AdminLayout';
 import { LIST_ROUTES } from '@/routes/routes.config';
 import type { RouteItemDef } from '@/types/routes.types';
 
 const NotFound = lazy(() => import('@/components/NotFound/NotFound'));
 
 const createRoute = (route: RouteItemDef) => {
-  const Layout = route.layout ?? DefaultLayout;
+  const Layout = route.layout ?? AdminLayout;
   const Page = route.Component ?? NotFound;
 
   return {

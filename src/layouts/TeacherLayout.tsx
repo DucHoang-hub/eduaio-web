@@ -1,11 +1,11 @@
 import { Outlet } from 'react-router';
 
-const BlankLayout = () => {
+const TeacherLayout = () => {
   return (
-    <div id="blank-layout">
+    <div id="teach-layout">
       <Outlet />
     </div>
   );
 };
 
-export default BlankLayout;
+export default TeacherLayout;

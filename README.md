@@ -86,8 +86,10 @@ src/
 ├── helpers/               # Helper functions - business logic
 ├── hooks/                 # Custom hooks tiện ích
 ├── layouts/               # Layout components
-│   ├── DefaultLayout.tsx  # Layout mặc định
+│   ├── AdminLayout.tsx    # Layout cho admin
 │   └── AuthLayout.tsx     # Layout cho auth pages
+│   ├── TeacherLayout.tsx  # Layout cho teacher
+│   └── StudentLayout.tsx  # Layout cho student
 ├── routes/                # Cấu hình routes chính
 │   └── RoutesApp.tsx
 ├── schemas/               # Common schemas và Yup utilities
