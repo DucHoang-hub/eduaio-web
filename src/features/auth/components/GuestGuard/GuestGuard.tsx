@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router';
 
-import { HomePaths } from '@/features/home';
+import { HomePaths } from '@/features/admin/home';
 
 import { useAuthStore } from '../../stores/auth.store';
 

@@ -9,11 +9,11 @@ import {
 import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
-import { ActivityPaths } from '@/features/activity/constants/activity.paths';
-import { HomePaths } from '@/features/home';
-import { MemberPaths } from '@/features/member/constants/member.paths';
-import { PermissionPaths } from '@/features/permission/constants/permission.paths';
-import { ReportPaths } from '@/features/report/constants/report.paths';
+import { ActivityPaths } from '@/features/admin/activity/constants/activity.paths';
+import { HomePaths } from '@/features/admin/home';
+import { MemberPaths } from '@/features/admin/member/constants/member.paths';
+import { PermissionPaths } from '@/features/admin/permission/constants/permission.paths';
+import { ReportPaths } from '@/features/admin/report/constants/report.paths';
 
 type MenuItem = Required<MenuProps>['items'][number];
 

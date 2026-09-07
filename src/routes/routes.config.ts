@@ -1,11 +1,11 @@
 import { lazy } from 'react';
 
-import { ACTIVITY_ROUTES } from '@/features/activity';
+import { ACTIVITY_ROUTES } from '@/features/admin/activity';
+import { HOME_ROUTES } from '@/features/admin/home';
+import { MEMBER_ROUTES } from '@/features/admin/member';
+import { PERMISSION_ROUTES } from '@/features/admin/permission';
+import { REPORT_ROUTES } from '@/features/admin/report';
 import { AUTH_ROUTES } from '@/features/auth';
-import { HOME_ROUTES } from '@/features/home';
-import { MEMBER_ROUTES } from '@/features/member';
-import { PERMISSION_ROUTES } from '@/features/permission';
-import { REPORT_ROUTES } from '@/features/report';
 import type { RouteItemDef } from '@/types/routes.types';
 
 const NOTIFY_ROUTE: RouteItemDef = {
