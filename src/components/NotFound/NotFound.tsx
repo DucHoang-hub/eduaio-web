@@ -2,7 +2,7 @@ import { Result } from 'antd';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
-import { HomePaths } from '@/features/home';
+import { HomePaths } from '@/features/admin/home';
 
 const NotFound = () => {
   const navigate = useNavigate();

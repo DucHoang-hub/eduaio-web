@@ -5,6 +5,7 @@ import {
   MailOutlined,
 } from '@ant-design/icons';
 import debounce from 'lodash.debounce';
+import { Link } from 'react-router';
 
 import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import AppButton from '@/components/AppButton/AppButton';
@@ -22,8 +23,8 @@ import { TIME_DELAY } from '@/constants/app.constants';
 
 import InfoCard from '../../components/InfoCard/InfoCard';
 import {
-  authLoginSchema,
   type AuthLoginValues,
+  authSchema,
   initAuthLoginValues,
 } from '../../schemas/auth.schemas';
 import { usePostAuthLogin } from '../../services/auth.services';
@@ -79,7 +80,7 @@ const LoginScreen = () => {
             <AppForm
               form={form}
               onFinish={handleSubmitForm}
-              schema={authLoginSchema}
+              schema={authSchema}
               initialValues={initAuthLoginValues}
               className="mt-6 flex flex-col gap-5"
             >
@@ -119,6 +120,14 @@ const LoginScreen = () => {
                 >
                   Quên mật khẩu?
                 </a>
+                <p className="mt-6 text-center text-xs text-gray-500">
+                  <Link
+                    to="/register"
+                    className="font-semibold text-gray-900 hover:underline"
+                  >
+                    Đăng ký tài khoản
+                  </Link>
+                </p>
               </div>
 
               <div className="flex items-center pt-1">

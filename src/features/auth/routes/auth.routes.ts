@@ -14,4 +14,13 @@ const LOGIN_SCREEN: RouteItemDef = {
   layout: AuthLayout,
 };
 
-export const AUTH_ROUTES = [LOGIN_SCREEN];
+const REGISTER_SCREEN: RouteItemDef = {
+  id: 'REGISTER',
+  path: AuthPaths.REGISTER,
+  Component: lazy(
+    () => import('@/features/auth/screens/RegisterScreen/RegisterScreen')
+  ),
+  layout: AuthLayout,
+};
+
+export const AUTH_ROUTES = [LOGIN_SCREEN, REGISTER_SCREEN];

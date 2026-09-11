@@ -1,6 +1,9 @@
 import type MockAdapter from 'axios-mock-adapter';
 
-import { MEMBER_ENDPOINT_OPERATION, MemberEndpoints } from '@/features/member';
+import {
+  MEMBER_ENDPOINT_OPERATION,
+  MemberEndpoints,
+} from '@/features/admin/member';
 
 import channelOptions from './channel-options.json';
 import joinedStatusOptions from './joined-status-options.json';

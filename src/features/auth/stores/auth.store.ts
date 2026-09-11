@@ -26,7 +26,8 @@ export const useAuthStore = create<AuthState>()(
         set({
           user: user.user,
           accessToken: user.accessToken,
-          role: user.user.roles[0]?.code ?? null,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          role: (user.user as any)?.role ?? user.user.roles?.[0]?.code ?? null,
           isAuthenticated: true,
         }),
       logout: () => {
