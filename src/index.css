@@ -48,3 +48,9 @@
     box-shadow: var(--shadow-card-hover);
   }
 }
+
+.auth-page {
+  @apply relative isolate flex min-h-screen flex-col justify-between overflow-hidden bg-[#f4f7f9] p-6;
+  @apply before:pointer-events-none before:absolute before:-top-32 before:-left-32 before:h-[500px] before:w-[550px] before:rounded-full before:bg-[#94a3b8]/60 before:blur-[100px] before:content-[''];
+  @apply after:pointer-events-none after:absolute after:-right-32 after:-bottom-32 after:h-[600px] after:w-[600px] after:rounded-full after:bg-[#6ee7b7]/60 after:blur-[110px] after:content-[''];
+}

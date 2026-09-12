@@ -1,6 +1,7 @@
 import {
   ArrowRightOutlined,
   BankOutlined,
+  GoogleOutlined,
   IdcardOutlined,
   LineChartOutlined,
   LockOutlined,
@@ -12,10 +13,10 @@ import {
 } from '@ant-design/icons';
 import debounce from 'lodash.debounce';
 import { useState } from 'react';
-import { Link } from 'react-router';
 
 import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import AppButton from '@/components/AppButton/AppButton';
+import AppLinkButton from '@/components/AppLinkButton/AppLinkButton';
 import AppMessage from '@/components/AppMessage/AppMessage';
 import {
   AppForm,
@@ -28,6 +29,8 @@ import {
 } from '@/components/Form';
 import { TIME_DELAY } from '@/constants/app.constants';
 
+import AuthFooter from '../../components/AuthFooter/AuthFooter';
+import { AuthPaths } from '../../constants/auth.paths';
 import {
   type AuthLoginValues,
   authSchema,
@@ -47,24 +50,15 @@ const RegisterScreen = () => {
   }, TIME_DELAY);
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#f4f7f9] p-6">
-      <div className="pointer-events-none absolute -top-32 -left-32 h-[500px] w-[550px] rounded-full bg-[#94a3b8]/60 blur-[100px]" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-[600px] w-[600px] rounded-full bg-[#6ee7b7]/60 blur-[110px]" />
-
+    <div className="relative flex w-full flex-1 flex-col justify-between px-6">
       <div className="relative z-10 flex flex-1 items-center justify-center py-4">
         <div className="flex w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl">
           <div className="relative hidden w-5/12 flex-col justify-between bg-[#132c4e] p-10 text-white md:flex">
             <div>
-              <div className="flex items-center gap-2">
-                <LogoEdu
-                  height={32}
-                  width={32}
-                  className="text-white fill-current"
-                />
-                <span className="text-2xl font-bold tracking-tight">
-                  EduSync AI
-                </span>
-              </div>
+              <LogoEdu
+                aria-label="EduAio"
+                className="mx-auto block h-auto w-44 max-w-full"
+              />
 
               <h2 className="mt-8 text-2xl font-bold leading-snug">
                 Bắt đầu hành trình giáo dục thông minh với EduSync AI.
@@ -140,14 +134,9 @@ const RegisterScreen = () => {
           </div>
 
           <div className="flex flex-1 flex-col justify-center p-8 md:p-12">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">
-                Tạo tài khoản mới
-              </h1>
-              <p className="mt-1 text-xs text-gray-500">
-                Điền thông tin bên dưới để bắt đầu trải nghiệm hệ thống
-              </p>
-            </div>
+            <h1 className="text-center text-3xl font-bold text-gray-900">
+              Tạo tài khoản mới
+            </h1>
 
             <div className="mt-6 flex flex-col gap-1.5">
               <span className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
@@ -198,95 +187,65 @@ const RegisterScreen = () => {
               className="mt-4 flex flex-col gap-3.5"
             >
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
-                  Họ và tên
-                </label>
-                <FormField name="fullName" className="!mb-0">
+                <FormField label="Họ và tên" name="fullName">
                   <InputField
                     placeholder="Nguyễn Văn A"
                     prefix={<UserOutlined className="text-gray-400 mr-1" />}
                     size="large"
-                    className="rounded-lg !bg-gray-50/60"
                   />
                 </FormField>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
-                    Email
-                  </label>
-                  <FormField name="email" className="!mb-0">
-                    <InputField
-                      placeholder="ten@university.edu.vn"
-                      prefix={<MailOutlined className="text-gray-400 mr-1" />}
-                      size="large"
-                      className="rounded-lg !bg-gray-50/60"
-                    />
-                  </FormField>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
-                    Mã định danh
-                  </label>
-                  <FormField name="identifier" className="!mb-0">
-                    <InputField
-                      placeholder="Mã SV / GV / SĐT"
-                      prefix={<IdcardOutlined className="text-gray-400 mr-1" />}
-                      size="large"
-                      className="rounded-lg !bg-gray-50/60"
-                    />
-                  </FormField>
-                </div>
+                <FormField label="Email" name="email">
+                  <InputField
+                    placeholder="ten@university.edu.vn"
+                    prefix={<MailOutlined className="text-gray-400 mr-1" />}
+                    size="large"
+                    autoComplete="nope"
+                  />
+                </FormField>
+                <FormField label="Mã định danh" name="identifier">
+                  <InputField
+                    placeholder="Mã SV / GV / SĐT"
+                    prefix={<IdcardOutlined className="text-gray-400 mr-1" />}
+                    size="large"
+                  />
+                </FormField>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
-                    Mật khẩu
-                  </label>
-                  <FormField name="password" className="!mb-0">
-                    <InputPasswordField
-                      placeholder="••••••••"
-                      prefix={<LockOutlined className="text-gray-400 mr-1" />}
-                      size="large"
-                      className="rounded-lg !bg-gray-50/60"
-                    />
-                  </FormField>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
-                    Xác nhận MK
-                  </label>
-                  <FormField name="confirmPassword" className="!mb-0">
-                    <InputPasswordField
-                      placeholder="••••••••"
-                      prefix={<LockOutlined className="text-gray-400 mr-1" />}
-                      size="large"
-                      className="rounded-lg !bg-gray-50/60"
-                    />
-                  </FormField>
-                </div>
+                <FormField label="Mật khẩu" name="password">
+                  <InputPasswordField
+                    placeholder="••••••••"
+                    prefix={<LockOutlined className="text-gray-400 mr-1" />}
+                    size="large"
+                  />
+                </FormField>
+                <FormField label="Xác nhận mật khẩu" name="confirmPassword">
+                  <InputPasswordField
+                    placeholder="••••••••"
+                    prefix={<LockOutlined className="text-gray-400 mr-1" />}
+                    size="large"
+                  />
+                </FormField>
               </div>
 
-              <div className="flex items-start pt-1">
-                <CheckboxField
-                  name="agreeTerms"
-                  className="text-xs text-gray-500"
-                >
-                  Tôi đồng ý với{' '}
-                  <a href="#terms" className="text-slate-800 underline">
-                    Điều khoản dịch vụ
-                  </a>{' '}
-                  và{' '}
-                  <a href="#privacy" className="text-slate-800 underline">
-                    Chính sách bảo mật
-                  </a>{' '}
-                  của EduSync AI.
-                </CheckboxField>
-              </div>
+              <CheckboxField
+                name="agreeTerms"
+                className="text-xs text-gray-500"
+              >
+                Tôi đồng ý với
+                <AppLinkButton type="link" to={AuthPaths.REGISTER}>
+                  Điều khoản dịch vụ
+                </AppLinkButton>
+                và
+                <AppLinkButton type="link" to={AuthPaths.REGISTER}>
+                  Chính sách bảo mật
+                </AppLinkButton>
+                của EduSync AI.
+              </CheckboxField>
 
-              {/* Nút Đăng ký */}
               <FormAction className="!mt-2">
                 <AppButton
                   type="primary"
@@ -294,7 +253,6 @@ const RegisterScreen = () => {
                   loading={isPending}
                   block
                   size="large"
-                  className="flex items-center justify-center gap-2 !h-11 !rounded-lg !bg-[#0f2848] hover:!bg-[#173a66]"
                 >
                   <span className="font-semibold">Đăng ký tài khoản</span>
                   <ArrowRightOutlined />
@@ -312,51 +270,20 @@ const RegisterScreen = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-              >
-                <img
-                  src="https://www.svgrepo.com/show/475656/google-color.svg"
-                  alt="Google"
-                  className="h-4 w-4"
-                />
-                Google
-              </button>
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-              >
-                <BankOutlined className="text-base text-gray-700" />
-                SSO Trường
-              </button>
+              <AppButton icon={<GoogleOutlined />}>Google</AppButton>
+              <AppButton icon={<BankOutlined />}>SSO Trường</AppButton>
             </div>
 
             <p className="mt-6 text-center text-xs text-gray-500">
-              Đã có tài khoản?{' '}
-              <Link
-                to="/login"
-                className="font-semibold text-gray-900 hover:underline"
-              >
+              Đã có tài khoản?
+              <AppLinkButton type="link" to={AuthPaths.LOGIN}>
                 Đăng nhập ngay
-              </Link>
+              </AppLinkButton>
             </p>
           </div>
         </div>
       </div>
-
-      <footer className="mt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-gray-500">
-        <a href="#terms" className="hover:underline">
-          Điều khoản dịch vụ
-        </a>
-        <a href="#privacy" className="hover:underline">
-          Chính sách bảo mật
-        </a>
-        <a href="#help" className="hover:underline">
-          Trung tâm dịch vụ
-        </a>
-        <span>@2026 EduAio AI Team</span>
-      </footer>
+      <AuthFooter />
     </div>
   );
 };
