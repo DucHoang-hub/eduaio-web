@@ -27,6 +27,9 @@
 
   --spacing-20_5: 5.125rem;
   --spacing-62_5: 15.625rem;
+
+  --font-inter: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-jetbrains: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 @utility card-base {

@@ -4,16 +4,15 @@ import {
   DesktopOutlined,
   SafetyCertificateOutlined,
   UsergroupAddOutlined,
-  UserSwitchOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
 import { ActivityPaths } from '@/features/admin/activity/constants/activity.paths';
 import { HomePaths } from '@/features/admin/home';
-import { MemberPaths } from '@/features/admin/member/constants/member.paths';
 import { PermissionPaths } from '@/features/admin/permission/constants/permission.paths';
 import { ReportPaths } from '@/features/admin/report/constants/report.paths';
+import { UserPaths } from '@/features/admin/user/constants/user.paths';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -25,15 +24,8 @@ export const MENU_APP: MenuItem[] = [
   },
   {
     key: 'users',
-    label: 'Người dùng',
+    label: <Link to={UserPaths.USER}>Người dùng</Link>,
     icon: <UsergroupAddOutlined />,
-    children: [
-      {
-        key: MemberPaths.MEMBER,
-        icon: <UserSwitchOutlined />,
-        label: <Link to={MemberPaths.MEMBER}>Hội viên</Link>,
-      },
-    ],
   },
   {
     key: PermissionPaths.PERMISSION,

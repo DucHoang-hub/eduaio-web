@@ -1,38 +1,28 @@
-import AppPage from '@/components/AppPage/AppPage';
-
-import OnlineTeacher from '../components/OnlineTeacher/OnlineTeacher';
+import DepartmentAllocation from '../components/DepartmentAllocation/DepartmentAllocation';
+import HomeHeader from '../components/HomeHeader/HomeHeader';
+import HourlyChart from '../components/HourlyChart/HourlyChart';
+import KpiCards from '../components/KpiCards/KpiCards';
 import RecentActivities from '../components/RecentActivities/RecentActivities';
-import ServerPerformance from '../components/ServerPerformance/ServerPerformance';
-import SystemHealth from '../components/SystemHealth/SystemHealth';
-import TotalStudent from '../components/TotalStudent/TotalStudent';
+import ServerHealth from '../components/ServerHealth/ServerHealth';
+import UtilityBar from '../components/UtilityBar/UtilityBar';
 
 const HomeScreen = () => {
   return (
-    <AppPage titlePage="" hiddenBackPage>
-      <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Tổng quan hệ thống
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Giám sát sức khỏe nền tảng và hoạt động của người dùng.
-          </p>
+    <div className="font-inter flex flex-col gap-6">
+      <HomeHeader />
+      <KpiCards />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="flex flex-col gap-6 xl:col-span-8">
+          <HourlyChart />
+          <DepartmentAllocation />
         </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <TotalStudent />
-          <OnlineTeacher />
-          <SystemHealth />
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <ServerPerformance />
-          </div>
+        <div className="flex flex-col gap-6 xl:col-span-4">
+          <ServerHealth />
           <RecentActivities />
         </div>
       </div>
-    </AppPage>
+      <UtilityBar />
+    </div>
   );
 };
 

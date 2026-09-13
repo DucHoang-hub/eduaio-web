@@ -2,9 +2,9 @@ import { lazy } from 'react';
 
 import { ACTIVITY_ROUTES } from '@/features/admin/activity';
 import { HOME_ROUTES as ADMIN_HOME_ROUTES } from '@/features/admin/home';
-import { MEMBER_ROUTES } from '@/features/admin/member';
 import { PERMISSION_ROUTES } from '@/features/admin/permission';
 import { REPORT_ROUTES } from '@/features/admin/report';
+import { USER_ROUTES } from '@/features/admin/user';
 import { AUTH_ROUTES } from '@/features/auth';
 import { STUDENT_HOME_ROUTES } from '@/features/students/home';
 import { TEACHER_HOME_ROUTES } from '@/features/teachers/home';
@@ -26,7 +26,7 @@ const QUESTION_ROUTE: RouteItemDef = {
 
 const ADMIN_ROUTES: RouteItemDef[] = [
   ...ADMIN_HOME_ROUTES,
-  ...MEMBER_ROUTES,
+  ...USER_ROUTES,
   ...PERMISSION_ROUTES,
   ...ACTIVITY_ROUTES,
   ...REPORT_ROUTES,

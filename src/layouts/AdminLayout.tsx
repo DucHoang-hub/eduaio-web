@@ -17,7 +17,7 @@ const AdminLayout = () => {
         />
         <section
           className={cn(
-            'flex-1 py-4 px-6 bg-[#f9fafb] transition-all duration-300',
+            'flex-1 py-4 px-6 bg-[#F7FAFC] transition-all duration-300',
             collapsed ? 'ml-20.5' : 'ml-62.5'
           )}
         >

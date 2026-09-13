@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "Framelink MCP for Figma": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "figma-developer-mcp", "--figma-api-key=figd_sD-Rg_sJgkN1QJ2sCK6zeM_rhAb2iChsFVgO85Iw", "--stdio"]
+    }
+  }
+}
