@@ -7,14 +7,14 @@ import { MemberPaths } from '../constants';
 const MEMBER_LIST_SCREEN: RouteItemDef = {
   id: 'MEMBER_LIST',
   path: MemberPaths.MEMBER,
-  Component: lazy(() => import('@/features/member/screens/MemberListScreen')),
+  Component: lazy(() => import('../screens/MemberListScreen')),
   auth: true,
 };
 
 const MEMBER_DETAIL_SCREEN: RouteItemDef = {
   id: 'MEMBER_DETAIL',
   path: MemberPaths.MEMBER_DETAIL,
-  Component: lazy(() => import('@/features/member/screens/MemberDetailScreen')),
+  Component: lazy(() => import('../screens/MemberDetailScreen')),
   auth: true,
 };
 

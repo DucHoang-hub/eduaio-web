@@ -6,6 +6,7 @@ import {
   MailOutlined,
 } from '@ant-design/icons';
 import debounce from 'lodash.debounce';
+import { useNavigate } from 'react-router';
 
 import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import AppButton from '@/components/AppButton/AppButton';
@@ -31,13 +32,23 @@ import {
   initAuthLoginValues,
 } from '../../schemas/auth.schemas';
 import { usePostAuthLogin } from '../../services/auth.services';
+import {
+  extractUserRoles,
+  getDefaultPathForRole,
+} from '../../stores/auth.store';
 
 const LoginScreen = () => {
+  const navigate = useNavigate();
   const [form] = useForm();
   const { mutate: postAuthLogin, isPending } = usePostAuthLogin();
 
   const handleSubmitForm = debounce((values: AuthLoginValues) => {
     postAuthLogin(values, {
+      onSuccess: data => {
+        const { role } = extractUserRoles(data.user);
+        const targetPath = getDefaultPathForRole(role);
+        navigate(targetPath, { replace: true });
+      },
       onError: error => AppMessage.error(error.message),
     });
   }, TIME_DELAY);

@@ -7,9 +7,7 @@ import { PermissionPaths } from '../constants';
 const PERMISSION_LIST_SCREEN: RouteItemDef = {
   id: 'MEMBER_LIST',
   path: PermissionPaths.PERMISSION,
-  Component: lazy(
-    () => import('@/features/permission/screens/ListPermissionScreen')
-  ),
+  Component: lazy(() => import('../screens/ListPermissionScreen')),
   auth: true,
 };
 

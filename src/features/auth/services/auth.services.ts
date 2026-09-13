@@ -8,7 +8,6 @@ import {
   postAuthLoginApi,
   postAuthLogoutApi,
   useAuthStore,
-  type UserProfile,
 } from '../';
 
 export const usePostAuthLogin = () => {
@@ -33,12 +32,21 @@ export const usePostAuthLogout = () => {
   });
 };
 
-export const useGetByUser = (options?: QueryHookOptions<UserProfile>) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const useGetByUser = (options?: QueryHookOptions<any>) => {
   return useQuery({
     queryKey: ['getByUserApi'],
     queryFn: async () => {
       const res = await getByUserApi();
-      return res.data.data;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rawData = (res.data as any)?.data ?? res.data;
+      if (rawData) {
+        useAuthStore.setState(prev => ({
+          role: rawData.role ?? prev.role,
+          user: { ...prev.user, ...rawData },
+        }));
+      }
+      return rawData;
     },
     ...options,
   });

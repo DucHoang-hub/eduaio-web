@@ -7,7 +7,7 @@ import { ActivityPaths } from '../constants';
 const ACTIVITY_LIST_SCREEN: RouteItemDef = {
   id: 'MEMBER_LIST',
   path: ActivityPaths.ACTIVITY,
-  Component: lazy(() => import('@/features/activity/screens/ActivityScreen')),
+  Component: lazy(() => import('../screens/ActivityScreen')),
   auth: true,
 };
 

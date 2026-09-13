@@ -4,4 +4,5 @@ import type { RouteObject } from 'react-router';
 export type RouteItemDef = RouteObject & {
   layout?: ComponentType;
   auth?: boolean;
+  roles?: string[];
 };

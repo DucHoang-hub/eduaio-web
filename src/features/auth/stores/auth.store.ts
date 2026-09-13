@@ -1,14 +1,45 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { ROLE_DEFAULT_PATH } from '@/constants/path.constants';
 import type { AuthLoginResponse, UserDetail, UserRole } from '@/features/auth';
 
 export type Role = UserRole['code'];
+
+export const extractUserRoles = (
+  user: UserDetail | null
+): { role: Role | null; roles: Role[] } => {
+  if (!user) return { role: null, roles: [] };
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const directRole = (user as any)?.role;
+  const userRolesList =
+    user.roles && Array.isArray(user.roles) ? user.roles.map(r => r.code) : [];
+
+  const roles: Role[] = directRole
+    ? Array.from(new Set([directRole, ...userRolesList]))
+    : userRolesList.length > 0
+      ? userRolesList
+      : user.isAdmin
+        ? ['ADMIN']
+        : [];
+
+  const primaryRole: Role | null =
+    directRole || roles[0] || (user.isAdmin ? 'ADMIN' : null);
+
+  return { role: primaryRole, roles };
+};
+
+export const getDefaultPathForRole = (role: Role | null): string => {
+  if (!role) return '/login';
+  return ROLE_DEFAULT_PATH[role] || '/login';
+};
 
 type AuthState = {
   user: UserDetail | null;
   accessToken: string | null;
   role: Role | null;
+  roles: Role[];
   isAuthenticated: boolean;
 
   setAuth: (user: AuthLoginResponse) => void;
@@ -21,20 +52,24 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       accessToken: null,
       role: null,
+      roles: [],
       isAuthenticated: false,
-      setAuth: user =>
+      setAuth: user => {
+        const { role, roles } = extractUserRoles(user.user);
         set({
           user: user.user,
           accessToken: user.accessToken,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          role: (user.user as any)?.role ?? user.user.roles?.[0]?.code ?? null,
+          role,
+          roles,
           isAuthenticated: true,
-        }),
+        });
+      },
       logout: () => {
         set({
           accessToken: null,
           user: null,
           role: null,
+          roles: [],
           isAuthenticated: false,
         });
         useAuthStore.persist.clearStorage();
@@ -46,8 +81,16 @@ export const useAuthStore = create<AuthState>()(
         accessToken: state.accessToken,
         user: state.user,
         role: state.role,
+        roles: state.roles,
         isAuthenticated: state.isAuthenticated,
       }),
+      onRehydrateStorage: () => state => {
+        if (state && state.user && (!state.role || !state.roles?.length)) {
+          const { role, roles } = extractUserRoles(state.user);
+          state.role = role;
+          state.roles = roles;
+        }
+      },
       storage: createJSONStorage(() => localStorage),
     }
   )

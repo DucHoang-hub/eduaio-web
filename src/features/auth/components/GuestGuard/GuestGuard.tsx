@@ -1,14 +1,33 @@
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 
-import { HomePaths } from '@/features/admin/home';
-
-import { useAuthStore } from '../../stores/auth.store';
+import { getDefaultPathForRole, useAuthStore } from '../../stores/auth.store';
 
 const GuestGuard = () => {
   const accessToken = useAuthStore(state => state.accessToken);
+  const role = useAuthStore(state => state.role);
+  const user = useAuthStore(state => state.user);
+  const location = useLocation();
 
   if (accessToken) {
-    return <Navigate to={HomePaths.HOME} replace />;
+    // Nếu có token nhưng không có user/role hợp lệ, xóa session hỏng
+    if (!role && !user) {
+      useAuthStore.getState().logout();
+      return <Outlet />;
+    }
+
+    const fromPath = location.state?.from?.pathname;
+    const currentRole = role ?? (user?.isAdmin ? 'ADMIN' : null);
+
+    // Nếu role không phải ADMIN mà fromPath lại là '/' (Admin home), đưa về đúng trang chủ của Role
+    const isFromAdminOnly = fromPath === '/' && currentRole !== 'ADMIN';
+    const isValidFrom = fromPath && !isFromAdminOnly && fromPath !== '/login';
+    const targetPath = isValidFrom
+      ? fromPath
+      : getDefaultPathForRole(currentRole);
+
+    if (targetPath && targetPath !== location.pathname) {
+      return <Navigate to={targetPath} replace />;
+    }
   }
 
   return <Outlet />;

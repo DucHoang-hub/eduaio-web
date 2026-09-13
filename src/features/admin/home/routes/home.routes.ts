@@ -9,6 +9,7 @@ const HOME_SCREEN: RouteItemDef = {
   path: HomePaths.HOME,
   Component: lazy(() => import('@/features/admin/home/screens/HomeScreen')),
   auth: true,
+  roles: ['ADMIN'],
 };
 
 export const HOME_ROUTES = [HOME_SCREEN];

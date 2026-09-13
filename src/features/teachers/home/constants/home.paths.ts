@@ -1,3 +1,3 @@
 export const HomePaths = {
-  HOME: '/',
+  HOME: '/teacher/home',
 } as const;

@@ -7,7 +7,7 @@ import { ReportPaths } from '../constants';
 const REPORT_SCREEN: RouteItemDef = {
   id: 'MEMBER_LIST',
   path: ReportPaths.REPORT,
-  Component: lazy(() => import('@/features/report/screens/ReportScreen')),
+  Component: lazy(() => import('../screens/ReportScreen')),
   auth: true,
 };
 
