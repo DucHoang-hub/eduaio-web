@@ -4,11 +4,11 @@ import type { RouteItemDef } from '@/types/routes.types';
 
 import { ActivityPaths } from '../constants';
 
-const ACTIVITY_LIST_SCREEN: RouteItemDef = {
-  id: 'MEMBER_LIST',
+const ACTIVITY_SCREEN: RouteItemDef = {
+  id: 'ACTIVITY',
   path: ActivityPaths.ACTIVITY,
   Component: lazy(() => import('../screens/ActivityScreen')),
   auth: true,
 };
 
-export const ACTIVITY_ROUTES = [ACTIVITY_LIST_SCREEN];
+export const ACTIVITY_ROUTES = [ACTIVITY_SCREEN];
