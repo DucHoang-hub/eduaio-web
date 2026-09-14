@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
 import AppSidebarMenu from '@/components/AppSidebarMenu/AppSidebarMenu';
+import { TEACHER_MENU } from '@/constants/menu.constants';
 import { cn } from '@/utils';
 
 const TeacherLayout = () => {
@@ -14,14 +15,16 @@ const TeacherLayout = () => {
         <AppSidebarMenu
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed(current => !current)}
+          menu={TEACHER_MENU}
         />
         <section
           className={cn(
             'flex-1 py-4 px-6 bg-[#F7FAFC] transition-all duration-300',
             collapsed ? 'ml-20.5' : 'ml-62.5'
           )}
-        ></section>
-        <Outlet />
+        >
+          <Outlet />
+        </section>
       </main>
     </div>
   );

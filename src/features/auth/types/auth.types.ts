@@ -3,6 +3,7 @@ import type { ApiResponse } from '@/types/app.types';
 export type AuthLoginResponse = {
   accessToken: string;
   user: UserDetail;
+  permissionCodes?: string[];
 };
 
 export type UserDetail = {

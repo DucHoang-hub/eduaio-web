@@ -2,8 +2,6 @@ import type MockAdapter from 'axios-mock-adapter';
 
 import { AuthEndpoints } from '@/features/auth';
 
-import loginResponse from './login.json';
-
 export const registerAuthMock = (mock: MockAdapter) => {
   mock.onPost(AuthEndpoints.POST_LOGIN).reply(config => {
     const data = JSON.parse(config.data);
@@ -20,19 +18,31 @@ export const registerAuthMock = (mock: MockAdapter) => {
         return [
           200,
           {
-            ...loginResponse,
-            data: {
-              ...loginResponse.data,
-              user: {
-                id: 1,
-                username: 'admin',
-                email: 'admin@test.com',
-                fullName: 'Quản trị viên',
-                role: 'ADMIN',
-                roles: [{ id: 1, code: 'ADMIN', name: 'Quản trị viên' }],
-                isAdmin: true,
-              },
+            accessToken: 'mock-admin-token',
+            user: {
+              id: 1,
+              idCompany: 1,
+              email: 'admin@test.com',
+              username: 'admin',
+              fullName: 'Quản trị viên',
+              isAdmin: true,
+              description: 'Admin user',
+              isActive: true,
+              idRoles: [1],
+              roles: [{ id: 1, code: 'ADMIN', name: 'Quản trị viên' }],
+              createdAt: null,
+              updatedAt: new Date().toISOString(),
             },
+            permissionCodes: [
+              'USER.VIEW',
+              'USER.CREATE',
+              'USER.EDIT',
+              'USER.DELETE',
+              'PERMISSION.VIEW',
+              'PERMISSION.EDIT',
+              'ACTIVITY.VIEW',
+              'REPORT.VIEW',
+            ],
           },
         ];
       }
@@ -41,19 +51,32 @@ export const registerAuthMock = (mock: MockAdapter) => {
         return [
           200,
           {
-            ...loginResponse,
-            data: {
-              ...loginResponse.data,
-              user: {
-                id: 2,
-                username: 'teacher',
-                email: 'teacher@test.com',
-                fullName: 'Giáo viên Nguyễn Văn A',
-                role: 'TEACHER',
-                roles: [{ id: 2, code: 'TEACHER', name: 'Giảng viên' }],
-                isAdmin: false,
-              },
+            accessToken: 'mock-teacher-token',
+            user: {
+              id: 2,
+              idCompany: 1,
+              email: 'teacher@test.com',
+              username: 'teacher',
+              fullName: 'Giáo viên Nguyễn Văn A',
+              isAdmin: false,
+              description: 'Teacher',
+              isActive: true,
+              idRoles: [2],
+              roles: [{ id: 2, code: 'TEACHER', name: 'Giảng viên' }],
+              createdAt: null,
+              updatedAt: new Date().toISOString(),
             },
+            permissionCodes: [
+              'CLASS.VIEW',
+              'CLASS.CREATE',
+              'CLASS.EDIT',
+              'MATERIAL.VIEW',
+              'MATERIAL.CREATE',
+              'MATERIAL.EDIT',
+              'STUDENT.VIEW',
+              'CHAT.VIEW',
+              'ACTIVITY.VIEW',
+            ],
           },
         ];
       }
@@ -62,19 +85,22 @@ export const registerAuthMock = (mock: MockAdapter) => {
         return [
           200,
           {
-            ...loginResponse,
-            data: {
-              ...loginResponse.data,
-              user: {
-                id: 3,
-                username: 'student',
-                email: 'student@test.com',
-                fullName: 'Sinh viên Trần Thị B',
-                role: 'STUDENT',
-                roles: [{ id: 3, code: 'STUDENT', name: 'Sinh viên' }],
-                isAdmin: false,
-              },
+            accessToken: 'mock-student-token',
+            user: {
+              id: 3,
+              idCompany: 1,
+              email: 'student@test.com',
+              username: 'student',
+              fullName: 'Sinh viên Trần Thị B',
+              isAdmin: false,
+              description: 'Student',
+              isActive: true,
+              idRoles: [3],
+              roles: [{ id: 3, code: 'STUDENT', name: 'Sinh viên' }],
+              createdAt: null,
+              updatedAt: new Date().toISOString(),
             },
+            permissionCodes: [],
           },
         ];
       }

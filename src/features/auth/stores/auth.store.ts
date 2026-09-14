@@ -40,6 +40,7 @@ type AuthState = {
   accessToken: string | null;
   role: Role | null;
   roles: Role[];
+  permissions: string[];
   isAuthenticated: boolean;
 
   setAuth: (user: AuthLoginResponse) => void;
@@ -53,6 +54,7 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       role: null,
       roles: [],
+      permissions: [],
       isAuthenticated: false,
       setAuth: user => {
         const { role, roles } = extractUserRoles(user.user);
@@ -61,6 +63,7 @@ export const useAuthStore = create<AuthState>()(
           accessToken: user.accessToken,
           role,
           roles,
+          permissions: user.permissionCodes ?? [],
           isAuthenticated: true,
         });
       },
@@ -70,6 +73,7 @@ export const useAuthStore = create<AuthState>()(
           user: null,
           role: null,
           roles: [],
+          permissions: [],
           isAuthenticated: false,
         });
         useAuthStore.persist.clearStorage();
@@ -82,6 +86,7 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         role: state.role,
         roles: state.roles,
+        permissions: state.permissions,
         isAuthenticated: state.isAuthenticated,
       }),
       onRehydrateStorage: () => state => {

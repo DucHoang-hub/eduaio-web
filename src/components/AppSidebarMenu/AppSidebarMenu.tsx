@@ -1,4 +1,5 @@
 import { DoubleLeftOutlined, DoubleRightOutlined } from '@ant-design/icons';
+import type { MenuProps } from 'antd';
 import { Menu } from 'antd';
 import { type FC, memo } from 'react';
 import { useLocation } from 'react-router';
@@ -12,11 +13,13 @@ import AppButton from '../AppButton/AppButton';
 type AppSidebarMenuProps = {
   collapsed: boolean;
   onToggleCollapse: () => void;
+  menu?: MenuProps['items'];
 };
 
 const AppSidebarMenu: FC<AppSidebarMenuProps> = ({
   collapsed,
   onToggleCollapse,
+  menu,
 }) => {
   const { pathname } = useLocation();
 
@@ -45,7 +48,7 @@ const AppSidebarMenu: FC<AppSidebarMenuProps> = ({
 
       <Menu
         mode="inline"
-        items={MENU_APP}
+        items={menu ?? MENU_APP}
         selectedKeys={[pathname]}
         inlineCollapsed={collapsed}
         className="border-none! bg-[#DCDCDC]!"
