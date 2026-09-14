@@ -10,7 +10,7 @@ const App = () => {
 
   useGetByUser({ enabled: !!accessToken });
   return (
-    <BrowserRouter basename="/eduaoi-inside">
+    <BrowserRouter basename="/eduaio-inside">
       <ScrollToTop />
       <RoutesApp />
     </BrowserRouter>

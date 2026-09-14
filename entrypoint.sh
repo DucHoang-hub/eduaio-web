@@ -1,11 +1,11 @@
 #!/bin/sh
 
-BUILD_DIR="/usr/share/nginx/html/loyalty-inside/assets"
+BUILD_DIR="/usr/share/nginx/html/eduaio-inside/assets"
 
 echo "VITE_BASE_API: ${VITE_BASE_API}"
 echo "VITE_BASE_PATH: ${VITE_BASE_PATH}"
 
-sed -i "s|__BASE_PATH__|${VITE_BASE_PATH}|g" /usr/share/nginx/html/loyalty-inside/index.html
+sed -i "s|__BASE_PATH__|${VITE_BASE_PATH}|g" /usr/share/nginx/html/eduaio-inside/index.html
 
 if [ -d "$BUILD_DIR" ]; then
     for file in $BUILD_DIR/*; do

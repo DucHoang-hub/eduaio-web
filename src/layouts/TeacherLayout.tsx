@@ -1,12 +1,26 @@
+import { useState } from 'react';
 import { Outlet } from 'react-router';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
+import AppSidebarMenu from '@/components/AppSidebarMenu/AppSidebarMenu';
+import { cn } from '@/utils';
 
 const TeacherLayout = () => {
+  const [collapsed, setCollapsed] = useState<boolean>(false);
   return (
-    <div id="teach-layout" className="min-h-screen bg-[#f9fafb]">
-      <AppHeader hasSidebar={false} />
-      <main className="pt-20 px-6 max-w-7xl mx-auto pb-10">
+    <div id="default-layout" className="min-h-screen">
+      <AppHeader collapsed={collapsed} />
+      <main className="flex mt-16">
+        <AppSidebarMenu
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed(current => !current)}
+        />
+        <section
+          className={cn(
+            'flex-1 py-4 px-6 bg-[#F7FAFC] transition-all duration-300',
+            collapsed ? 'ml-20.5' : 'ml-62.5'
+          )}
+        ></section>
         <Outlet />
       </main>
     </div>
