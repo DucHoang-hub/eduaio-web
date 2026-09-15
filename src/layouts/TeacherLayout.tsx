@@ -3,7 +3,7 @@ import { Outlet } from 'react-router';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
 import AppSidebarMenu from '@/components/AppSidebarMenu/AppSidebarMenu';
-import { TEACHER_MENU } from '@/constants/menu.constants';
+import { MENU_APP } from '@/constants/menu.constants';
 import { cn } from '@/utils';
 
 const TeacherLayout = () => {
@@ -15,7 +15,7 @@ const TeacherLayout = () => {
         <AppSidebarMenu
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed(current => !current)}
-          menu={TEACHER_MENU}
+          menu={MENU_APP}
         />
         <section
           className={cn(

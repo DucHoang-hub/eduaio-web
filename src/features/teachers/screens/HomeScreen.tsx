@@ -1,7 +1,7 @@
 import AppPage from '@/components/AppPage/AppPage';
 
-import RecentActivities from '../components/RecentActivities/RecentActivities';
-import ServerPerformance from '../components/ScheduleHome/ScheduleHome';
+import RecentActivities from '../components/RecentActivities';
+import ServerPerformance from '../components/ServerPerformance';
 
 const HomeScreen = () => {
   return (

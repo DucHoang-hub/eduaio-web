@@ -5,19 +5,19 @@ import AppHeader from '@/components/AppHeader/AppHeader';
 import AppSidebarMenu from '@/components/AppSidebarMenu/AppSidebarMenu';
 import { cn } from '@/utils/cn';
 
-const AdminLayout = () => {
+const DefaultLayout = () => {
   const [collapsed, setCollapsed] = useState<boolean>(false);
   return (
     <div id="default-layout" className="min-h-screen">
-      <AppHeader collapsed={collapsed} />
+      <AppHeader />
       <main className="flex mt-16">
         <AppSidebarMenu
           collapsed={collapsed}
-          onToggleCollapse={() => setCollapsed(current => !current)}
+          onToggleCollapse={() => setCollapsed(!collapsed)}
         />
         <section
           className={cn(
-            'flex-1 py-4 px-6 bg-[#F7FAFC] transition-all duration-300',
+            'flex-1 py-4 px-6 bg-[#f9fafb] transition-all duration-300',
             collapsed ? 'ml-20.5' : 'ml-62.5'
           )}
         >
@@ -28,4 +28,4 @@ const AdminLayout = () => {
   );
 };
 
-export default AdminLayout;
+export default DefaultLayout;
