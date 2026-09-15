@@ -9,7 +9,7 @@ const DefaultLayout = () => {
   const [collapsed, setCollapsed] = useState<boolean>(false);
   return (
     <div id="default-layout" className="min-h-screen">
-      <AppHeader />
+      <AppHeader collapsed={collapsed} />
       <main className="flex mt-16">
         <AppSidebarMenu
           collapsed={collapsed}

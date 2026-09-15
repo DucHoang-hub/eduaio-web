@@ -1,8 +1,8 @@
 export const TeacherPaths = {
-  ACTIVITY: '/activity',
-  CHATBOT: '/chatbot',
-  CLASS: '/class',
-  HOME: '/home',
-  MATERIAL: '/material',
-  STUDENT: '/student',
+  HOME: '/teacher/home',
+  CLASS: '/teacher/class',
+  MATERIAL: '/teacher/material',
+  STUDENT: '/teacher/student',
+  CHATBOT: '/teacher/chatbot',
+  ACTIVITY: '/teacher/activity',
 } as const;

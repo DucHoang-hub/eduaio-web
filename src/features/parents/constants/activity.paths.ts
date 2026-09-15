@@ -1,3 +1,3 @@
 export const ActivityPaths = {
-  ACTIVITY: '/activity',
+  ACTIVITY: '/parent/activity',
 } as const;

@@ -9,7 +9,8 @@ import debounce from 'lodash.debounce';
 import { useNavigate } from 'react-router';
 
 import { TIME_DELAY } from '@/constants/app.constants';
-import { useAuthStore, usePostAuthLogout } from '@/features/auth';
+import { usePostAuthLogout } from '@/features/auth/services/auth.services';
+import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { cn } from '@/utils';
 
 type AppHeaderProps = {
@@ -113,4 +114,3 @@ const AppHeader = ({
 };
 
 export default AppHeader;
-

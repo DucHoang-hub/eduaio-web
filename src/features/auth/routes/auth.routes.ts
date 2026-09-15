@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-import { AuthLayout } from '@/layouts';
+import AuthLayout from '@/layouts/AuthLayout';
 import type { RouteItemDef } from '@/types/routes.types';
 
 import { AuthPaths } from '../constants';

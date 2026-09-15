@@ -2,13 +2,23 @@ import { Result } from 'antd';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
-import { HomePaths } from '@/features/admin/home';
+import {
+  AuthPaths,
+  getDefaultPathForRole,
+  useAuthStore,
+} from '@/features/auth';
 
 const NotFound = () => {
   const navigate = useNavigate();
 
   const handleGoHome = () => {
-    navigate(HomePaths.HOME);
+    const accessToken = useAuthStore.getState().accessToken;
+    const role = useAuthStore.getState().role;
+    if (!accessToken) {
+      navigate(AuthPaths.LOGIN);
+    } else {
+      navigate(getDefaultPathForRole(role));
+    }
   };
 
   return (
