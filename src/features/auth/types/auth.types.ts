@@ -6,6 +6,24 @@ export type AuthLoginResponse = {
   permissionCodes?: string[];
 };
 
+export type AuthRegisterRequest = {
+  fullName: string;
+  email: string;
+  password: string;
+  identifier: string;
+  phone: string;
+  roles: UserRole[];
+};
+
+export type AuthRegisterResponse = {
+  id: number;
+  fullName: string;
+  email: string;
+  identifier: string;
+  phone: string;
+  roles: UserRole[];
+};
+
 export type UserDetail = {
   id: number;
   idCompany: number;

@@ -3,12 +3,16 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import type { QueryHookOptions } from '@/types/app.types';
 
 import {
-  type AuthLoginValues,
   getByUserApi,
   postAuthLoginApi,
   postAuthLogoutApi,
-  useAuthStore,
-} from '../';
+  postAuthRegisterApi,
+} from '../api/auth.api';
+import type {
+  AuthLoginValues,
+  AuthRegisterValues,
+} from '../schemas/auth.schemas';
+import { useAuthStore } from '../stores/auth.store';
 
 export const usePostAuthLogin = () => {
   const { setAuth } = useAuthStore();
@@ -20,6 +24,16 @@ export const usePostAuthLogin = () => {
       return res.data;
     },
     onSuccess: data => setAuth(data),
+  });
+};
+
+export const usePostAuthRegister = () => {
+  return useMutation({
+    mutationKey: ['postAuthRegisterApi'],
+    mutationFn: async (payload: AuthRegisterValues & { roles: string[] }) => {
+      const res = await postAuthRegisterApi(payload);
+      return res.data;
+    },
   });
 };
 

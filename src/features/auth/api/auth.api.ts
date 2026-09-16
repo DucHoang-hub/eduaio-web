@@ -2,12 +2,16 @@ import type { AxiosResponse } from 'axios';
 
 import { instanceApi } from '@/api/base-api';
 
-import {
-  AuthEndpoints,
-  type AuthLoginResponse,
-  type AuthLoginValues,
-  type ByUserResponse,
-} from '../';
+import { AuthEndpoints } from '../constants/auth.endpoints';
+import type {
+  AuthLoginValues,
+  AuthRegisterValues,
+} from '../schemas/auth.schemas';
+import type {
+  AuthLoginResponse,
+  AuthRegisterResponse,
+  ByUserResponse,
+} from '../types/auth.types';
 
 export const postAuthLoginApi = (
   payload: AuthLoginValues
@@ -21,4 +25,10 @@ export const postAuthLogoutApi = (): Promise<AxiosResponse> => {
 
 export const getByUserApi = (): Promise<AxiosResponse<ByUserResponse>> => {
   return instanceApi.get(AuthEndpoints.GET_BY_USER);
+};
+
+export const postAuthRegisterApi = (
+  payload: AuthRegisterValues
+): Promise<AxiosResponse<AuthRegisterResponse>> => {
+  return instanceApi.post(AuthEndpoints.POST_REGISTER, payload);
 };

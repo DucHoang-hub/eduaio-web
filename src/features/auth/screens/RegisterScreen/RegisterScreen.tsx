@@ -13,6 +13,7 @@ import {
 } from '@ant-design/icons';
 import debounce from 'lodash.debounce';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
 import AppButton from '@/components/AppButton/AppButton';
@@ -32,21 +33,26 @@ import { TIME_DELAY } from '@/constants/app.constants';
 import AuthFooter from '../../components/AuthFooter/AuthFooter';
 import { AuthPaths } from '../../constants/auth.paths';
 import {
-  type AuthLoginValues,
-  authSchema,
-  initAuthLoginValues,
+  authRegisterSchema,
+  type AuthRegisterValues,
+  initAuthRegisterValues,
 } from '../../schemas/auth.schemas';
-import { usePostAuthLogin } from '../../services/auth.services';
+import { usePostAuthRegister } from '../../services/auth.services';
 
 const RegisterScreen = () => {
   const [form] = useForm();
+  const navigate = useNavigate();
   const [role, setRole] = useState('student');
-  const { mutate: postAuthLogin, isPending } = usePostAuthLogin();
+  const { mutate: postAuthRegister, isPending } = usePostAuthRegister();
 
-  const handleSubmitForm = debounce((values: AuthLoginValues) => {
-    postAuthLogin(values, {
-      onError: error => AppMessage.error(error.message),
-    });
+  const handleSubmitForm = debounce((values: AuthRegisterValues) => {
+    postAuthRegister(
+      { ...values, roles: [role] },
+      {
+        onSuccess: () => navigate(AuthPaths.LOGIN, { replace: true }),
+        onError: error => AppMessage.error(error.message),
+      }
+    );
   }, TIME_DELAY);
 
   return (
@@ -182,8 +188,8 @@ const RegisterScreen = () => {
             <AppForm
               form={form}
               onFinish={handleSubmitForm}
-              schema={authSchema}
-              initialValues={initAuthLoginValues}
+              schema={authRegisterSchema}
+              initialValues={initAuthRegisterValues}
               className="mt-4 flex flex-col gap-3.5"
             >
               <div className="flex flex-col gap-1">
