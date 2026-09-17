@@ -11,8 +11,8 @@ import {
   SyncOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import { Form } from 'antd';
 import debounce from 'lodash.debounce';
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
@@ -39,27 +39,17 @@ import {
 } from '../../schemas/auth.schemas';
 import { usePostAuthRegister } from '../../services/auth.services';
 
-type RegisterRole = 'STUDENT' | 'TEACHER' | 'PARENT';
-
 const RegisterScreen = () => {
   const [form] = useForm();
   const navigate = useNavigate();
-  const [role, setRole] = useState<RegisterRole | null>(null);
+  const selectedRole = Form.useWatch('role', form);
   const { mutate: postAuthRegister, isPending } = usePostAuthRegister();
 
   const handleSubmitForm = debounce((values: AuthRegisterValues) => {
-    if (!role) {
-      AppMessage.error('Vui lòng chọn vai trò đăng ký');
-      return;
-    }
-
-    postAuthRegister(
-      { ...values, role },
-      {
-        onSuccess: () => navigate(AuthPaths.LOGIN, { replace: true }),
-        onError: error => AppMessage.error(error.message),
-      }
-    );
+    postAuthRegister(values, {
+      onSuccess: () => navigate(AuthPaths.LOGIN, { replace: true }),
+      onError: error => AppMessage.error(error.message),
+    });
   }, TIME_DELAY);
 
   return (
@@ -151,47 +141,6 @@ const RegisterScreen = () => {
               Tạo tài khoản mới
             </h1>
 
-            <div className="mt-6 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold tracking-wide text-gray-600 uppercase">
-                Bạn tham gia với vai trò
-              </span>
-              <div className="flex rounded-xl bg-slate-100 p-1">
-                <button
-                  type="button"
-                  onClick={() => setRole('STUDENT')}
-                  className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
-                    role === 'STUDENT'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-gray-500 hover:text-slate-800'
-                  }`}
-                >
-                  Sinh viên
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('TEACHER')}
-                  className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
-                    role === 'TEACHER'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-gray-500 hover:text-slate-800'
-                  }`}
-                >
-                  Giảng viên
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('PARENT')}
-                  className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
-                    role === 'PARENT'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-gray-500 hover:text-slate-800'
-                  }`}
-                >
-                  Phụ huynh
-                </button>
-              </div>
-            </div>
-
             <AppForm
               form={form}
               onFinish={handleSubmitForm}
@@ -199,6 +148,32 @@ const RegisterScreen = () => {
               initialValues={initAuthRegisterValues}
               className="mt-4 flex flex-col gap-3.5"
             >
+              <FormField name="role" label="Bạn tham gia với vai trò">
+                <div className="flex gap-10">
+                  <AppButton
+                    className="flex-1"
+                    type={selectedRole === 'STUDENT' ? 'primary' : 'default'}
+                    onClick={() => form.setFieldValue('role', 'STUDENT')}
+                  >
+                    Sinh viên
+                  </AppButton>
+                  <AppButton
+                    className="flex-1"
+                    type={selectedRole === 'TEACHER' ? 'primary' : 'default'}
+                    onClick={() => form.setFieldValue('role', 'TEACHER')}
+                  >
+                    Giảng viên
+                  </AppButton>
+                  <AppButton
+                    className="flex-1"
+                    type={selectedRole === 'PARENT' ? 'primary' : 'default'}
+                    onClick={() => form.setFieldValue('role', 'PARENT')}
+                  >
+                    Phụ huynh
+                  </AppButton>
+                </div>
+              </FormField>
+
               <div className="flex flex-col gap-1">
                 <FormField label="Họ và tên" name="fullName">
                   <InputField

@@ -4,5 +4,5 @@ export const TeacherPaths = {
   MATERIAL: '/teacher/material',
   STUDENT: '/teacher/student',
   CHATBOT: '/teacher/chatbot',
-  ACTIVITY: '/teacher/activity',
+  GRADE: '/teacher/grade',
 } as const;
