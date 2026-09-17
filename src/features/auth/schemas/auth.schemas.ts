@@ -1,11 +1,12 @@
 import { boolean, type InferType, object, ref } from 'yup';
 
+import { MESSAGE_ERROR } from '@/constants/message.constants';
 import { stringField } from '@/schemas/common';
 
 export const authSchema = object({
-  email: stringField.required('Vui lòng nhập email'),
+  email: stringField.required(MESSAGE_ERROR.ERR0000002),
   password: stringField
-    .required('Vui lòng nhập mật khẩu')
+    .required(MESSAGE_ERROR.ERR0000002)
     .min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
 });
 
@@ -17,18 +18,18 @@ export const initAuthLoginValues: AuthLoginValues = {
 };
 
 export const authRegisterSchema = object({
-  fullName: stringField.required('Vui lòng nhập họ và tên'),
-  email: stringField.required('Vui lòng nhập email'),
-  identifier: stringField.required('Vui lòng nhập mã định danh'),
+  fullName: stringField.required(MESSAGE_ERROR.ERR0000002),
+  email: stringField.required(MESSAGE_ERROR.ERR0000002),
+  identifier: stringField.required(MESSAGE_ERROR.ERR0000002),
   password: stringField
-    .required('Vui lòng nhập mật khẩu')
+    .required(MESSAGE_ERROR.ERR0000002)
     .min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
   confirmPassword: stringField
-    .required('Vui lòng xác nhận mật khẩu')
+    .required(MESSAGE_ERROR.ERR0000002)
     .oneOf([ref('password')], 'Mật khẩu xác nhận không khớp'),
   agreeTerms: boolean()
     .oneOf([true], 'Vui lòng đồng ý với điều khoản')
-    .required('Vui lòng đồng ý với điều khoản'),
+    .required(MESSAGE_ERROR.ERR0000002),
 });
 
 export type AuthRegisterValues = InferType<typeof authRegisterSchema>;
