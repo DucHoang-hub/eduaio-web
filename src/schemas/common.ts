@@ -27,6 +27,7 @@ export const createYupRule = (
           },
         ]);
       }
+      return Promise.reject((error as ValidationError).message);
     }
   },
 });
