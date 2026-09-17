@@ -39,15 +39,22 @@ import {
 } from '../../schemas/auth.schemas';
 import { usePostAuthRegister } from '../../services/auth.services';
 
+type RegisterRole = 'STUDENT' | 'TEACHER' | 'PARENT';
+
 const RegisterScreen = () => {
   const [form] = useForm();
   const navigate = useNavigate();
-  const [role, setRole] = useState('student');
+  const [role, setRole] = useState<RegisterRole | null>(null);
   const { mutate: postAuthRegister, isPending } = usePostAuthRegister();
 
   const handleSubmitForm = debounce((values: AuthRegisterValues) => {
+    if (!role) {
+      AppMessage.error('Vui lòng chọn vai trò đăng ký');
+      return;
+    }
+
     postAuthRegister(
-      { ...values, roles: [role] },
+      { ...values, role },
       {
         onSuccess: () => navigate(AuthPaths.LOGIN, { replace: true }),
         onError: error => AppMessage.error(error.message),
@@ -151,9 +158,9 @@ const RegisterScreen = () => {
               <div className="flex rounded-xl bg-slate-100 p-1">
                 <button
                   type="button"
-                  onClick={() => setRole('student')}
+                  onClick={() => setRole('STUDENT')}
                   className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
-                    role === 'student'
+                    role === 'STUDENT'
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-gray-500 hover:text-slate-800'
                   }`}
@@ -162,9 +169,9 @@ const RegisterScreen = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRole('teacher')}
+                  onClick={() => setRole('TEACHER')}
                   className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
-                    role === 'teacher'
+                    role === 'TEACHER'
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-gray-500 hover:text-slate-800'
                   }`}
@@ -173,9 +180,9 @@ const RegisterScreen = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRole('parent')}
+                  onClick={() => setRole('PARENT')}
                   className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
-                    role === 'parent'
+                    role === 'PARENT'
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-gray-500 hover:text-slate-800'
                   }`}

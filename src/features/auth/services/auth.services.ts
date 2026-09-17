@@ -30,7 +30,7 @@ export const usePostAuthLogin = () => {
 export const usePostAuthRegister = () => {
   return useMutation({
     mutationKey: ['postAuthRegisterApi'],
-    mutationFn: async (payload: AuthRegisterValues & { roles: string[] }) => {
+    mutationFn: async (payload: AuthRegisterValues & { role: string }) => {
       const res = await postAuthRegisterApi(payload);
       return res.data;
     },

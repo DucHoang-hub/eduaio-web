@@ -28,7 +28,7 @@ export const getByUserApi = (): Promise<AxiosResponse<ByUserResponse>> => {
 };
 
 export const postAuthRegisterApi = (
-  payload: AuthRegisterValues
+  payload: AuthRegisterValues & { role: string }
 ): Promise<AxiosResponse<AuthRegisterResponse>> => {
   return instanceApi.post(AuthEndpoints.POST_REGISTER, payload);
 };

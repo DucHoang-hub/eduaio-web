@@ -12,7 +12,7 @@ export type AuthRegisterRequest = {
   password: string;
   identifier: string;
   phone: string;
-  roles: UserRole[];
+  role: string;
 };
 
 export type AuthRegisterResponse = {
@@ -21,7 +21,7 @@ export type AuthRegisterResponse = {
   email: string;
   identifier: string;
   phone: string;
-  roles: UserRole[];
+  role: string;
 };
 
 export type UserDetail = {

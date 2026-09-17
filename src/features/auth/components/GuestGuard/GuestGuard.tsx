@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 
+import { AuthPaths } from '../../constants';
 import { getDefaultPathForRole, useAuthStore } from '../../stores/auth.store';
 
 const GuestGuard = () => {
@@ -7,6 +8,13 @@ const GuestGuard = () => {
   const role = useAuthStore(state => state.role);
   const user = useAuthStore(state => state.user);
   const location = useLocation();
+
+  if (
+    location.pathname === AuthPaths.LOGIN ||
+    location.pathname === AuthPaths.REGISTER
+  ) {
+    return <Outlet />;
+  }
 
   if (accessToken) {
     // Nếu có token nhưng không có user/role hợp lệ, xóa session hỏng
@@ -18,7 +26,6 @@ const GuestGuard = () => {
     const fromPath = location.state?.from?.pathname;
     const currentRole = role ?? (user?.isAdmin ? 'ADMIN' : null);
 
-    // Nếu role không phải ADMIN mà fromPath lại là '/' (Admin home), đưa về đúng trang chủ của Role
     const isFromAdminOnly = fromPath === '/' && currentRole !== 'ADMIN';
     const isValidFrom = fromPath && !isFromAdminOnly && fromPath !== '/login';
     const targetPath = isValidFrom
