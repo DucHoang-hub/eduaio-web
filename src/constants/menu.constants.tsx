@@ -29,7 +29,7 @@ export const MENU_APP: MenuItem[] = [
       },
       {
         key: TeacherPaths.STUDENT,
-        label: <Link to={TeacherPaths.STUDENT}>Học sinh</Link>,
+        label: <Link to={TeacherPaths.STUDENT}>Danh sách học sinh</Link>,
       },
     ],
   },

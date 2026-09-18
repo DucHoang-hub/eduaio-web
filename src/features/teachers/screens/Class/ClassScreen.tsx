@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   CheckOutlined,
   DownloadOutlined,
@@ -9,12 +10,17 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { Avatar, Progress, Select, type TableColumnsType } from 'antd';
+import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import AppPage from '@/components/AppPage/AppPage';
+// import AppHeaderTable from '@/components/AppTable/AppHeaderTable';
 import AppTable from '@/components/AppTable/AppTable';
 import AppTag from '@/components/AppTag/AppTag';
+import { AppForm, FormField, InputField } from '@/components/Form';
+import { TeacherPaths } from '@/features/teachers/constants';
+import { useQueryState } from '@/hooks';
 
 type Student = {
   key: string;
@@ -154,8 +160,37 @@ const schedule = [
 ];
 
 const ClassScreen = () => {
+  const navigate = useNavigate();
+  // const hasQueryInUrl = searchParams.toString().length > 0;
+  const [querySearch, setQuerySearch] = useQueryState({
+    initValue: structuredClone({}),
+  });
+  const handleSearch = (values: any) => setQuerySearch(values);
   return (
-    <AppPage titlePage="Thông tin lớp học" hiddenBackPage>
+    <AppPage
+      titlePage="Thông tin lớp học"
+      hiddenBackPage
+      actions={
+        <AppButton
+          type="primary"
+          size="large"
+          icon={<PlusOutlined />}
+          onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
+        >
+          Thêm lớp học
+        </AppButton>
+      }
+      search={
+        <AppForm onFinish={handleSearch} initialValues={querySearch}>
+          <div className="mb-4">
+            <div>Nhập tên lớp học</div>
+            <FormField name="className">
+              <InputField />
+            </FormField>
+          </div>
+        </AppForm>
+      }
+    >
       <div className="mt-5 space-y-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
@@ -164,23 +199,15 @@ const ClassScreen = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <AppButton type="primary" icon={<CheckOutlined />}>
-              Điểm danh
-            </AppButton>
+            <AppButton icon={<CheckOutlined />}>Điểm danh</AppButton>
             <AppButton icon={<MessageOutlined />}>Gửi thông báo</AppButton>
             <AppButton icon={<DownloadOutlined />}>Xuất danh sách</AppButton>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(250px,0.8fr)_minmax(0,2fr)]">
-          <div className="space-y-5">
-            <AppCard
-              titleCard={
-                <h2 className="font-semibold text-slate-800">
-                  Hiệu suất học tập
-                </h2>
-              }
-            >
+        <div className="grid grid-cols-1 gap-5">
+          <div className="grid grid-cols-2 gap-3">
+            <AppCard titleCard="Hiệu suất học tập">
               <div className="flex items-center justify-between text-sm text-slate-500">
                 <span>Điểm trung bình lớp</span>
                 <strong className="text-xl text-slate-800">8.4</strong>
@@ -207,13 +234,7 @@ const ClassScreen = () => {
               </p>
             </AppCard>
 
-            <AppCard
-              titleCard={
-                <h2 className="font-semibold text-slate-800">
-                  Thời khóa biểu hôm nay
-                </h2>
-              }
-            >
+            <AppCard titleCard="Thời khóa biểu hôm nay">
               <div className="space-y-3">
                 {schedule.map(item => (
                   <div
@@ -262,10 +283,6 @@ const ClassScreen = () => {
             }
           />
         </div>
-
-        <AppButton type="link" icon={<PlusOutlined />} className="!px-0">
-          Thêm học sinh
-        </AppButton>
       </div>
     </AppPage>
   );

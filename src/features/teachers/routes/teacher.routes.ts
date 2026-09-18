@@ -13,7 +13,13 @@ const HOME_SCREEN: RouteItemDef = {
 const CLASS_SCREEN: RouteItemDef = {
   id: 'CLASS',
   path: TeacherPaths.CLASS,
-  Component: lazy(() => import('../screens/ClassScreen')),
+  Component: lazy(() => import('../screens/Class/ClassScreen')),
+  auth: true,
+};
+const CREATE_CLASS_SCREEN: RouteItemDef = {
+  id: 'CREATE_CLASS',
+  path: TeacherPaths.CREATE_CLASS,
+  Component: lazy(() => import('../screens/Class/CreateClassScreen')),
   auth: true,
 };
 const MATERIAL_SCREEN: RouteItemDef = {
@@ -37,6 +43,7 @@ const CHATBOT_SCREEN: RouteItemDef = {
 
 export const TEACHER_ROUTES = [
   HOME_SCREEN,
+  CREATE_CLASS_SCREEN,
   CLASS_SCREEN,
   MATERIAL_SCREEN,
   GRADE_SCREEN,

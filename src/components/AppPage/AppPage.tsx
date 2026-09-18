@@ -10,12 +10,14 @@ type AppPageProps = {
   children: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
   titlePage?: ReactNode;
+  actions?: ReactNode;
   search?: ReactNode;
   hiddenBackPage?: boolean;
 };
 
 const AppPage: FC<AppPageProps> = ({
   titlePage,
+  actions,
   children,
   breadcrumb,
   search,
@@ -31,18 +33,22 @@ const AppPage: FC<AppPageProps> = ({
     <section>
       <AppBreadcrumb items={breadcrumb} />
 
-      <div className="flex items-center gap-3 mt-3">
-        {!hiddenBackPage && (
-          <AppButton
-            icon={<LeftOutlined />}
-            color="default"
-            variant="text"
-            size="small"
-            onClick={handleBackPage}
-          />
-        )}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {!hiddenBackPage && (
+            <AppButton
+              icon={<LeftOutlined />}
+              color="default"
+              variant="text"
+              size="small"
+              onClick={handleBackPage}
+            />
+          )}
 
-        <h1 className="text-2xl font-semibold">{titlePage}</h1>
+          <h1 className="text-2xl font-semibold">{titlePage}</h1>
+        </div>
+
+        {actions}
       </div>
 
       {search && <div className="mt-5">{search}</div>}
