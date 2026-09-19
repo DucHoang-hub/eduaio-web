@@ -1,3 +1,5 @@
+export const MAX_LENGTH_200 = 200;
+
 export const SEMESTER = {
   FIRST: 'HK1',
   SECOND: 'HK2',

@@ -7,7 +7,7 @@ import {
   TeamOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
-import { Avatar, Divider, message, Typography } from 'antd';
+import { Avatar, message, Typography } from 'antd';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -161,8 +161,7 @@ const CreateClassScreen = () => {
                         </Text>
                       </div>
                     </div>
-                    <Divider className="my-2!" />
-                    <Divider className="my-2!" />
+
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1">
                         <RobotOutlined

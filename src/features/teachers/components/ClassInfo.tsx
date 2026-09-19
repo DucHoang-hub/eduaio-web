@@ -1,17 +1,17 @@
-import { InfoCircleOutlined } from '@ant-design/icons';
-import { Col, Divider, Row, Tooltip, Typography } from 'antd';
+import { Typography } from 'antd';
 
 import AppCard from '@/components/AppCard/AppCard';
-import AppTag from '@/components/AppTag/AppTag';
 import {
   FormField,
   InputField,
   SelectField,
   TextAreaField,
 } from '@/components/Form';
+import { MESSAGE_ERROR } from '@/constants/message.constants';
 
 import {
   CLASS_FORMAT_TYPE_OPTIONS,
+  MAX_LENGTH_200,
   SEMESTER_OPTIONS,
 } from '../constants/teacher.constants';
 
@@ -30,40 +30,21 @@ const gradeLevelOptions = [
 ];
 
 const ClassInfo = () => (
-  <AppCard
-    titleCard={
-      <div className="flex items-center gap-2">
-        <span className="text-lg font-semibold text-slate-800">
-          1. Thông tin chung về Lớp học
-        </span>
-        <Tooltip title="ID tự động sinh bởi hệ thống">
-          <AppTag color="processing" size="small">
-            <InfoCircleOutlined /> AUTO
-          </AppTag>
-        </Tooltip>
-      </div>
-    }
-  >
+  <AppCard titleCard="1. Thông tin chung về Lớp học">
     <Text type="secondary" className="mb-4 block text-sm">
       Định danh môn học, khối chuyên ban và phân phối thời khóa biểu
     </Text>
+    <div className="grid grid-cols-1 gap-5 grid-cols-3">
+      <FormField
+        name="className"
+        label="Tên lớp học"
+        rules={[{ required: true, message: MESSAGE_ERROR.ERR0000002 }]}
+        showRequiredMark
+      >
+        <InputField placeholder="VD: Toán học Giải tích - 12A1" size="large" />
+      </FormField>
 
-    <FormField
-      name="className"
-      label={
-        <span>
-          Tên lớp học <span className="text-red-500">*</span>
-        </span>
-      }
-      rules={[{ required: true, message: 'Vui lòng nhập tên lớp học' }]}
-    >
-      <InputField placeholder="VD: Toán học Giải tích - 12A1" size="large" />
-    </FormField>
-
-    <Divider className="my-4!" />
-
-    <Row gutter={16}>
-      <Col xs={24} md={8}>
+      <div>
         <FormField name="classCode" label="Mã lớp học">
           <InputField
             prefix={<span className="font-mono text-slate-400">#</span>}
@@ -71,65 +52,61 @@ const ClassInfo = () => (
             size="large"
           />
         </FormField>
-      </Col>
-      <Col xs={24} md={8}>
-        <FormField name="semester" label="Học kỳ">
+      </div>
+      <div>
+        <FormField name="semester" label="Học kỳ" showRequiredMark>
           <SelectField
             options={SEMESTER_OPTIONS}
             size="large"
             placeholder="Chọn học kỳ"
           />
         </FormField>
-      </Col>
-      <Col xs={24} md={8}>
-        <FormField name="academicYear" label="Niên khóa">
+      </div>
+      <div>
+        <FormField name="academicYear" label="Niên khóa" showRequiredMark>
           <SelectField
             options={academicYearOptions}
             size="large"
             placeholder="Chọn niên khóa"
           />
         </FormField>
-      </Col>
-    </Row>
+      </div>
 
-    <Divider className="my-4!" />
-
-    <Row gutter={16}>
-      <Col xs={24} md={8}>
-        <FormField name="gradeLevel" label="Khối">
+      <div>
+        <FormField name="gradeLevel" label="Khối" showRequiredMark>
           <SelectField
             options={gradeLevelOptions}
             size="large"
             placeholder="Chọn khối"
           />
         </FormField>
-      </Col>
-      <Col xs={24} md={8}>
+      </div>
+      <div>
         <FormField name="room" label="Phòng học">
           <InputField placeholder="VD: Phòng B.204" size="large" />
         </FormField>
-      </Col>
-      <Col xs={24} md={8}>
-        <FormField name="organizationType" label="Hình thức tổ chức">
+      </div>
+      <div>
+        <FormField
+          name="organizationType"
+          label="Hình thức tổ chức"
+          showRequiredMark
+        >
           <SelectField
             options={CLASS_FORMAT_TYPE_OPTIONS}
             size="large"
             placeholder="Chọn hình thức"
           />
         </FormField>
-      </Col>
-    </Row>
-
-    <Divider className="my-4!" />
-
-    <FormField name="description" label="Mô tả môn học & yêu cầu đầu ra">
-      <TextAreaField
-        rows={4}
-        placeholder="Chương trình Giải tích 12 chuyên sâu: Ứng dụng đạo hàm khảo sát hàm số, Nguyên hàm - Tích phân và ứng dụng thực tế..."
-        showCount
-        maxLength={500}
-      />
-    </FormField>
+      </div>
+      <FormField
+        name="description"
+        label="Mô tả môn học & yêu cầu đầu ra"
+        className="col-span-3"
+      >
+        <TextAreaField maxLength={MAX_LENGTH_200} />
+      </FormField>
+    </div>
   </AppCard>
 );
 
