@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   ArrowRightOutlined,
   BankOutlined,
@@ -204,7 +205,7 @@ const RegisterScreen = () => {
                       ? 'Mã sinh viên'
                       : selectedRole === 'TEACHER'
                         ? 'Mã giảng viên'
-                        : 'Mã định danh (CCCD / Mã SV của con)'
+                        : 'Mã sinh viên'
                   }
                   name="identifier"
                 >
