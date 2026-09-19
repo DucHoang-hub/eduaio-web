@@ -75,7 +75,11 @@ const RoutesApp = () => {
     },
     {
       path: '*',
-      element: <NotFound />,
+      element: (
+        <Suspense fallback={<Spin fullscreen />}>
+          <NotFound />
+        </Suspense>
+      ),
     },
   ]);
 };
