@@ -6,7 +6,6 @@ import {
   LineChartOutlined,
   LockOutlined,
   MailOutlined,
-  PhoneOutlined,
   RobotOutlined,
   SafetyCertificateOutlined,
   SyncOutlined,
@@ -51,7 +50,6 @@ const RegisterScreen = () => {
       ...values,
       identifier_code: values.identifier,
       identifierCode: values.identifier,
-      phone: values.phone,
     };
     postAuthRegister(payload as any, {
       onSuccess: () => navigate(AuthPaths.LOGIN, { replace: true }),
@@ -200,37 +198,29 @@ const RegisterScreen = () => {
                     autoComplete="nope"
                   />
                 </FormField>
-                <FormField label="Số điện thoại" name="phone">
+                <FormField
+                  label={
+                    selectedRole === 'STUDENT'
+                      ? 'Mã sinh viên'
+                      : selectedRole === 'TEACHER'
+                        ? 'Mã giảng viên'
+                        : 'Mã định danh (CCCD / Mã SV của con)'
+                  }
+                  name="identifier"
+                >
                   <InputField
-                    placeholder="0912345678"
-                    prefix={<PhoneOutlined className="text-gray-400 mr-1" />}
+                    placeholder={
+                      selectedRole === 'STUDENT'
+                        ? 'VD: B21DCCN001'
+                        : selectedRole === 'TEACHER'
+                          ? 'VD: GV0123'
+                          : 'VD: 001200012345'
+                    }
+                    prefix={<IdcardOutlined className="text-gray-400 mr-1" />}
                     size="large"
                   />
                 </FormField>
               </div>
-
-              <FormField
-                label={
-                  selectedRole === 'STUDENT'
-                    ? 'Mã sinh viên'
-                    : selectedRole === 'TEACHER'
-                      ? 'Mã giảng viên'
-                      : 'Mã định danh (CCCD / Mã SV của con)'
-                }
-                name="identifier"
-              >
-                <InputField
-                  placeholder={
-                    selectedRole === 'STUDENT'
-                      ? 'VD: B21DCCN001'
-                      : selectedRole === 'TEACHER'
-                        ? 'VD: GV0123'
-                        : 'VD: 001200012345'
-                  }
-                  prefix={<IdcardOutlined className="text-gray-400 mr-1" />}
-                  size="large"
-                />
-              </FormField>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField label="Mật khẩu" name="password">
