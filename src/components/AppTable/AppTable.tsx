@@ -1,19 +1,19 @@
-import { Table, type TableProps } from 'antd';
-import { type FC, type ReactNode } from 'react';
+import { Empty, Table, type TableProps } from 'antd';
+import { type ReactNode } from 'react';
 
 import { cn } from '@/utils';
 
-type AppTableProps = TableProps & {
+type AppTableProps<T extends object> = TableProps<T> & {
   titleTable?: ReactNode;
   header?: ReactNode;
 };
 
-const AppTable: FC<AppTableProps> = ({
+const AppTable = <T extends object>({
   className,
   titleTable,
   header,
   ...appTableProps
-}) => {
+}: AppTableProps<T>) => {
   return (
     <section
       className={cn(
@@ -21,9 +21,21 @@ const AppTable: FC<AppTableProps> = ({
         className
       )}
     >
-      <div className="mb-4">{header ?? titleTable}</div>
+      <div className="mb-4 text-title-box text-base">
+        {header ?? titleTable}
+      </div>
 
-      <Table {...appTableProps} />
+      <Table<T>
+        locale={{
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="Không tìm thấy kết quả phù hợp"
+            />
+          ),
+        }}
+        {...appTableProps}
+      />
     </section>
   );
 };
