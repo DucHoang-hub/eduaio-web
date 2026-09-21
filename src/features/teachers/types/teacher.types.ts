@@ -44,3 +44,13 @@ export type Student = {
   idStudent: string;
   gender: string;
 };
+
+export type ClassStudent = {
+  key: string;
+  name: string;
+  role: string;
+  id: string;
+  status: 'Có mặt' | 'Vắng mặt';
+  gpa: number;
+  color: string;
+};
