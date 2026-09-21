@@ -5,12 +5,10 @@ import {
   EllipsisOutlined,
   FilterOutlined,
   MessageOutlined,
-  PlusOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { Avatar, Progress, Select, type TableColumnsType } from 'antd';
-import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
@@ -19,7 +17,7 @@ import AppPage from '@/components/AppPage/AppPage';
 import AppTable from '@/components/AppTable/AppTable';
 import AppTag from '@/components/AppTag/AppTag';
 import { AppForm, FormField, InputField } from '@/components/Form';
-import { TeacherPaths } from '@/features/teachers/constants';
+import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 import { useQueryState } from '@/hooks';
 
 type Student = {
@@ -160,8 +158,10 @@ const schedule = [
 ];
 
 const ClassScreen = () => {
-  const navigate = useNavigate();
-  // const hasQueryInUrl = searchParams.toString().length > 0;
+  const { classes, selectedClassId } = useTeacherClassStore();
+  const currentClass =
+    classes.find(c => c.id === selectedClassId) || classes[0];
+
   const [querySearch, setQuerySearch] = useQueryState({
     initValue: structuredClone({}),
   });
@@ -169,17 +169,6 @@ const ClassScreen = () => {
   return (
     <AppPage
       titlePage="Thông tin lớp học"
-      hiddenBackPage
-      actions={
-        <AppButton
-          type="primary"
-          size="large"
-          icon={<PlusOutlined />}
-          onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
-        >
-          Thêm lớp học
-        </AppButton>
-      }
       search={
         <AppForm onFinish={handleSearch} initialValues={querySearch}>
           <div className="mb-4">
@@ -194,8 +183,13 @@ const ClassScreen = () => {
       <div className="mt-5 space-y-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <p className="text-sm text-slate-500">
-              Lớp 12A1 · Học kỳ 2 · Năm học 2023-2024
+            <h2 className="text-xl font-bold text-slate-800">
+              {currentClass ? currentClass.className : 'Toán Giải tích - 12A1'}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {currentClass
+                ? `${currentClass.classCode} · ${currentClass.semester || 'Học kỳ 2'} · Năm học ${currentClass.academicYear || '2023-2024'} · ${currentClass.room || 'Phòng 402'}`
+                : 'Lớp 12A1 · Học kỳ 2 · Năm học 2023-2024'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

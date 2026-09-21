@@ -4,7 +4,7 @@ import { Menu } from 'antd';
 import { type FC, memo } from 'react';
 import { useLocation } from 'react-router';
 
-import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
+import LogoEdu from '@/assets/svgs/logo-eduaio.svg?react';
 import { MENU_APP } from '@/constants/menu.constants';
 import { cn } from '@/utils';
 
