@@ -1,20 +1,18 @@
 import {
   CopyOutlined,
   InboxOutlined,
-  InfoCircleOutlined,
   MailOutlined,
   PlusOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
 import type { FormInstance } from 'antd';
-import { Col, Divider, Row, Tooltip, Typography, Upload } from 'antd';
+import { Tooltip, Typography } from 'antd';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
-import { FormField, InputField } from '@/components/Form';
+import { FormField, InputField, UploadField } from '@/components/Form';
 
 const { Text, Title } = Typography;
-const { Dragger } = Upload;
 
 type StudentAccessProps = {
   form: FormInstance;
@@ -34,44 +32,34 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
     <Text type="secondary" className="mb-4 block text-sm">
       Thêm trực tiếp bằng tài khoản hoặc chia sẻ mã QR / Đường link mời lớp
     </Text>
-
-    <Divider className="my-4!" />
-
-    <Row gutter={24}>
-      <Col xs={24} md={12}>
-        <div className="mb-3">
-          <Text strong className="text-sm uppercase text-slate-500">
-            Tải file danh sách (Excel / CSV)
-          </Text>
-        </div>
-        <FormField name="studentListFile">
-          <Dragger
-            beforeUpload={() => false}
-            accept=".xlsx,.xls,.csv"
-            maxCount={1}
-          >
-            <p className="text-slate-300">
-              <InboxOutlined className="text-4xl" />
-            </p>
-            <p className="text-sm font-medium text-slate-600">
-              Kéo & thả file danh sách vào đây
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              Hỗ trợ định dạng .xlsx, .xls, .csv (Tối đa 10MB)
-            </p>
-          </Dragger>
-        </FormField>
-        <AppButton
-          type="default"
-          icon={<UploadOutlined />}
-          className="mt-3"
-          block
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div>
+        <FormField
+          name="studentListFile"
+          label="Tải file danh sách (Excel / CSV)"
+          valuePropName="fileList"
+          getValueFromEvent={e => e?.fileList}
         >
-          Chọn tệp từ máy tính
-        </AppButton>
-      </Col>
+          <UploadField maxCount={1}>
+            <div className="flex items-center gap-3">
+              <AppButton
+                type="default"
+                icon={<UploadOutlined />}
+                className="mt-3"
+                block
+              >
+                Chọn tệp từ máy tính
+              </AppButton>
+              <span>
+                <InboxOutlined /> .pdf, .doc, .docx, .xlsx, .jpg, .jpeg, .png
+                (tối đa 10MB)
+              </span>
+            </div>
+          </UploadField>
+        </FormField>
+      </div>
 
-      <Col xs={24} md={12}>
+      <div>
         <div className="mb-3">
           <Text strong className="text-sm uppercase text-slate-500">
             Mã lớp tham gia trực tiếp
@@ -103,8 +91,6 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
           </div>
         </div>
 
-        <Divider className="my-4!" />
-
         <Text strong className="text-sm uppercase text-slate-500">
           Thêm nhanh qua Email / Mã học sinh
         </Text>
@@ -120,15 +106,8 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
             Thêm
           </AppButton>
         </div>
-
-        <div className="mt-2 flex items-center gap-1">
-          <InfoCircleOutlined className="text-xs text-slate-400" />
-          <Text type="secondary" className="text-xs">
-            Đã kết nối cơ sở dữ liệu học sinh Khối 12 niên khóa 2023-2024
-          </Text>
-        </div>
-      </Col>
-    </Row>
+      </div>
+    </div>
   </AppCard>
 );
 
