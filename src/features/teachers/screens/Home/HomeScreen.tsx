@@ -8,8 +8,6 @@ import { useAuthStore } from '@/features/auth';
 import { TeacherPaths } from '@/features/teachers/constants';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
-import RecentActivities from '../../components/RecentActivities';
-import ServerPerformance from '../../components/ServerPerformance';
 import TeacherClassCard from '../../components/TeacherClassCard';
 
 const HomeScreen = () => {
@@ -94,16 +92,6 @@ const HomeScreen = () => {
             </div>
           )}
         </section>
-
-        {/* Analytics & Overview Section */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <ServerPerformance />
-          </div>
-          <div className="lg:col-span-1">
-            <RecentActivities />
-          </div>
-        </div>
       </div>
     </AppPage>
   );

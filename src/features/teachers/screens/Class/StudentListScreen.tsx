@@ -1,4 +1,4 @@
-import type { TableColumnsType } from 'antd';
+import { type TableColumnsType, Tag } from 'antd';
 import { generatePath, Link, useSearchParams } from 'react-router';
 
 import InfoIcon from '@/assets/svgs/info-icon.svg?react';
@@ -15,15 +15,32 @@ import { initSearchStudentValues } from '../../schemas/teacher.schema';
 import { useGetStudentList } from '../../services/teacher.services';
 import type { QuerySearchStudent, Student } from '../../types/teacher.types';
 
-const StudentListScreen = () => {
+type StudentSearchField = 'name' | 'phone' | 'studentId' | 'class';
+
+type StudentListScreenProps = {
+  autoLoad?: boolean;
+  showAttendance?: boolean;
+  titlePage?: string;
+  hideTitle?: boolean;
+  hiddenSearchFields?: StudentSearchField[];
+};
+
+const StudentListScreen = ({
+  autoLoad = false,
+  showAttendance = false,
+  titlePage = 'QUẢN LÝ DANH SÁCH HỌC ',
+  hideTitle = false,
+  hiddenSearchFields = [],
+}: StudentListScreenProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [querySearch, serQuerySearch] = useQueryState<QuerySearchStudent>({
     initValue: structuredClone(initSearchStudentValues),
   });
 
   const hasQueryInUrl = searchParams.toString().length > 0;
+  const shouldLoad = autoLoad || hasQueryInUrl;
   const { data, isFetching } = useGetStudentList(querySearch, {
-    enabled: hasQueryInUrl,
+    enabled: shouldLoad,
   });
 
   const columns: TableColumnsType<Student> = [
@@ -70,11 +87,27 @@ const StudentListScreen = () => {
       dataIndex: 'email',
       key: 'email',
     },
-    {
-      title: 'Giới tính',
-      dataIndex: 'gender',
-      key: 'gender',
-    },
+    ...(showAttendance
+      ? [
+          {
+            title: 'Điểm danh',
+            dataIndex: 'attendanceStatus',
+            key: 'attendanceStatus',
+            render: (status: Student['attendanceStatus']) => {
+              const color =
+                status === 'Có mặt'
+                  ? 'green'
+                  : status === 'Muộn'
+                    ? 'gold'
+                    : status === 'Vắng mặt'
+                      ? 'red'
+                      : 'default';
+
+              return <Tag color={color}>{status ?? 'Chưa điểm danh'}</Tag>;
+            },
+          },
+        ]
+      : []),
     {
       title: 'Thao tác',
       key: 'action',
@@ -104,7 +137,7 @@ const StudentListScreen = () => {
 
   return (
     <AppPage
-      titlePage="QUẢN LÝ DANH SÁCH HỌC "
+      titlePage={hideTitle ? undefined : titlePage}
       hiddenBackPage
       search={
         <AppSearchFilter
@@ -116,26 +149,34 @@ const StudentListScreen = () => {
           }}
         >
           <div className="grid grid-cols-4 gap-y-3 gap-x-5">
-            <FormField name="filterName" label="Tên học sinh">
-              <InputField />
-            </FormField>
+            {!hiddenSearchFields.includes('name') && (
+              <FormField name="filterName" label="Tên học sinh">
+                <InputField />
+              </FormField>
+            )}
 
-            <FormField name="filterPhone" label="Số điện thoại">
-              <InputField />
-            </FormField>
+            {!hiddenSearchFields.includes('phone') && (
+              <FormField name="filterPhone" label="Số điện thoại">
+                <InputField />
+              </FormField>
+            )}
 
-            <FormField name="filterStudentId" label="Mã sinh viên">
-              <InputField />
-            </FormField>
+            {!hiddenSearchFields.includes('studentId') && (
+              <FormField name="filterStudentId" label="Mã sinh viên">
+                <InputField />
+              </FormField>
+            )}
 
-            <FormField name="filterfilterClass" label="Lớp">
-              <InputField />
-            </FormField>
+            {!hiddenSearchFields.includes('class') && (
+              <FormField name="filterfilterClass" label="Lớp">
+                <InputField />
+              </FormField>
+            )}
           </div>
         </AppSearchFilter>
       }
     >
-      {hasQueryInUrl && (
+      {shouldLoad && (
         <AppTable
           className="mt-5"
           loading={isFetching}
@@ -147,7 +188,7 @@ const StudentListScreen = () => {
           }
           rowKey={record => record.studentId}
           columns={columns}
-          dataSource={hasQueryInUrl ? data?.data : []}
+          dataSource={data?.data ?? []}
           pagination={pagination}
         />
       )}
