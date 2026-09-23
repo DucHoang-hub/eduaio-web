@@ -1,5 +1,7 @@
 import type { UploadFile } from 'antd';
 
+import type { ApiListResponse } from '@/types/app.types';
+
 /**
  * Payload gửi lên API tạo lớp học.
  * Field names match 1:1 với form field names trong CreateClassScreen.
@@ -21,4 +23,34 @@ export type CreateClassPayload = {
   studentListFile: UploadFile[];
   classJoinCode: string;
   inviteEmails: string[];
+};
+
+export type QuerySearchStudent = {
+  page: number;
+  perPage: number;
+  filterName: string;
+  filterPhone: string;
+  filterIdStudent: string;
+  filterStudentId: string;
+};
+
+export type StudentListResponse = ApiListResponse<Student>;
+
+export type Student = {
+  studentId: string;
+  name: string;
+  phone: string;
+  email: string;
+  idStudent: string;
+  gender: string;
+};
+
+export type ClassStudent = {
+  key: string;
+  name: string;
+  role: string;
+  id: string;
+  status: 'Có mặt' | 'Vắng mặt';
+  gpa: number;
+  color: string;
 };

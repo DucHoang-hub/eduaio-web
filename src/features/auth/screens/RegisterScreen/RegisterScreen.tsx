@@ -16,7 +16,7 @@ import { Form } from 'antd';
 import debounce from 'lodash.debounce';
 import { useNavigate } from 'react-router';
 
-import LogoEdu from '@/assets/svg/logo-eduaio.svg?react';
+import LogoEdu from '@/assets/svgs/logo-eduaio.svg?react';
 import AppButton from '@/components/AppButton/AppButton';
 import AppLinkButton from '@/components/AppLinkButton/AppLinkButton';
 import AppMessage from '@/components/AppMessage/AppMessage';

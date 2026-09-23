@@ -28,8 +28,10 @@ export const MENU_APP: MenuItem[] = [
         label: <Link to={TeacherPaths.CLASS}>Thông tin lớp học</Link>,
       },
       {
-        key: TeacherPaths.STUDENT,
-        label: <Link to={TeacherPaths.STUDENT}>Danh sách học sinh</Link>,
+        key: TeacherPaths.LIST_STUDENT_CLASS,
+        label: (
+          <Link to={TeacherPaths.LIST_STUDENT_CLASS}>Danh sách học sinh</Link>
+        ),
       },
     ],
   },

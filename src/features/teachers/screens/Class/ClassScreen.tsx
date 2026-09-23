@@ -1,86 +1,25 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   CheckOutlined,
   DownloadOutlined,
   EllipsisOutlined,
   FilterOutlined,
   MessageOutlined,
-  PlusOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { Avatar, Progress, Select, type TableColumnsType } from 'antd';
-import { useNavigate } from 'react-router';
+import { Avatar, Select, type TableColumnsType } from 'antd';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import AppPage from '@/components/AppPage/AppPage';
-// import AppHeaderTable from '@/components/AppTable/AppHeaderTable';
 import AppTable from '@/components/AppTable/AppTable';
 import AppTag from '@/components/AppTag/AppTag';
-import { AppForm, FormField, InputField } from '@/components/Form';
-import { TeacherPaths } from '@/features/teachers/constants';
-import { useQueryState } from '@/hooks';
+import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
+import { MOCK_CLASS_STUDENTS } from '@/mocks/teacher';
 
-type Student = {
-  key: string;
-  name: string;
-  role: string;
-  id: string;
-  status: 'Có mặt' | 'Vắng mặt';
-  gpa: number;
-  color: string;
-};
+import type { ClassStudent } from '../../types/teacher.types';
 
-const students: Student[] = [
-  {
-    key: '1',
-    name: 'Nguyễn Văn An',
-    role: 'Lớp trưởng',
-    id: '2023801',
-    status: 'Có mặt',
-    gpa: 9.2,
-    color: '#d9b08c',
-  },
-  {
-    key: '2',
-    name: 'Lê Thị Mai',
-    role: 'Bí thư',
-    id: '2023815',
-    status: 'Có mặt',
-    gpa: 8.8,
-    color: '#d6c0ac',
-  },
-  {
-    key: '3',
-    name: 'Trần Minh Quân',
-    role: 'Học sinh',
-    id: '2023828',
-    status: 'Vắng mặt',
-    gpa: 7.5,
-    color: '#7d8f9c',
-  },
-  {
-    key: '4',
-    name: 'Phạm Hải Yến',
-    role: 'Học sinh',
-    id: '2023842',
-    status: 'Có mặt',
-    gpa: 8.1,
-    color: '#d5a5a2',
-  },
-  {
-    key: '5',
-    name: 'Hoàng Đức Thắng',
-    role: 'Học sinh',
-    id: '2023856',
-    status: 'Có mặt',
-    gpa: 8.9,
-    color: '#b8c3cd',
-  },
-];
-
-const studentColumns: TableColumnsType<Student> = [
+const studentColumns: TableColumnsType<ClassStudent> = [
   {
     title: 'Học sinh',
     dataIndex: 'name',
@@ -160,42 +99,22 @@ const schedule = [
 ];
 
 const ClassScreen = () => {
-  const navigate = useNavigate();
-  // const hasQueryInUrl = searchParams.toString().length > 0;
-  const [querySearch, setQuerySearch] = useQueryState({
-    initValue: structuredClone({}),
-  });
-  const handleSearch = (values: any) => setQuerySearch(values);
+  const { classes, selectedClassId } = useTeacherClassStore();
+  const currentClass =
+    classes.find(c => c.id === selectedClassId) || classes[0];
+
   return (
-    <AppPage
-      titlePage="Thông tin lớp học"
-      hiddenBackPage
-      actions={
-        <AppButton
-          type="primary"
-          size="large"
-          icon={<PlusOutlined />}
-          onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
-        >
-          Thêm lớp học
-        </AppButton>
-      }
-      search={
-        <AppForm onFinish={handleSearch} initialValues={querySearch}>
-          <div className="mb-4">
-            <div>Nhập tên lớp học</div>
-            <FormField name="className">
-              <InputField />
-            </FormField>
-          </div>
-        </AppForm>
-      }
-    >
+    <AppPage titlePage="Thông tin lớp học">
       <div className="mt-5 space-y-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <p className="text-sm text-slate-500">
-              Lớp 12A1 · Học kỳ 2 · Năm học 2023-2024
+            <h2 className="text-xl font-bold text-slate-800">
+              {currentClass ? currentClass.className : 'Toán Giải tích - 12A1'}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {currentClass
+                ? `${currentClass.classCode} · ${currentClass.semester || 'Học kỳ 2'} · Năm học ${currentClass.academicYear || '2023-2024'} · ${currentClass.room || 'Phòng 402'}`
+                : 'Lớp 12A1 · Học kỳ 2 · Năm học 2023-2024'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -207,33 +126,6 @@ const ClassScreen = () => {
 
         <div className="grid grid-cols-1 gap-5">
           <div className="grid grid-cols-2 gap-3">
-            <AppCard titleCard="Hiệu suất học tập">
-              <div className="flex items-center justify-between text-sm text-slate-500">
-                <span>Điểm trung bình lớp</span>
-                <strong className="text-xl text-slate-800">8.4</strong>
-              </div>
-              <Progress
-                percent={84}
-                showInfo={false}
-                strokeColor="#087443"
-                trailColor="#e7edf0"
-              />
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-slate-100 p-3">
-                  <p className="text-xs text-slate-500">Hoàn thành bài tập</p>
-                  <strong className="text-lg text-slate-800">92%</strong>
-                </div>
-                <div className="rounded-lg bg-slate-100 p-3">
-                  <p className="text-xs text-slate-500">Tỷ lệ chuyên cần</p>
-                  <strong className="text-lg text-slate-800">98.5%</strong>
-                </div>
-              </div>
-              <p className="mt-4 border-t border-dashed border-slate-200 pt-4 text-xs italic text-slate-500">
-                “Lớp đang có tiến bộ tốt trong các môn tự nhiên so với tháng
-                trước.”
-              </p>
-            </AppCard>
-
             <AppCard titleCard="Thời khóa biểu hôm nay">
               <div className="space-y-3">
                 {schedule.map(item => (
@@ -262,7 +154,7 @@ const ClassScreen = () => {
 
           <AppTable
             rowKey="key"
-            dataSource={students}
+            dataSource={MOCK_CLASS_STUDENTS}
             columns={studentColumns as TableColumnsType}
             pagination={false}
             titleTable={
@@ -270,7 +162,7 @@ const ClassScreen = () => {
                 <div className="flex items-center gap-2">
                   <TeamOutlined className="text-blue-800" />
                   <h2 className="font-semibold text-slate-800">
-                    Danh sách học sinh (32)
+                    Danh sách học sinh ({MOCK_CLASS_STUDENTS.length})
                   </h2>
                 </div>
                 <Select
