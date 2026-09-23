@@ -1,4 +1,0 @@
-include:
-  - project: 'hifpt/gitops/ci-template'
-    ref: stable
-    file: '/.gitlab/.main.gitlab-ci.yml'
