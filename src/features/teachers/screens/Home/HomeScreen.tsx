@@ -15,7 +15,7 @@ const HomeScreen = () => {
   const user = useAuthStore(state => state.user);
   const { classes, resetClasses } = useTeacherClassStore();
 
-  const teacherName = user?.fullName || 'thầy Đức';
+  const teacherName = user?.fullName;
 
   return (
     <AppPage

@@ -11,7 +11,7 @@ import { useAntdPagination, useQueryState } from '@/hooks';
 import { getTableIndex } from '@/utils';
 
 import { TeacherPaths } from '../../constants/teacher.paths';
-import { initSearchStudentValues } from '../../schemas/teacher.schema';
+import { initSearchStudentValues } from '../../schemas/rules-executions.schemas';
 import { useGetStudentList } from '../../services/teacher.services';
 import type { QuerySearchStudent, Student } from '../../types/teacher.types';
 

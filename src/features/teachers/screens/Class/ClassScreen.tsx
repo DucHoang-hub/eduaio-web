@@ -12,6 +12,7 @@ import { message } from 'antd';
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import AppPage from '@/components/AppPage/AppPage';
+import { formatSemester } from '@/features/teachers/helpers';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
 import StudentListScreen from './StudentListScreen';
@@ -77,7 +78,7 @@ const ClassScreen = () => {
               </h2>
               <p className="mt-1 text-sm text-blue-100">
                 {currentClass
-                  ? `${currentClass.classCode} · ${currentClass.semester || 'Học kỳ 2'} · Năm học ${currentClass.academicYear || '2023-2024'} · ${currentClass.room || 'Phòng 402'}`
+                  ? `${currentClass.classCode} · ${formatSemester(currentClass.semester) || 'Học kỳ 2'} · Năm học ${currentClass.academicYear || '2023-2024'} · ${currentClass.room || 'Phòng 402'}`
                   : 'Lớp 12A1 · Học kỳ 2 · Năm học 2023-2024'}
               </p>
             </div>
