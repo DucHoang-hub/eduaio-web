@@ -14,6 +14,7 @@ import {
   CLASS_FORMAT_TYPE,
   CLASS_FORMAT_TYPE_OPTIONS,
   MAX_LENGTH_200,
+  SCHOOL_LEVEL_OPTIONS,
   SEMESTER_OPTIONS,
 } from '../constants/teacher.constants';
 import { classCreateSchema } from '../schemas/teacher.schemas';
@@ -77,6 +78,9 @@ const ClassInfo = () => {
           />
         </FormField>
 
+        <FormField name="schoolLevel" label="Cấp" showRequiredMark>
+          <SelectField options={SCHOOL_LEVEL_OPTIONS} placeholder="Chọn cấp" />
+        </FormField>
         <FormField name="gradeLevel" label="Khối" showRequiredMark>
           <SelectField
             options={gradeLevelOptions}

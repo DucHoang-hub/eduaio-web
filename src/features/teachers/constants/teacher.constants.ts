@@ -40,3 +40,24 @@ export const CLASS_FORMAT_TYPE_OPTIONS = [
     value: CLASS_FORMAT_TYPE.HYBRID,
   },
 ];
+
+export const SCHOOL_LEVEL = {
+  PRIMARY: 'C1',
+  SECONDARY: 'C2',
+  HIGH: 'C3',
+} as const;
+
+export const SCHOOL_LEVEL_OPTIONS = [
+  {
+    label: 'Cấp 1',
+    value: SCHOOL_LEVEL.PRIMARY,
+  },
+  {
+    label: 'Cấp 2',
+    value: SCHOOL_LEVEL.SECONDARY,
+  },
+  {
+    label: 'Cấp 3',
+    value: SCHOOL_LEVEL.HIGH,
+  },
+];

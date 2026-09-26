@@ -11,6 +11,7 @@ export const classCreateSchema = object({
   academicYear: stringField.required(MESSAGE_ERROR.ERR0000002),
   gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
   organizationType: stringField.required(MESSAGE_ERROR.ERR0000002),
+  schoolLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
   room: stringField.when('organizationType', {
     is: (value: unknown) =>
       value === CLASS_FORMAT_TYPE.OFFLINE || value === CLASS_FORMAT_TYPE.HYBRID,
