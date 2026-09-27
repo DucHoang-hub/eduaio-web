@@ -19,19 +19,15 @@ import {
   SEMESTER_OPTIONS,
 } from '../constants/teacher.constants';
 import { classCreateSchema } from '../schemas/teacher.schemas';
+import { useGetClassYears } from '../services/teacher.services';
 
 const { Text } = Typography;
-
-const academicYearOptions = [
-  { label: '2023 - 2024', value: '2023-2024' },
-  { label: '2024 - 2025', value: '2024-2025' },
-  { label: '2025 - 2026', value: '2025-2026' },
-];
 
 const ClassInfo = () => {
   const { form } = useAppForm();
   const organizationType = useWatch('organizationType', form);
   const schoolLevel = useWatch('schoolLevel', form);
+  const { data, isLoading } = useGetClassYears();
 
   const shouldShowRoom =
     organizationType === CLASS_FORMAT_TYPE.OFFLINE ||
@@ -58,7 +54,6 @@ const ClassInfo = () => {
             size="large"
           />
         </FormField>
-
         <FormField name="classCode" label="Mã lớp học">
           <InputField
             prefix={<span className="font-mono text-slate-400">#</span>}
@@ -75,9 +70,10 @@ const ClassInfo = () => {
         </FormField>
         <FormField name="academicYear" label="Niên khóa" showRequiredMark>
           <SelectField
-            options={academicYearOptions}
+            options={data}
             size="large"
             placeholder="Chọn niên khóa"
+            loading={isLoading}
           />
         </FormField>
 

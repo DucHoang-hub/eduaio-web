@@ -167,7 +167,7 @@ const CreateClassScreen = () => {
                   gradeLevel: gradeLevelValue,
                   room: roomValue,
                   teacherName: teacherName,
-                  targetStudents: 45,
+                  targetStudents: 0,
                   currentStudents: 0,
                   enableAiTutor: Boolean(enableAiTutor),
                   aiFeatures: selectedAiFeatures,

@@ -1,4 +1,4 @@
-import { BookOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { BookOutlined, PlusOutlined } from '@ant-design/icons';
 import { Tag } from 'antd';
 import { useNavigate } from 'react-router';
 
@@ -13,7 +13,7 @@ import TeacherClassCard from '../../components/TeacherClassCard';
 const HomeScreen = () => {
   const navigate = useNavigate();
   const user = useAuthStore(state => state.user);
-  const { classes, resetClasses } = useTeacherClassStore();
+  const { classes } = useTeacherClassStore();
 
   const teacherName = user?.fullName;
 
@@ -47,18 +47,6 @@ const HomeScreen = () => {
                 {classes.length} lớp
               </Tag>
             </div>
-
-            {classes.length === 0 && (
-              <AppButton
-                type="text"
-                size="small"
-                icon={<ReloadOutlined />}
-                onClick={resetClasses}
-                className="text-xs text-slate-500"
-              >
-                Khôi phục lớp mẫu
-              </AppButton>
-            )}
           </div>
 
           {classes.length > 0 ? (

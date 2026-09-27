@@ -7,7 +7,22 @@ import type { ApiListResponse } from '@/types/app.types';
  * Field names match 1:1 với form field names trong CreateClassScreen.
  * Base API interceptor sẽ tự động convert sang snake_case.
  */
-export type CreateClassPayload = {
+
+export type QueryClassYears = {
+  idCompany?: number;
+};
+
+export type AcademicYear = {
+  id: number;
+  name: string;
+  isCurrent?: boolean;
+};
+
+export type AcademicYearListResponse = AcademicYear[];
+export type ClassYearListResponse = AcademicYear[];
+export type ClassPeriod = AcademicYear;
+
+export type CreateClassRequest = {
   className: string;
   classCode: string;
   semester: string;
@@ -25,6 +40,8 @@ export type CreateClassPayload = {
   classJoinCode: string;
   inviteEmails: string[];
 };
+
+export type CreateClassPayload = CreateClassRequest;
 
 export type QuerySearchStudent = {
   page: number;

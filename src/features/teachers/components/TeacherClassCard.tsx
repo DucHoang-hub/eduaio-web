@@ -129,8 +129,8 @@ export const TeacherClassCard = ({
             <div className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1 font-medium text-slate-600">
               <TeamOutlined className="text-blue-600" />
               <span>
-                {classItem.currentStudents ?? 0} /{' '}
-                {classItem.targetStudents ?? 45} HS
+                {classItem.currentStudents ?? 0}
+                {!isPreview && ` / ${classItem.targetStudents}`} HS
               </span>
             </div>
           </div>
@@ -166,35 +166,36 @@ export const TeacherClassCard = ({
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
-          <AppButton
-            type="primary"
-            className="flex-1 font-medium"
-            icon={<ArrowRightOutlined />}
-            iconPosition="end"
-            onClick={handleGoToClassDetail}
-          >
-            Thông tin lớp học
-          </AppButton>
-          {showDeleteButton && (
-            <Popconfirm
-              title="Xóa thẻ lớp học"
-              description="Bạn có chắc chắn muốn xóa thẻ lớp học này không?"
-              okText="Xóa"
-              cancelText="Hủy"
-              okButtonProps={{ danger: true }}
-              onConfirm={handleDelete}
+        {!isPreview && (
+          <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+            <AppButton
+              type="primary"
+              className="flex-1 font-medium"
+              icon={<ArrowRightOutlined />}
+              onClick={handleGoToClassDetail}
             >
-              <AppButton
-                danger
-                icon={<DeleteOutlined />}
-                className="font-medium shrink-0"
+              Thông tin lớp học
+            </AppButton>
+            {showDeleteButton && (
+              <Popconfirm
+                title="Xóa thẻ lớp học"
+                description="Bạn có chắc chắn muốn xóa thẻ lớp học này không?"
+                okText="Xóa"
+                cancelText="Hủy"
+                okButtonProps={{ danger: true }}
+                onConfirm={handleDelete}
               >
-                Xóa lớp
-              </AppButton>
-            </Popconfirm>
-          )}
-        </div>
+                <AppButton
+                  danger
+                  icon={<DeleteOutlined />}
+                  className="font-medium shrink-0"
+                >
+                  Xóa lớp
+                </AppButton>
+              </Popconfirm>
+            )}
+          </div>
+        )}
       </div>
     </AppCard>
   );
