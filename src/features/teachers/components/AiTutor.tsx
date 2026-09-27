@@ -10,7 +10,7 @@ import { Divider, Typography, Upload } from 'antd';
 
 import AppCard from '@/components/AppCard/AppCard';
 import AppTag from '@/components/AppTag/AppTag';
-import { FormField, SwitchField } from '@/components/Form';
+import { FormField } from '@/components/Form';
 
 const { Text } = Typography;
 const { Dragger } = Upload;
@@ -54,25 +54,14 @@ const AiTutor = ({
   onToggleFeature,
 }: AiTutorProps) => (
   <AppCard
-    titleCard={
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-semibold text-slate-800">
-            2. Thiết lập Trợ giảng AI EduSync 24/7
-          </span>
-          <AppTag color="gold" size="small" shape="round">
-            <SafetyCertificateOutlined /> Bản quyền
-          </AppTag>
-        </div>
-        <FormField
-          name="enableAiTutor"
-          valuePropName="checked"
-          className="mb-0!"
-        >
-          <SwitchField />
-        </FormField>
-      </div>
-    }
+    titleCard="2. Thiết lập Trợ giảng AI EduSync 24/7"
+    // <FormField
+    //   name="enableAiTutor"
+    //   valuePropName="checked"
+    //   className="mb-0!"
+    // >
+    //   <SwitchField />
+    // </FormField>
   >
     <Text type="secondary" className="mb-4 block text-sm">
       Tự động học hỏi đáp, định hướng phương pháp giải và hỗ trợ giáo viên chấm
