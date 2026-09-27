@@ -13,6 +13,7 @@ export type CreateClassPayload = {
   semester: string;
   academicYear: string;
   gradeLevel: string;
+  schoolLevel?: string;
   room: string;
   organizationType: string;
   description: string;

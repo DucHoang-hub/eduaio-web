@@ -190,7 +190,7 @@ export const TeacherClassCard = ({
                 icon={<DeleteOutlined />}
                 className="font-medium shrink-0"
               >
-                Xóa card
+                Xóa lớp
               </AppButton>
             </Popconfirm>
           )}

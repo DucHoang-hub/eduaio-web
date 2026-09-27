@@ -75,6 +75,7 @@ const CreateClassScreen = () => {
       semester: formattedSemester,
       academicYear: values.academicYear,
       gradeLevel: formattedGrade,
+      schoolLevel: values.schoolLevel,
       room: values.room,
       teacherName: user?.fullName,
       targetStudents: values.targetStudents || 45,

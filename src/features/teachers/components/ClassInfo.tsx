@@ -13,6 +13,7 @@ import {
 import {
   CLASS_FORMAT_TYPE,
   CLASS_FORMAT_TYPE_OPTIONS,
+  getGradeLevelOptions,
   MAX_LENGTH_200,
   SCHOOL_LEVEL_OPTIONS,
   SEMESTER_OPTIONS,
@@ -27,18 +28,20 @@ const academicYearOptions = [
   { label: '2025 - 2026', value: '2025-2026' },
 ];
 
-const gradeLevelOptions = [
-  { label: 'Khối 10', value: '10' },
-  { label: 'Khối 11', value: '11' },
-  { label: 'Khối 12', value: '12' },
-];
-
 const ClassInfo = () => {
   const { form } = useAppForm();
   const organizationType = useWatch('organizationType', form);
+  const schoolLevel = useWatch('schoolLevel', form);
+
   const shouldShowRoom =
     organizationType === CLASS_FORMAT_TYPE.OFFLINE ||
     organizationType === CLASS_FORMAT_TYPE.HYBRID;
+
+  const gradeLevelOptions = getGradeLevelOptions(schoolLevel);
+
+  const handleSchoolLevelChange = () => {
+    form?.setFieldValue('gradeLevel', undefined);
+  };
 
   return (
     <AppCard
@@ -79,13 +82,19 @@ const ClassInfo = () => {
         </FormField>
 
         <FormField name="schoolLevel" label="Cấp" showRequiredMark>
-          <SelectField options={SCHOOL_LEVEL_OPTIONS} placeholder="Chọn cấp" />
+          <SelectField
+            options={SCHOOL_LEVEL_OPTIONS}
+            size="large"
+            placeholder="Chọn cấp"
+            onChange={handleSchoolLevelChange}
+          />
         </FormField>
         <FormField name="gradeLevel" label="Khối" showRequiredMark>
           <SelectField
             options={gradeLevelOptions}
             size="large"
-            placeholder="Chọn khối"
+            placeholder={schoolLevel ? 'Chọn khối' : 'Vui lòng chọn cấp'}
+            disabled={!schoolLevel}
           />
         </FormField>
         {shouldShowRoom && (

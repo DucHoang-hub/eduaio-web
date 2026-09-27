@@ -20,12 +20,26 @@ const AppCard: FC<AppCardProps> = ({
   schema,
   ...appCardProps
 }) => {
-  const cardHeader = header ?? titleCard;
+  const cardHeader = titleCard ?? header;
   const formContext = useContext(FormContext);
+
+  const renderHeader = () => {
+    if (!cardHeader) return null;
+
+    if (typeof cardHeader === 'string') {
+      return <span>{cardHeader}</span>;
+    }
+
+    return cardHeader;
+  };
 
   return (
     <Card className={cn('card-base', className)} {...appCardProps}>
-      {cardHeader && <div className="mb-2">{cardHeader}</div>}
+      {cardHeader && (
+        <div className="mb-3 text-base font-bold text-slate-800">
+          {renderHeader()}
+        </div>
+      )}
       <FormContext value={{ ...formContext, schema }}>{children}</FormContext>
     </Card>
   );
