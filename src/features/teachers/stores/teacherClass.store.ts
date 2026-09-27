@@ -8,6 +8,7 @@ export interface TeacherClassItem {
   semester?: string;
   academicYear?: string;
   gradeLevel?: string;
+  schoolLevel?: string;
   room?: string;
   teacherName?: string;
   targetStudents: number;

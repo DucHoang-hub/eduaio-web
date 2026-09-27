@@ -1,35 +1,28 @@
 import { Card, type CardProps } from 'antd';
-import { type FC, type ReactNode } from 'react';
+import { type FC, type ReactNode, useContext } from 'react';
+import type { AnyObjectSchema } from 'yup';
 
 import { cn } from '@/utils';
 
-export type AppCardProps = Omit<CardProps, 'hoverable'> & {
+import { FormContext } from '../Form/FormContext/FormContext';
+
+export type AppCardProps = CardProps & {
   titleCard?: ReactNode;
-  header?: ReactNode;
-  hoverable?: boolean;
+  schema?: AnyObjectSchema;
 };
 
 const AppCard: FC<AppCardProps> = ({
   className,
   titleCard,
-  header,
-  hoverable = false,
   children,
+  schema,
   ...appCardProps
 }) => {
-  const cardHeader = header ?? titleCard;
-
+  const formContext = useContext(FormContext);
   return (
-    <Card
-      className={cn(
-        'card-base',
-        hoverable && 'card-interactive cursor-pointer',
-        className
-      )}
-      {...appCardProps}
-    >
-      {cardHeader && <div className="mb-2">{cardHeader}</div>}
-      {children}
+    <Card className={cn('card-base', className)} {...appCardProps}>
+      <div className="text-lg font-semibold">{titleCard}</div>
+      <FormContext value={{ ...formContext, schema }}>{children}</FormContext>
     </Card>
   );
 };

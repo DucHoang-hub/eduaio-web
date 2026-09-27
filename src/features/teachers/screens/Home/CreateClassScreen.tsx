@@ -4,10 +4,8 @@ import {
   RobotOutlined,
   RocketOutlined,
   SaveOutlined,
-  TeamOutlined,
-  UserAddOutlined,
 } from '@ant-design/icons';
-import { Avatar, message, Typography } from 'antd';
+import { message, Typography } from 'antd';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -17,6 +15,11 @@ import AppCard from '@/components/AppCard/AppCard';
 import AppPage from '@/components/AppPage/AppPage';
 import { AppForm, FormAction, useForm, useWatch } from '@/components/Form';
 import { useAuthStore } from '@/features/auth';
+import TeacherClassCard from '@/features/teachers/components/TeacherClassCard';
+import {
+  formatGradeLevel,
+  formatSemester,
+} from '@/features/teachers/helpers/teacher.helpers';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
 import AiTutor from '../../components/AiTutor';
@@ -25,7 +28,7 @@ import StudentAccess from '../../components/StudentAccess';
 import { TeacherPaths } from '../../constants';
 import type { CreateClassPayload } from '../../types/teacher.types';
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 const CreateClassScreen = () => {
   const navigate = useNavigate();
@@ -33,6 +36,10 @@ const CreateClassScreen = () => {
   const [messageApi, contextHolder] = message.useMessage();
   const classNameValue = useWatch('className', form);
   const classCodeValue = useWatch('classCode', form);
+  const semesterValue = useWatch('semester', form);
+  const academicYearValue = useWatch('academicYear', form);
+  const gradeLevelValue = useWatch('gradeLevel', form);
+  const roomValue = useWatch('room', form);
   const enableAiTutor = useWatch('enableAiTutor', form);
   const [selectedAiFeatures, setSelectedAiFeatures] = useState<string[]>([]);
 
@@ -46,27 +53,31 @@ const CreateClassScreen = () => {
   };
 
   const handleCopyCode = () => {
-    const code = form.getFieldValue('classJoinCode') || 'EDUSYNC-789X';
+    const code = form.getFieldValue('classJoinCode');
     navigator.clipboard.writeText(code);
     messageApi.success('Đã sao chép mã lớp!');
   };
 
   const handleFinish = async (values: any) => {
+    const formattedSemester = formatSemester(values.semester);
+    const formattedGrade = formatGradeLevel(values.gradeLevel);
+
     const payload: CreateClassPayload = {
       ...values,
+      semester: formattedSemester,
+      gradeLevel: formattedGrade,
       aiFeatures: selectedAiFeatures,
     };
 
-    // Lưu vào store lớp học
     addClass({
-      className: values.className || 'Toán Giải tích - 12A1',
-      classCode:
-        values.classCode || `MATH12-A${Math.floor(Math.random() * 9 + 1)}`,
-      semester: values.semester || 'Học kỳ 2',
-      academicYear: values.academicYear || '2023-2024',
-      gradeLevel: values.gradeLevel || 'Khối 12',
-      room: values.room || 'Phòng 402',
-      teacherName: user?.fullName || 'Thầy Đức',
+      className: values.className,
+      classCode: values.classCode,
+      semester: formattedSemester,
+      academicYear: values.academicYear,
+      gradeLevel: formattedGrade,
+      schoolLevel: values.schoolLevel,
+      room: values.room,
+      teacherName: user?.fullName,
       targetStudents: values.targetStudents || 45,
       currentStudents: 0,
       enableAiTutor: Boolean(values.enableAiTutor),
@@ -89,6 +100,7 @@ const CreateClassScreen = () => {
     messageApi.info('Đã lưu bản nháp!');
   };
 
+  const teacherName = user?.fullName;
   return (
     <AppPage titlePage="Thêm lớp học mới">
       {contextHolder}
@@ -136,82 +148,40 @@ const CreateClassScreen = () => {
               </div>
             </div>
 
-            <div className="sticky top-6 h-fit">
-              <AppCard
-                titleCard={
-                  <Text strong className="text-sm text-slate-600">
-                    <RobotOutlined className="mr-1" /> Xem trước thẻ lớp học
-                  </Text>
-                }
-              >
-                <div className="overflow-hidden rounded-xl border border-slate-200">
-                  <div className="relative bg-gradient-to-r from-blue-900 to-blue-700 px-4 py-4">
-                    <Text className="text-xs text-blue-200">
-                      {classCodeValue || 'MATH12-A1'}
-                    </Text>
-                    <Title level={4} className="mb-0! mt-1 text-white!">
-                      {classNameValue || 'Toán Giải tích - 12A1'}
-                    </Title>
-                  </div>
-
-                  <div className="space-y-3 bg-white p-4">
-                    <div className="flex items-center gap-2">
-                      <Avatar
-                        size="small"
-                        icon={<UserAddOutlined />}
-                        className="bg-blue-100 text-blue-600"
-                      />
-                      <div>
-                        <Text className="text-xs text-slate-400">
-                          Giáo viên
-                        </Text>
-                        <Text className="ml-2 text-xs font-medium text-slate-700">
-                          Thầy Minh
-                        </Text>
-                      </div>
-                      <div className="ml-auto flex items-center gap-1">
-                        <TeamOutlined className="text-xs text-slate-400" />
-                        <Text className="text-xs text-slate-500">
-                          0 / 45 học viên
-                        </Text>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <RobotOutlined
-                          className={
-                            enableAiTutor
-                              ? 'text-emerald-600'
-                              : 'text-slate-300'
-                          }
-                        />
-                        <Text className="text-xs text-slate-500">
-                          Trợ giảng AI:
-                        </Text>
-                        <Text
-                          className={`text-xs font-medium ${enableAiTutor ? 'text-emerald-600' : 'text-slate-400'}`}
-                        >
-                          {enableAiTutor ? 'Đã bật' : 'Chưa bật'}
-                        </Text>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Text className="text-xs text-slate-400">RK2</Text>
-                        <Text className="text-xs text-slate-500">
-                          23 - sáng
-                        </Text>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-end gap-2">
-                  <div className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                  <Text type="secondary" className="text-xs">
-                    Thời gian thực
-                  </Text>
-                </div>
-              </AppCard>
-            </div>
+            <AppCard
+              titleCard={
+                <Text strong className="text-sm text-slate-600">
+                  <RobotOutlined className="mr-1" /> Xem trước thẻ lớp học
+                </Text>
+              }
+              className="h-fit"
+            >
+              <TeacherClassCard
+                isPreview
+                classItem={{
+                  id: 'preview',
+                  className: classNameValue,
+                  classCode: classCodeValue,
+                  semester: semesterValue,
+                  academicYear: academicYearValue,
+                  gradeLevel: gradeLevelValue,
+                  room: roomValue,
+                  teacherName: teacherName,
+                  targetStudents: 45,
+                  currentStudents: 0,
+                  enableAiTutor: Boolean(enableAiTutor),
+                  aiFeatures: selectedAiFeatures,
+                  bgGradient: 'from-blue-900 to-blue-700',
+                }}
+                onDelete={() => {
+                  form.resetFields();
+                  setSelectedAiFeatures([]);
+                  messageApi.info(
+                    'Đã xóa thông tin xem trước và làm mới form!'
+                  );
+                }}
+              />
+            </AppCard>
           </div>
         </div>
       </AppForm>

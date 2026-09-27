@@ -12,6 +12,8 @@ import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import { FormField, InputField, UploadField } from '@/components/Form';
 
+import { validateFile } from '../schemas/teacher.schemas';
+
 const { Text, Title } = Typography;
 
 type StudentAccessProps = {
@@ -20,15 +22,7 @@ type StudentAccessProps = {
 };
 
 const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
-  <AppCard
-    titleCard={
-      <div className="flex items-center gap-2">
-        <span className="text-lg font-semibold text-slate-800">
-          3. Học viên & Phương thức tham gia
-        </span>
-      </div>
-    }
-  >
+  <AppCard titleCard="3. Học viên & Phương thức tham gia">
     <Text type="secondary" className="mb-4 block text-sm">
       Thêm trực tiếp bằng tài khoản hoặc chia sẻ mã QR / Đường link mời lớp
     </Text>
@@ -36,11 +30,11 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
       <div>
         <FormField
           name="studentListFile"
-          label="Tải file danh sách (Excel / CSV)"
+          label="Tải file danh sách học sinh (Excel / CSV)"
           valuePropName="fileList"
           getValueFromEvent={e => e?.fileList}
         >
-          <UploadField maxCount={1}>
+          <UploadField beforeUpload={validateFile} maxCount={1}>
             <div className="flex items-center gap-3">
               <AppButton
                 type="default"

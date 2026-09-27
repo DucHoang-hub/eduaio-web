@@ -13,6 +13,7 @@ export type CreateClassPayload = {
   semester: string;
   academicYear: string;
   gradeLevel: string;
+  schoolLevel?: string;
   room: string;
   organizationType: string;
   description: string;
@@ -36,6 +37,8 @@ export type QuerySearchStudent = {
 
 export type StudentListResponse = ApiListResponse<Student>;
 
+export type AttendanceStatus = 'Có mặt' | 'Muộn' | 'Vắng mặt';
+
 export type Student = {
   studentId: string;
   name: string;
@@ -43,6 +46,7 @@ export type Student = {
   email: string;
   idStudent: string;
   gender: string;
+  attendanceStatus?: AttendanceStatus;
 };
 
 export type ClassStudent = {

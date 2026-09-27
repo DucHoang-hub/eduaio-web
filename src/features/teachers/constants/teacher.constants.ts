@@ -40,3 +40,52 @@ export const CLASS_FORMAT_TYPE_OPTIONS = [
     value: CLASS_FORMAT_TYPE.HYBRID,
   },
 ];
+
+export const SCHOOL_LEVEL = {
+  PRIMARY: 'C1',
+  SECONDARY: 'C2',
+  HIGH: 'C3',
+} as const;
+
+export const SCHOOL_LEVEL_OPTIONS = [
+  {
+    label: 'Cấp 1',
+    value: SCHOOL_LEVEL.PRIMARY,
+  },
+  {
+    label: 'Cấp 2',
+    value: SCHOOL_LEVEL.SECONDARY,
+  },
+  {
+    label: 'Cấp 3',
+    value: SCHOOL_LEVEL.HIGH,
+  },
+];
+
+export const getGradeLevelOptions = (schoolLevel?: string) => {
+  if (schoolLevel === SCHOOL_LEVEL.PRIMARY) {
+    return [
+      { label: 'Lớp 1', value: '1' },
+      { label: 'Lớp 2', value: '2' },
+      { label: 'Lớp 3', value: '3' },
+      { label: 'Lớp 4', value: '4' },
+      { label: 'Lớp 5', value: '5' },
+    ];
+  }
+  if (schoolLevel === SCHOOL_LEVEL.SECONDARY) {
+    return [
+      { label: 'Lớp 6', value: '6' },
+      { label: 'Lớp 7', value: '7' },
+      { label: 'Lớp 8', value: '8' },
+      { label: 'Lớp 9', value: '9' },
+    ];
+  }
+  if (schoolLevel === SCHOOL_LEVEL.HIGH) {
+    return [
+      { label: 'Lớp 10', value: '10' },
+      { label: 'Lớp 11', value: '11' },
+      { label: 'Lớp 12', value: '12' },
+    ];
+  }
+  return [];
+};
