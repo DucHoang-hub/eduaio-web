@@ -1,5 +1,6 @@
+import './ClassScreen.css';
+
 import {
-  CalendarOutlined,
   CheckOutlined,
   DeleteOutlined,
   DownloadOutlined,
@@ -7,12 +8,15 @@ import {
   MessageOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { message } from 'antd';
+import { Empty, message, Select } from 'antd';
+import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import AppPage from '@/components/AppPage/AppPage';
-import { formatSemester } from '@/features/teachers/helpers';
+import { MODE_SCREEN } from '@/constants/app.constants';
+import ClassInfo from '@/features/teachers/components/ClassInfo';
+import { TeacherPaths } from '@/features/teachers/constants';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
 import StudentListScreen from './StudentListScreen';
@@ -49,7 +53,9 @@ const schedule: ScheduleItem[] = [
 ];
 
 const ClassScreen = () => {
-  const { classes, selectedClassId } = useTeacherClassStore();
+  const navigate = useNavigate();
+  const { classes, selectedClassId, selectClass } = useTeacherClassStore();
+
   const currentClass =
     classes.find(c => c.id === selectedClassId) || classes[0];
 
@@ -65,69 +71,95 @@ const ClassScreen = () => {
     message.info(`Đã chọn xóa: ${item.title}`);
   };
 
+  if (!currentClass) {
+    return (
+      <AppPage titlePage="Thông tin lớp học">
+        <div className="flex flex-col items-center justify-center py-16">
+          <Empty
+            description="Chưa có dữ liệu lớp học nào được chọn"
+            className="my-4"
+          >
+            <AppButton
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
+            >
+              Thêm lớp học mới
+            </AppButton>
+          </Empty>
+        </div>
+      </AppPage>
+    );
+  }
+
+  const classOptions = classes.map(cls => ({
+    value: cls.id,
+    label: `${cls.className} (${cls.classCode})`,
+  }));
+
+  const headerActions = (
+    <div className="flex items-center gap-2">
+      {classes.length > 1 && (
+        <Select
+          value={currentClass.id}
+          options={classOptions}
+          onChange={val => selectClass(val)}
+          className="min-w-56"
+        />
+      )}
+      <AppButton
+        type="primary"
+        icon={<PlusOutlined />}
+        onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
+      >
+        Thêm lớp học
+      </AppButton>
+    </div>
+  );
+
   return (
-    <AppPage titlePage="Thông tin lớp học">
-      <div className="mt-5 space-y-5">
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="flex flex-col justify-between gap-4 rounded-xl bg-[#17375e] p-5 lg:min-h-52">
-            <div>
-              <h2 className="text-xl font-bold text-white">
-                {currentClass
-                  ? currentClass.className
-                  : 'Toán Giải tích - 12A1'}
-              </h2>
-              <p className="mt-1 text-sm text-blue-100">
-                {currentClass
-                  ? `${currentClass.classCode} · ${formatSemester(currentClass.semester) || 'Học kỳ 2'} · Năm học ${currentClass.academicYear || '2023-2024'} · ${currentClass.room || 'Phòng 402'}`
-                  : 'Lớp 12A1 · Học kỳ 2 · Năm học 2023-2024'}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <AppButton icon={<CheckOutlined />}>Điểm danh</AppButton>
-              <AppButton icon={<MessageOutlined />}>Gửi thông báo</AppButton>
-              <AppButton icon={<DownloadOutlined />}>Xuất danh sách</AppButton>
-            </div>
-          </div>
+    <AppPage titlePage="Thông tin lớp học" actions={headerActions}>
+      <div className="class-screen-container">
+        {/* Top: Class Info & Upcoming Schedule */}
+        <div className="class-screen-top-grid">
+          <ClassInfo
+            modeScreen={MODE_SCREEN.DETAIL}
+            initForm={currentClass}
+            titleCard="Thông tin lớp học"
+          />
+
           <AppCard
+            className="class-screen-schedule-card"
             titleCard={
               <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                  <CalendarOutlined className="text-blue-700" />
-                  Lịch trình kế tiếp
-                </h3>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-500">Học kỳ 2</span>
-                  <AppButton
-                    type="primary"
-                    size="small"
-                    icon={<PlusOutlined />}
-                    onClick={handleAddSchedule}
-                  >
-                    Thêm
-                  </AppButton>
-                </div>
+                <span>Lịch trình kế tiếp</span>
+                <AppButton
+                  type="primary"
+                  size="small"
+                  icon={<PlusOutlined />}
+                  onClick={handleAddSchedule}
+                >
+                  Thêm
+                </AppButton>
               </div>
             }
           >
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {schedule.map(item => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-md bg-slate-50 p-2.5"
-                >
-                  <div className="w-12 shrink-0 text-center">
-                    <p className="text-[9px] font-semibold text-slate-500">
+                <div key={item.id} className="class-screen-schedule-item">
+                  <div className="w-14 shrink-0 text-center">
+                    <p className="text-[10px] font-semibold text-slate-500 uppercase">
                       {item.day}
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                    <p className="mt-0.5 font-mono text-xs font-bold text-slate-700">
                       {item.date}
                     </p>
                   </div>
                   <div className="min-w-0 flex-1 border-l border-slate-200 pl-3">
-                    <p className="truncate text-xs font-semibold text-slate-700">
+                    <p className="truncate text-xs font-semibold text-slate-800">
                       {item.title}
                     </p>
-                    <p className="mt-1 text-[10px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-500">
                       {item.room} · {item.startTime} - {item.endTime}
                     </p>
                   </div>
@@ -151,15 +183,43 @@ const ClassScreen = () => {
                 </div>
               ))}
             </div>
+
+            <div className="class-screen-schedule-actions">
+              <AppButton
+                icon={<CheckOutlined />}
+                size="small"
+                onClick={() => message.info('Mở chức năng điểm danh')}
+              >
+                Điểm danh
+              </AppButton>
+              <AppButton
+                icon={<MessageOutlined />}
+                size="small"
+                onClick={() => message.info('Mở chức năng gửi thông báo')}
+              >
+                Gửi thông báo
+              </AppButton>
+              <AppButton
+                icon={<DownloadOutlined />}
+                size="small"
+                onClick={() => message.info('Bắt đầu xuất danh sách học sinh')}
+              >
+                Xuất danh sách
+              </AppButton>
+            </div>
           </AppCard>
         </div>
 
-        <StudentListScreen
-          autoLoad
-          showAttendance
-          hideTitle
-          hiddenSearchFields={['class']}
-        />
+        {/* Bottom: Student Management Table */}
+        <div className="mt-2">
+          <StudentListScreen
+            autoLoad
+            showAttendance
+            hideTitle
+            embedded
+            hiddenSearchFields={['class']}
+          />
+        </div>
       </div>
     </AppPage>
   );

@@ -22,18 +22,20 @@ type StudentListScreenProps = {
   showAttendance?: boolean;
   titlePage?: string;
   hideTitle?: boolean;
+  embedded?: boolean;
   hiddenSearchFields?: StudentSearchField[];
 };
 
 const StudentListScreen = ({
   autoLoad = false,
   showAttendance = false,
-  titlePage = 'QUẢN LÝ DANH SÁCH HỌC ',
+  titlePage = 'QUẢN LÝ DANH SÁCH HỌC SINH',
   hideTitle = false,
+  embedded = false,
   hiddenSearchFields = [],
 }: StudentListScreenProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [querySearch, serQuerySearch] = useQueryState<QuerySearchStudent>({
+  const [querySearch, setQuerySearch] = useQueryState<QuerySearchStudent>({
     initValue: structuredClone(initSearchStudentValues),
   });
 
@@ -51,7 +53,7 @@ const StudentListScreen = ({
         getTableIndex(index, querySearch.page, querySearch.perPage),
     },
     {
-      title: 'Mã hoc sinh',
+      title: 'Mã học sinh',
       dataIndex: 'studentId',
       key: 'studentId',
       render: (studentId: string) => {
@@ -127,71 +129,84 @@ const StudentListScreen = ({
     },
   ];
 
-  const handleSearch = (values: QuerySearchStudent) => serQuerySearch(values);
+  const handleSearch = (values: QuerySearchStudent) => setQuerySearch(values);
 
   const pagination = useAntdPagination({
     metadata: data?.metadata,
     onPageChange: (page, perPage) =>
-      serQuerySearch({ ...querySearch, page, perPage }),
+      setQuerySearch({ ...querySearch, page, perPage }),
   });
+
+  const searchFilterContent = (
+    <AppSearchFilter
+      initFormSearch={querySearch}
+      onFinishSearch={handleSearch}
+      onResetForm={() => {
+        setQuerySearch(initSearchStudentValues);
+        setSearchParams({});
+      }}
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-y-3 gap-x-5">
+        {!hiddenSearchFields.includes('name') && (
+          <FormField name="filterName" label="Tên học sinh">
+            <InputField placeholder="Nhập tên học sinh" />
+          </FormField>
+        )}
+
+        {!hiddenSearchFields.includes('phone') && (
+          <FormField name="filterPhone" label="Số điện thoại">
+            <InputField placeholder="Nhập số điện thoại" />
+          </FormField>
+        )}
+
+        {!hiddenSearchFields.includes('studentId') && (
+          <FormField name="filterStudentId" label="Mã học sinh">
+            <InputField placeholder="Nhập mã học sinh" />
+          </FormField>
+        )}
+
+        {!hiddenSearchFields.includes('class') && (
+          <FormField name="filterClass" label="Lớp">
+            <InputField placeholder="Nhập tên lớp" />
+          </FormField>
+        )}
+      </div>
+    </AppSearchFilter>
+  );
+
+  const tableContent = shouldLoad && (
+    <AppTable
+      className="mt-5"
+      loading={isFetching}
+      header={
+        <AppHeaderTable
+          title="Danh sách học sinh"
+          resultSearch={`${data?.metadata.total ?? 0} bản ghi`}
+        />
+      }
+      rowKey={record => record.studentId}
+      columns={columns}
+      dataSource={data?.data ?? []}
+      pagination={pagination}
+    />
+  );
+
+  if (embedded) {
+    return (
+      <div className="space-y-4">
+        {searchFilterContent}
+        {tableContent}
+      </div>
+    );
+  }
 
   return (
     <AppPage
       titlePage={hideTitle ? undefined : titlePage}
       hiddenBackPage
-      search={
-        <AppSearchFilter
-          initFormSearch={querySearch}
-          onFinishSearch={handleSearch}
-          onResetForm={() => {
-            serQuerySearch(initSearchStudentValues);
-            setSearchParams({});
-          }}
-        >
-          <div className="grid grid-cols-4 gap-y-3 gap-x-5">
-            {!hiddenSearchFields.includes('name') && (
-              <FormField name="filterName" label="Tên học sinh">
-                <InputField />
-              </FormField>
-            )}
-
-            {!hiddenSearchFields.includes('phone') && (
-              <FormField name="filterPhone" label="Số điện thoại">
-                <InputField />
-              </FormField>
-            )}
-
-            {!hiddenSearchFields.includes('studentId') && (
-              <FormField name="filterStudentId" label="Mã sinh viên">
-                <InputField />
-              </FormField>
-            )}
-
-            {!hiddenSearchFields.includes('class') && (
-              <FormField name="filterfilterClass" label="Lớp">
-                <InputField />
-              </FormField>
-            )}
-          </div>
-        </AppSearchFilter>
-      }
+      search={searchFilterContent}
     >
-      {shouldLoad && (
-        <AppTable
-          className="mt-5"
-          loading={isFetching}
-          header={
-            <AppHeaderTable
-              title="Danh sách học sinh"
-              resultSearch={`${data?.metadata.total ?? 0} bản ghi`}
-            />
-          }
-          rowKey={record => record.studentId}
-          columns={columns}
-          dataSource={data?.data ?? []}
-          pagination={pagination}
-        />
-      )}
+      {tableContent}
     </AppPage>
   );
 };

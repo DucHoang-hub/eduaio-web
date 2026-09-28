@@ -7,3 +7,9 @@ export const DEFAULT_VALUE = {
 } as const;
 
 export const TIME_DELAY = 300; // milliseconds
+
+export const MODE_SCREEN = {
+  CREATE: 'CREATE',
+  EDIT: 'EDIT',
+  DETAIL: 'DETAIL',
+} as const;

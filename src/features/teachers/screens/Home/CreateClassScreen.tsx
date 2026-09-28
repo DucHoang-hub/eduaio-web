@@ -6,14 +6,14 @@ import {
   SaveOutlined,
 } from '@ant-design/icons';
 import { message, Typography } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { instanceApi } from '@/api/base-api';
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import AppPage from '@/components/AppPage/AppPage';
-import { AppForm, FormAction, useForm, useWatch } from '@/components/Form';
+import { FormAction, useForm, useWatch } from '@/components/Form';
 import { useAuthStore } from '@/features/auth';
 import TeacherClassCard from '@/features/teachers/components/TeacherClassCard';
 import {
@@ -45,6 +45,10 @@ const CreateClassScreen = () => {
 
   const user = useAuthStore(state => state.user);
   const addClass = useTeacherClassStore(state => state.addClass);
+
+  useEffect(() => {
+    form.setFieldsValue({ enableAiTutor: false });
+  }, [form]);
 
   const handleToggleAiFeature = (key: string) => {
     setSelectedAiFeatures(prev =>
@@ -96,6 +100,15 @@ const CreateClassScreen = () => {
     }, 400);
   };
 
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      await handleFinish(values);
+    } catch {
+      messageApi.error('Vui lòng kiểm tra lại các trường thông tin bắt buộc!');
+    }
+  };
+
   const handleSaveDraft = () => {
     messageApi.info('Đã lưu bản nháp!');
   };
@@ -104,87 +117,78 @@ const CreateClassScreen = () => {
   return (
     <AppPage titlePage="Thêm lớp học mới">
       {contextHolder}
-      <AppForm
-        form={form}
-        onFinish={handleFinish}
-        initialValues={{ enableAiTutor: false }}
-      >
-        <div className="mt-5">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-            <div className="space-y-6">
-              <ClassInfo />
-              <AiTutor
-                enabled={enableAiTutor}
-                selectedFeatures={selectedAiFeatures}
-                onToggleFeature={handleToggleAiFeature}
-              />
-              <StudentAccess form={form} onCopyCode={handleCopyCode} />
+      <div className="my-6">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+          <div className="space-y-8">
+            <ClassInfo form={form} />
+            <AiTutor
+              form={form}
+              enabled={enableAiTutor}
+              selectedFeatures={selectedAiFeatures}
+              onToggleFeature={handleToggleAiFeature}
+            />
+            <StudentAccess form={form} onCopyCode={handleCopyCode} />
 
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <Text type="secondary" className="text-sm">
-                    <InfoCircleOutlined className="mr-1" />
-                    Thông tin lớp học có thể được điều chỉnh bất kỳ lúc nào
-                    trong phần Cài đặt lớp.
-                  </Text>
-                  <FormAction>
-                    <AppButton
-                      icon={<SaveOutlined />}
-                      onClick={handleSaveDraft}
-                    >
-                      Lưu bản nháp
-                    </AppButton>
-                    <AppButton onClick={() => navigate(-1)}>Quay lại</AppButton>
-                    <AppButton
-                      type="primary"
-                      htmlType="submit"
-                      icon={<RocketOutlined />}
-                      size="large"
-                    >
-                      Hoàn tất & Tạo lớp học
-                    </AppButton>
-                  </FormAction>
-                </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-between gap-4">
+                <Text type="secondary" className="text-sm">
+                  <InfoCircleOutlined className="mr-1" />
+                  Thông tin lớp học có thể được điều chỉnh bất kỳ lúc nào trong
+                  phần Cài đặt lớp.
+                </Text>
+                <FormAction>
+                  <AppButton icon={<SaveOutlined />} onClick={handleSaveDraft}>
+                    Lưu bản nháp
+                  </AppButton>
+                  <AppButton onClick={() => navigate(-1)}>Quay lại</AppButton>
+                  <AppButton
+                    type="primary"
+                    icon={<RocketOutlined />}
+                    size="large"
+                    onClick={handleSubmit}
+                  >
+                    Hoàn tất & Tạo lớp học
+                  </AppButton>
+                </FormAction>
               </div>
             </div>
-
-            <AppCard
-              titleCard={
-                <Text strong className="text-sm text-slate-600">
-                  <RobotOutlined className="mr-1" /> Xem trước thẻ lớp học
-                </Text>
-              }
-              className="h-fit"
-            >
-              <TeacherClassCard
-                isPreview
-                classItem={{
-                  id: 'preview',
-                  className: classNameValue,
-                  classCode: classCodeValue,
-                  semester: semesterValue,
-                  academicYear: academicYearValue,
-                  gradeLevel: gradeLevelValue,
-                  room: roomValue,
-                  teacherName: teacherName,
-                  targetStudents: 0,
-                  currentStudents: 0,
-                  enableAiTutor: Boolean(enableAiTutor),
-                  aiFeatures: selectedAiFeatures,
-                  bgGradient: 'from-blue-900 to-blue-700',
-                }}
-                onDelete={() => {
-                  form.resetFields();
-                  setSelectedAiFeatures([]);
-                  messageApi.info(
-                    'Đã xóa thông tin xem trước và làm mới form!'
-                  );
-                }}
-              />
-            </AppCard>
           </div>
+
+          <AppCard
+            titleCard={
+              <Text strong className="text-sm text-slate-600">
+                <RobotOutlined className="mr-1" /> Xem trước thẻ lớp học
+              </Text>
+            }
+            className="h-fit"
+            styles={{ body: { padding: '24px' } }}
+          >
+            <TeacherClassCard
+              isPreview
+              classItem={{
+                id: 'preview',
+                className: classNameValue,
+                classCode: classCodeValue,
+                semester: semesterValue,
+                academicYear: academicYearValue,
+                gradeLevel: gradeLevelValue,
+                room: roomValue,
+                teacherName: teacherName,
+                targetStudents: 0,
+                currentStudents: 0,
+                enableAiTutor: Boolean(enableAiTutor),
+                aiFeatures: selectedAiFeatures,
+                bgGradient: 'from-blue-900 to-blue-700',
+              }}
+              onDelete={() => {
+                form.resetFields();
+                setSelectedAiFeatures([]);
+                messageApi.info('Đã xóa thông tin xem trước và làm mới form!');
+              }}
+            />
+          </AppCard>
         </div>
-      </AppForm>
+      </div>
     </AppPage>
   );
 };

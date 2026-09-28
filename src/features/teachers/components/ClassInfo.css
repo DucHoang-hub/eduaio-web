@@ -1,0 +1,84 @@
+.class-info-form-card {
+  padding: 24px;
+}
+
+@media (min-width: 768px) {
+  .class-info-form-card {
+    padding: 28px;
+  }
+}
+
+.class-info-header {
+  margin-bottom: 24px;
+}
+
+.class-info-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.class-info-subtitle {
+  font-size: 0.875rem;
+  color: #64748b;
+  display: block;
+}
+
+.class-info-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .class-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .class-info-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.class-info-grid .field-full {
+  grid-column: 1 / -1;
+}
+
+/* Detail Mode Styling */
+.class-info-detail-card {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.class-info-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.class-info-detail-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #1e293b;
+}
+
+.class-info-descriptions .ant-descriptions-item-label {
+  color: #64748b;
+  font-size: 0.8125rem;
+  padding-bottom: 4px;
+}
+
+.class-info-descriptions .ant-descriptions-item-content {
+  color: #1e293b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

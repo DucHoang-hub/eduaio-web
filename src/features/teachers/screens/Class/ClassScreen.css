@@ -1,0 +1,48 @@
+.class-screen-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.class-screen-top-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .class-screen-top-grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1.2fr);
+  }
+}
+
+.class-screen-schedule-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.class-screen-schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+  transition: background-color 0.2s ease;
+}
+
+.class-screen-schedule-item:hover {
+  background-color: #f1f5f9;
+}
+
+.class-screen-schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+}
