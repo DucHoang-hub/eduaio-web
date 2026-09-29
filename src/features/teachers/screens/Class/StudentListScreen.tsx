@@ -1,4 +1,4 @@
-import { type TableColumnsType, Tag } from 'antd';
+import { type TableColumnsType } from 'antd';
 import { generatePath, Link, useSearchParams } from 'react-router';
 
 import InfoIcon from '@/assets/svgs/info-icon.svg?react';
@@ -6,6 +6,7 @@ import AppPage from '@/components/AppPage/AppPage';
 import AppSearchFilter from '@/components/AppSearchFilter/AppSearchFilter';
 import AppHeaderTable from '@/components/AppTable/AppHeaderTable';
 import AppTable from '@/components/AppTable/AppTable';
+import AppTag from '@/components/AppTag/AppTag';
 import { FormField, InputField } from '@/components/Form';
 import { useAntdPagination, useQueryState } from '@/hooks';
 import { getTableIndex } from '@/utils';
@@ -105,7 +106,9 @@ const StudentListScreen = ({
                       ? 'red'
                       : 'default';
 
-              return <Tag color={color}>{status ?? 'Chưa điểm danh'}</Tag>;
+              return (
+                <AppTag color={color}>{status ?? 'Chưa điểm danh'}</AppTag>
+              );
             },
           },
         ]

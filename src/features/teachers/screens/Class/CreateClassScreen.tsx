@@ -119,7 +119,7 @@ const CreateClassScreen = () => {
       {contextHolder}
       <div className="my-6">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
-          <div className="space-y-8">
+          <div>
             <ClassInfo form={form} />
             <AiTutor
               form={form}

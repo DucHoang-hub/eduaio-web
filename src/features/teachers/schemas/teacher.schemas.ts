@@ -47,3 +47,10 @@ export const classCreateSchema = object({
     then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
   }),
 });
+
+export const scheduleSchema = object({
+  content: stringField.required(MESSAGE_ERROR.ERR0000002),
+  date: stringField.required(MESSAGE_ERROR.ERR0000002),
+  startTime: stringField.required(MESSAGE_ERROR.ERR0000002),
+  endTime: stringField.required(MESSAGE_ERROR.ERR0000002),
+});

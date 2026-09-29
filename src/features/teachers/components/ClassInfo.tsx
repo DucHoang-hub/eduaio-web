@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import './ClassInfo.css';
 
 import { BookOutlined } from '@ant-design/icons';
 import { Descriptions, type FormInstance, Typography } from 'antd';
@@ -218,14 +217,13 @@ const ClassInfo: FC<ClassInfoProps> = ({
     return items;
   }, [isDetail, initForm]);
 
-  // Detail View: Compact, clean, read-only view with no empty fields
   if (isDetail) {
     return (
       <AppCard
-        className="class-info-detail-card"
+        className="rounded-xl border border-slate-200 bg-white shadow-sm"
         titleCard={
-          <div className="class-info-detail-header">
-            <div className="class-info-detail-header-left">
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2 font-semibold text-base text-slate-800">
               <BookOutlined className="text-blue-600" />
               <span>{titleCard || 'Thông tin chung về Lớp học'}</span>
             </div>
@@ -241,28 +239,29 @@ const ClassInfo: FC<ClassInfoProps> = ({
           items={detailItems}
           column={{ xs: 1, sm: 2, md: 3, lg: 3 }}
           size="middle"
-          className="class-info-descriptions"
         />
       </AppCard>
     );
   }
 
-  // Create / Edit View: AppForm with clean inputs and validations
   return (
     <AppForm
       form={form}
       schema={classCreateSchema}
       initialValues={initForm}
-      className="card-base class-info-form-card"
+      className="card-base p-7! md:p-8!"
+      style={{ padding: '28px' }}
     >
-      <div className="class-info-header">
-        <div className="class-info-title">{titleCard}</div>
-        <Text type="secondary" className="class-info-subtitle">
+      <div className="mb-6">
+        <div className="text-lg font-semibold text-slate-800 mb-1">
+          {titleCard}
+        </div>
+        <Text type="secondary" className="text-sm text-slate-500 block">
           Định danh môn học, khối chuyên ban và phân phối thời khóa biểu
         </Text>
       </div>
 
-      <div className="class-info-grid">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <FormField name="className" label="Tên lớp học" showRequiredMark>
           <InputField
             placeholder="VD: Toán học Giải tích - 12A1"
