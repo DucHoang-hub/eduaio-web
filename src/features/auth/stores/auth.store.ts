@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { ROLE_DEFAULT_PATH } from '@/constants/path.constants';
 import type { AuthLoginResponse, UserDetail, UserRole } from '@/features/auth';
+import { isTokenExpired } from '@/utils/token.utils';
 
 export type Role = UserRole['code'];
 
@@ -90,6 +91,11 @@ export const useAuthStore = create<AuthState>()(
         isAuthenticated: state.isAuthenticated,
       }),
       onRehydrateStorage: () => state => {
+        if (state?.accessToken && isTokenExpired(state.accessToken)) {
+          state.logout();
+          return;
+        }
+
         if (state && state.user && (!state.role || !state.roles?.length)) {
           const { role, roles } = extractUserRoles(state.user);
           state.role = role;
