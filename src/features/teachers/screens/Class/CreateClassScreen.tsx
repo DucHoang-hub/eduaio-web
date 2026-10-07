@@ -16,6 +16,7 @@ import AppPage from '@/components/AppPage/AppPage';
 import { FormAction, useForm, useWatch } from '@/components/Form';
 import { useAuthStore } from '@/features/auth';
 import TeacherClassCard from '@/features/teachers/components/TeacherClassCard';
+import { CLASS_TYPE } from '@/features/teachers/constants/teacher.constants';
 import {
   formatGradeLevel,
   formatSemester,
@@ -34,12 +35,15 @@ const CreateClassScreen = () => {
   const navigate = useNavigate();
   const [form] = useForm();
   const [messageApi, contextHolder] = message.useMessage();
+  const classTypeValue = useWatch('classType', form);
   const classNameValue = useWatch('className', form);
   const classCodeValue = useWatch('classCode', form);
   const semesterValue = useWatch('semester', form);
   const academicYearValue = useWatch('academicYear', form);
   const gradeLevelValue = useWatch('gradeLevel', form);
   const roomValue = useWatch('room', form);
+  const teachingLocationTypeValue = useWatch('teachingLocationType', form);
+  const locationAddressValue = useWatch('locationAddress', form);
   const enableAiTutor = useWatch('enableAiTutor', form);
   const [selectedAiFeatures, setSelectedAiFeatures] = useState<string[]>([]);
 
@@ -47,7 +51,10 @@ const CreateClassScreen = () => {
   const addClass = useTeacherClassStore(state => state.addClass);
 
   useEffect(() => {
-    form.setFieldsValue({ enableAiTutor: false });
+    form.setFieldsValue({
+      classType: CLASS_TYPE.SCHOOL,
+      enableAiTutor: false,
+    });
   }, [form]);
 
   const handleToggleAiFeature = (key: string) => {
@@ -68,12 +75,14 @@ const CreateClassScreen = () => {
 
     const payload: CreateClassPayload = {
       ...values,
+      classType: values.classType || CLASS_TYPE.SCHOOL,
       semester: formattedSemester,
       gradeLevel: formattedGrade,
       aiFeatures: selectedAiFeatures,
     };
 
     addClass({
+      classType: values.classType || CLASS_TYPE.SCHOOL,
       className: values.className,
       classCode: values.classCode,
       semester: formattedSemester,
@@ -82,9 +91,13 @@ const CreateClassScreen = () => {
       schoolLevel: values.schoolLevel,
       room: values.room,
       organizationType: values.organizationType,
+      teachingLocationType: values.teachingLocationType,
+      locationAddress: values.locationAddress,
       description: values.description,
       teacherName: user?.fullName,
-      targetStudents: values.targetStudents || 45,
+      targetStudents:
+        values.targetStudents ||
+        (values.classType === CLASS_TYPE.TUTOR ? 5 : 45),
       currentStudents: 0,
       enableAiTutor: Boolean(values.enableAiTutor),
       aiFeatures: selectedAiFeatures,
@@ -169,12 +182,15 @@ const CreateClassScreen = () => {
               isPreview
               classItem={{
                 id: 'preview',
+                classType: classTypeValue || CLASS_TYPE.SCHOOL,
                 className: classNameValue,
                 classCode: classCodeValue,
                 semester: semesterValue,
                 academicYear: academicYearValue,
                 gradeLevel: gradeLevelValue,
                 room: roomValue,
+                teachingLocationType: teachingLocationTypeValue,
+                locationAddress: locationAddressValue,
                 teacherName: teacherName,
                 targetStudents: 0,
                 currentStudents: 0,

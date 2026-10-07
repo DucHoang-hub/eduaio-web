@@ -23,14 +23,17 @@ export type ClassYearListResponse = AcademicYear[];
 export type ClassPeriod = AcademicYear;
 
 export type CreateClassRequest = {
+  classType?: 'SCHOOL' | 'TUTOR';
   className: string;
   classCode: string;
   semester: string;
   academicYear: string;
   gradeLevel: string;
   schoolLevel?: string;
-  room: string;
-  organizationType: string;
+  room?: string;
+  organizationType?: string;
+  teachingLocationType?: string;
+  locationAddress?: string;
   description: string;
   enableAiTutor: boolean;
   aiFeatures: string[];

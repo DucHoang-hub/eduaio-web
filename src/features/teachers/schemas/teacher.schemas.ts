@@ -5,7 +5,7 @@ import { object } from 'yup';
 import { MESSAGE_ERROR } from '@/constants/message.constants';
 import { stringField } from '@/schemas/common';
 
-import { CLASS_FORMAT_TYPE } from '../constants/teacher.constants';
+import { CLASS_FORMAT_TYPE, CLASS_TYPE } from '../constants/teacher.constants';
 
 export const fileExtensions = [
   'pdf',
@@ -51,17 +51,35 @@ export const getWeekdayLabel = (dateStr: string): string => {
 };
 
 export const classCreateSchema = object({
+  classType: stringField.optional(),
   className: stringField.required(MESSAGE_ERROR.ERR0000002),
   semester: stringField.required(MESSAGE_ERROR.ERR0000002),
   academicYear: stringField.required(MESSAGE_ERROR.ERR0000002),
-  gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
-  organizationType: stringField.required(MESSAGE_ERROR.ERR0000002),
   schoolLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
-  room: stringField.when('organizationType', {
-    is: (value: unknown) =>
-      value === CLASS_FORMAT_TYPE.OFFLINE || value === CLASS_FORMAT_TYPE.HYBRID,
-    then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+  gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
+
+  // Dành cho lớp trường học / trung tâm
+  organizationType: stringField.when('classType', {
+    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+    then: schema => schema.optional(),
+    otherwise: schema => schema.required(MESSAGE_ERROR.ERR0000002),
   }),
+  room: stringField.when(['classType', 'organizationType'], {
+    is: (classType: unknown, orgType: unknown) =>
+      classType !== CLASS_TYPE.TUTOR &&
+      (orgType === CLASS_FORMAT_TYPE.OFFLINE ||
+        orgType === CLASS_FORMAT_TYPE.HYBRID),
+    then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+    otherwise: schema => schema.optional(),
+  }),
+
+  // Dành cho lớp gia sư / dạy kèm
+  teachingLocationType: stringField.when('classType', {
+    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+    then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+    otherwise: schema => schema.optional(),
+  }),
+  locationAddress: stringField.optional(),
 });
 
 export const scheduleSchema = object({

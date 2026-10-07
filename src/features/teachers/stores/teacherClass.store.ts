@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 export interface TeacherClassItem {
   id: string;
+  classType?: 'SCHOOL' | 'TUTOR';
   className: string;
   classCode: string;
   semester?: string;
@@ -11,6 +12,8 @@ export interface TeacherClassItem {
   schoolLevel?: string;
   room?: string;
   organizationType?: string;
+  teachingLocationType?: string;
+  locationAddress?: string;
   description?: string;
   teacherName?: string;
   targetStudents: number;

@@ -73,3 +73,18 @@ export const formatOrganizationType = (type?: string): string => {
   const found = CLASS_FORMAT_TYPE_OPTIONS.find(opt => opt.value === type);
   return found ? found.label : type;
 };
+
+/**
+ * Format teaching location type to friendly Vietnamese label
+ * e.g. 'STUDENT_HOME' -> 'Tại nhà học sinh'
+ */
+export const formatTeachingLocation = (type?: string): string => {
+  if (!type) return '';
+  const mapping: Record<string, string> = {
+    STUDENT_HOME: 'Tại nhà học sinh',
+    TUTOR_HOME: 'Tại nhà gia sư',
+    ONLINE: 'Học Trực tuyến',
+    OTHER: 'Địa điểm khác',
+  };
+  return mapping[type] || type;
+};
