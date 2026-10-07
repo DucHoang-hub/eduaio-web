@@ -12,6 +12,7 @@ export type ClassDetailProps = {
 const ClassDetail: FC<ClassDetailProps> = ({ currentClass }) => {
   return (
     <ClassInfo
+      key={currentClass.id}
       modeScreen={MODE_SCREEN.DETAIL}
       initForm={currentClass}
       titleCard="Thông tin lớp học"

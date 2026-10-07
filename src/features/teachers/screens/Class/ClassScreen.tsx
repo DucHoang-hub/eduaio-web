@@ -1,5 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { Empty, Tabs, type TabsProps } from 'antd';
+import { Tabs, type TabsProps } from 'antd';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -48,18 +48,13 @@ const ClassScreen = () => {
     return (
       <AppPage titlePage="THÔNG TIN LỚP HỌC">
         <div className="flex flex-col items-center justify-center py-16">
-          <Empty
-            description="Chưa có dữ liệu lớp học nào được chọn"
-            className="my-4"
+          <AppButton
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
           >
-            <AppButton
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => navigate(TeacherPaths.CREATE_CLASS)}
-            >
-              Thêm lớp học mới
-            </AppButton>
-          </Empty>
+            Thêm lớp học mới
+          </AppButton>
         </div>
       </AppPage>
     );

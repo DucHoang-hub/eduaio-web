@@ -1,11 +1,8 @@
 import {
-  CheckOutlined,
   ClockCircleOutlined,
   DeleteOutlined,
-  DownloadOutlined,
   EditOutlined,
   EnvironmentOutlined,
-  MessageOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
 import { Empty, message, Popconfirm } from 'antd';
@@ -15,6 +12,7 @@ import { type FC, useState } from 'react';
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 
+import { getWeekdayLabel } from '../schemas/teacher.schemas';
 import ScheduleModal, { type ScheduleItem } from './ScheduleModal';
 
 const INITIAL_SCHEDULES: ScheduleItem[] = [
@@ -43,21 +41,6 @@ const INITIAL_SCHEDULES: ScheduleItem[] = [
     room: 'Phòng Lab 3',
   },
 ];
-
-const getWeekdayLabel = (dateStr: string): string => {
-  const d = dayjs(dateStr);
-  if (!d.isValid()) return '';
-  const weekdays = [
-    'Chủ Nhật',
-    'Thứ Hai',
-    'Thứ Ba',
-    'Thứ Tư',
-    'Thứ Năm',
-    'Thứ Sáu',
-    'Thứ Bảy',
-  ];
-  return weekdays[d.day()] || '';
-};
 
 export type ClassScheduleProps = {
   defaultRoom?: string;
@@ -127,7 +110,6 @@ const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom }) => {
                 key={item.id}
                 className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 transition-all hover:bg-emerald-50/50 hover:border-emerald-200 hover:shadow-sm"
               >
-                {/* Khối ngày học */}
                 <div className="w-16 shrink-0 text-center py-1.5 px-1 bg-white rounded-lg border border-slate-200">
                   <span className="block text-[11px] font-semibold text-slate-500 uppercase">
                     {getWeekdayLabel(item.date)}
@@ -139,7 +121,6 @@ const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom }) => {
                   </span>
                 </div>
 
-                {/* Chi tiết nội dung bài học */}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-800 leading-snug mb-1.5 break-words">
                     {item.content}
@@ -158,7 +139,6 @@ const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom }) => {
                   </div>
                 </div>
 
-                {/* 2 nút thao tác: Sửa và Xóa */}
                 <div className="flex items-center gap-1 shrink-0">
                   <AppButton
                     type="text"
@@ -202,30 +182,7 @@ const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom }) => {
             </AppButton>
           </Empty>
         )}
-
-        <div className="flex flex-wrap gap-2 pt-4 mt-4 border-t border-slate-100">
-          <AppButton
-            icon={<CheckOutlined />}
-            size="small"
-            onClick={() => message.info('Mở chức năng điểm danh')}
-          >
-            Điểm danh
-          </AppButton>
-          <AppButton
-            icon={<MessageOutlined />}
-            size="small"
-            onClick={() => message.info('Mở chức năng gửi thông báo')}
-          >
-            Gửi thông báo
-          </AppButton>
-          <AppButton
-            icon={<DownloadOutlined />}
-            size="small"
-            onClick={() => message.info('Bắt đầu xuất danh sách học sinh')}
-          >
-            Xuất danh sách
-          </AppButton>
-        </div>
+        <AppButton>Lưu chỉnh sửa</AppButton>
       </AppCard>
 
       <ScheduleModal

@@ -10,6 +10,8 @@ export interface TeacherClassItem {
   gradeLevel?: string;
   schoolLevel?: string;
   room?: string;
+  organizationType?: string;
+  description?: string;
   teacherName?: string;
   targetStudents: number;
   currentStudents: number;

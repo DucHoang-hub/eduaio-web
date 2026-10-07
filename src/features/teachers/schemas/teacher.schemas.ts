@@ -1,4 +1,5 @@
 import { message, Upload } from 'antd';
+import dayjs from 'dayjs';
 import { object } from 'yup';
 
 import { MESSAGE_ERROR } from '@/constants/message.constants';
@@ -32,6 +33,21 @@ export const validateFile = (file: File) => {
   }
 
   return false;
+};
+
+export const getWeekdayLabel = (dateStr: string): string => {
+  const d = dayjs(dateStr);
+  if (!d.isValid()) return '';
+  const weekdays = [
+    'Chủ Nhật',
+    'Thứ Hai',
+    'Thứ Ba',
+    'Thứ Tư',
+    'Thứ Năm',
+    'Thứ Sáu',
+    'Thứ Bảy',
+  ];
+  return weekdays[d.day()] || '';
 };
 
 export const classCreateSchema = object({

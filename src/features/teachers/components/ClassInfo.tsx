@@ -1,11 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { BookOutlined } from '@ant-design/icons';
-import { Descriptions, type FormInstance, Typography } from 'antd';
-import { type FC, type ReactNode, useMemo } from 'react';
+import { type FormInstance, Typography } from 'antd';
+import { type FC, type ReactNode } from 'react';
 
-import AppCard from '@/components/AppCard/AppCard';
-import AppTag from '@/components/AppTag/AppTag';
 import {
   AppForm,
   FormField,
@@ -27,7 +24,6 @@ import {
 } from '../constants/teacher.constants';
 import {
   formatGradeLevel,
-  formatOrganizationType,
   formatSchoolLevel,
   formatSemester,
 } from '../helpers/teacher.helpers';
@@ -36,6 +32,51 @@ import { useGetClassYears } from '../services/teacher.services';
 import type { TeacherClassItem } from '../stores/teacherClass.store';
 
 const { Text } = Typography;
+
+const getOptionValue = (
+  value: string | undefined,
+  options: { label: string; value: string }[]
+) =>
+  options.find(option => option.value === value || option.label === value)
+    ?.value ?? value;
+
+const getDetailFormValues = (
+  initForm: Partial<TeacherClassItem> & Record<string, any>
+) => {
+  const gradeLevel = initForm.gradeLevel?.replace(/^(khối|lớp)\s*/i, '');
+  const gradeNumber = Number(gradeLevel);
+  const inferredSchoolLevel =
+    gradeNumber >= 1 && gradeNumber <= 5
+      ? 'C1'
+      : gradeNumber >= 6 && gradeNumber <= 9
+        ? 'C2'
+        : gradeNumber >= 10 && gradeNumber <= 12
+          ? 'C3'
+          : undefined;
+  const normalizedSchoolLevel = getOptionValue(
+    initForm.schoolLevel ? formatSchoolLevel(initForm.schoolLevel) : undefined,
+    SCHOOL_LEVEL_OPTIONS
+  );
+  const schoolLevel =
+    SCHOOL_LEVEL_OPTIONS.find(option => option.value === normalizedSchoolLevel)
+      ?.value ??
+    inferredSchoolLevel ??
+    normalizedSchoolLevel;
+
+  return {
+    ...initForm,
+    semester: getOptionValue(
+      initForm.semester ? formatSemester(initForm.semester) : undefined,
+      SEMESTER_OPTIONS
+    ),
+    schoolLevel,
+    gradeLevel,
+    organizationType: getOptionValue(
+      initForm.organizationType,
+      CLASS_FORMAT_TYPE_OPTIONS
+    ),
+  };
+};
 
 export type ClassInfoProps = {
   form?: FormInstance;
@@ -48,12 +89,13 @@ const ClassInfo: FC<ClassInfoProps> = ({
   form: externalForm,
   modeScreen = MODE_SCREEN.CREATE,
   initForm,
-  titleCard = '1. Thông tin chung về Lớp học',
 }) => {
   const [internalForm] = useForm();
   const form = externalForm || internalForm;
   const isDetail = modeScreen === MODE_SCREEN.DETAIL;
 
+  const formInitialValues =
+    isDetail && initForm ? getDetailFormValues(initForm) : initForm;
   const organizationType = useWatch('organizationType', form);
   const schoolLevel = useWatch('schoolLevel', form);
   const { data: academicYears, isLoading: isYearsLoading } = useGetClassYears();
@@ -62,204 +104,35 @@ const ClassInfo: FC<ClassInfoProps> = ({
     organizationType === CLASS_FORMAT_TYPE.OFFLINE ||
     organizationType === CLASS_FORMAT_TYPE.HYBRID;
 
-  const gradeLevelOptions = getGradeLevelOptions(schoolLevel);
+  const gradeLevelOptions = getGradeLevelOptions(schoolLevel).map(option => ({
+    ...option,
+    label: isDetail ? formatGradeLevel(option.value) : option.label,
+  }));
 
   const handleSchoolLevelChange = () => {
     form.setFieldValue('gradeLevel', undefined);
   };
 
-  // Build clean read-only items for Detail mode (omits empty/undefined fields)
-  const detailItems = useMemo(() => {
-    if (!isDetail || !initForm) return [];
-
-    const items: {
-      key: string;
-      label: string;
-      children: ReactNode;
-      span?: number;
-    }[] = [];
-
-    if (initForm.className) {
-      items.push({
-        key: 'className',
-        label: 'Tên lớp học',
-        children: (
-          <span className="font-semibold text-slate-800">
-            {initForm.className}
-          </span>
-        ),
-      });
-    }
-
-    if (initForm.classCode) {
-      items.push({
-        key: 'classCode',
-        label: 'Mã lớp',
-        children: (
-          <AppTag color="blue" size="small">
-            #{initForm.classCode}
-          </AppTag>
-        ),
-      });
-    }
-
-    if (initForm.teacherName) {
-      items.push({
-        key: 'teacherName',
-        label: 'Giáo viên phụ trách',
-        children: <span>{initForm.teacherName}</span>,
-      });
-    }
-
-    if (initForm.academicYear) {
-      items.push({
-        key: 'academicYear',
-        label: 'Niên khóa',
-        children: <span>{initForm.academicYear}</span>,
-      });
-    }
-
-    if (initForm.semester) {
-      items.push({
-        key: 'semester',
-        label: 'Học kỳ',
-        children: <span>{formatSemester(initForm.semester)}</span>,
-      });
-    }
-
-    if (initForm.gradeLevel) {
-      items.push({
-        key: 'gradeLevel',
-        label: 'Khối lớp',
-        children: <span>{formatGradeLevel(initForm.gradeLevel)}</span>,
-      });
-    }
-
-    if (initForm.schoolLevel) {
-      items.push({
-        key: 'schoolLevel',
-        label: 'Cấp học',
-        children: <span>{formatSchoolLevel(initForm.schoolLevel)}</span>,
-      });
-    }
-
-    if (initForm.room) {
-      items.push({
-        key: 'room',
-        label: 'Phòng học',
-        children: <span>{initForm.room}</span>,
-      });
-    }
-
-    if (initForm.organizationType) {
-      items.push({
-        key: 'organizationType',
-        label: 'Hình thức',
-        children: (
-          <span>{formatOrganizationType(initForm.organizationType)}</span>
-        ),
-      });
-    }
-
-    if (initForm.targetStudents || initForm.currentStudents !== undefined) {
-      items.push({
-        key: 'students',
-        label: 'Sĩ số',
-        children: (
-          <span>
-            <strong className="text-blue-700">
-              {initForm.currentStudents ?? 0}
-            </strong>
-            {initForm.targetStudents ? ` / ${initForm.targetStudents}` : ''} học
-            sinh
-          </span>
-        ),
-      });
-    }
-
-    if (initForm.enableAiTutor !== undefined) {
-      items.push({
-        key: 'aiTutor',
-        label: 'Trợ giảng AI',
-        children: initForm.enableAiTutor ? (
-          <AppTag color="success" size="small">
-            Đã kích hoạt
-          </AppTag>
-        ) : (
-          <AppTag color="default" size="small">
-            Chưa kích hoạt
-          </AppTag>
-        ),
-      });
-    }
-
-    if (initForm.scheduleTime) {
-      items.push({
-        key: 'scheduleTime',
-        label: 'Lịch học',
-        children: <span>{initForm.scheduleTime}</span>,
-      });
-    }
-
-    if (initForm.description) {
-      items.push({
-        key: 'description',
-        label: 'Mô tả & yêu cầu',
-        span: 3,
-        children: (
-          <span className="text-slate-600 whitespace-pre-wrap">
-            {initForm.description}
-          </span>
-        ),
-      });
-    }
-
-    return items;
-  }, [isDetail, initForm]);
-
-  if (isDetail) {
-    return (
-      <AppCard
-        className="rounded-xl border border-slate-200 bg-white shadow-sm"
-        titleCard={
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2 font-semibold text-base text-slate-800">
-              <BookOutlined className="text-blue-600" />
-              <span>{titleCard || 'Thông tin chung về Lớp học'}</span>
-            </div>
-            {initForm?.classCode && (
-              <AppTag color="blue" size="small">
-                #{initForm.classCode}
-              </AppTag>
-            )}
-          </div>
-        }
-      >
-        <Descriptions
-          items={detailItems}
-          column={{ xs: 1, sm: 2, md: 3, lg: 3 }}
-          size="middle"
-        />
-      </AppCard>
-    );
-  }
-
   return (
     <AppForm
+      key={isDetail ? initForm?.id : 'create-class-info'}
       form={form}
       schema={classCreateSchema}
-      initialValues={initForm}
+      initialValues={formInitialValues}
+      disabled={isDetail}
       className="card-base p-7! md:p-8!"
       style={{ padding: '28px' }}
     >
-      <div className="mb-6">
-        <div className="text-lg font-semibold text-slate-800 mb-1">
-          {titleCard}
+      {!isDetail && (
+        <div className="mb-6">
+          <div className="text-lg font-semibold text-slate-800 mb-1">
+            1. Thông tin chung về Lớp học
+          </div>
+          <Text type="secondary" className="text-sm text-slate-500 block">
+            Định danh môn học, khối chuyên ban và phân phối thời khóa biểu
+          </Text>
         </div>
-        <Text type="secondary" className="text-sm text-slate-500 block">
-          Định danh môn học, khối chuyên ban và phân phối thời khóa biểu
-        </Text>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <FormField name="className" label="Tên lớp học" showRequiredMark>
@@ -270,11 +143,7 @@ const ClassInfo: FC<ClassInfoProps> = ({
         </FormField>
 
         <FormField name="classCode" label="Mã lớp học">
-          <InputField
-            prefix={<span className="font-mono text-slate-400">#</span>}
-            placeholder="MATH12-A1-2024"
-            size="large"
-          />
+          <InputField placeholder="MATH12-A1-2024" size="large" />
         </FormField>
 
         <FormField name="semester" label="Học kỳ" showRequiredMark>
@@ -308,11 +177,11 @@ const ClassInfo: FC<ClassInfoProps> = ({
             options={gradeLevelOptions}
             size="large"
             placeholder={schoolLevel ? 'Chọn khối' : 'Vui lòng chọn cấp'}
-            disabled={!schoolLevel}
+            disabled={isDetail || !schoolLevel}
           />
         </FormField>
 
-        {shouldShowRoom && (
+        {(shouldShowRoom || (isDetail && Boolean(initForm?.room))) && (
           <FormField name="room" label="Phòng học" showRequiredMark>
             <InputField placeholder="VD: Phòng B.204" size="large" />
           </FormField>

@@ -81,6 +81,8 @@ const CreateClassScreen = () => {
       gradeLevel: formattedGrade,
       schoolLevel: values.schoolLevel,
       room: values.room,
+      organizationType: values.organizationType,
+      description: values.description,
       teacherName: user?.fullName,
       targetStudents: values.targetStudents || 45,
       currentStudents: 0,
