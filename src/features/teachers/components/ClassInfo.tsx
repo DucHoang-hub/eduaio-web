@@ -2,7 +2,7 @@
 
 import { BankOutlined, HomeOutlined } from '@ant-design/icons';
 import { type FormInstance, Segmented, Typography } from 'antd';
-import { type FC, type ReactNode } from 'react';
+import { type FC, type ReactNode, useMemo } from 'react';
 
 import {
   AppForm,
@@ -23,7 +23,6 @@ import {
   MAX_LENGTH_200,
   SCHOOL_LEVEL_OPTIONS,
   SEMESTER_OPTIONS,
-  TEACHING_LOCATION_TYPE_OPTIONS,
 } from '../constants/teacher.constants';
 import {
   formatGradeLevel,
@@ -79,6 +78,8 @@ const getDetailFormValues = (
       initForm.organizationType,
       CLASS_FORMAT_TYPE_OPTIONS
     ),
+    teachingLocation:
+      initForm.teachingLocation || initForm.locationAddress || initForm.room,
     teachingLocationType: initForm.teachingLocationType,
     locationAddress: initForm.locationAddress,
   };
@@ -101,13 +102,22 @@ const ClassInfo: FC<ClassInfoProps> = ({
   const form = externalForm || internalForm;
   const isDetail = modeScreen === MODE_SCREEN.DETAIL;
 
-  const formInitialValues =
-    isDetail && initForm
-      ? getDetailFormValues(initForm)
-      : { classType: CLASS_TYPE.SCHOOL, ...initForm };
+  const formInitialValues = useMemo(
+    () =>
+      isDetail && initForm
+        ? getDetailFormValues(initForm)
+        : { classType: CLASS_TYPE.SCHOOL, ...initForm },
+    [isDetail, initForm]
+  );
 
-  const classType = useWatch('classType', form) || CLASS_TYPE.SCHOOL;
+  const watchedClassType = useWatch('classType', form);
+  const classType =
+    watchedClassType || initForm?.classType || CLASS_TYPE.SCHOOL;
   const isTutor = classType === CLASS_TYPE.TUTOR;
+
+  const handleClassTypeChange = (val: any) => {
+    form.setFieldsValue({ classType: String(val) });
+  };
   const organizationType = useWatch('organizationType', form);
   const schoolLevel = useWatch('schoolLevel', form);
   const { data: academicYears, isLoading: isYearsLoading } = useGetClassYears();
@@ -150,33 +160,33 @@ const ClassInfo: FC<ClassInfoProps> = ({
         </div>
 
         <div>
-          <Segmented
-            disabled={isDetail}
-            value={classType}
-            onChange={val => {
-              form.setFieldValue('classType', val);
-            }}
-            options={[
-              {
-                label: (
-                  <div className="flex items-center gap-1.5 px-2 py-1">
-                    <BankOutlined />
-                    <span>Lớp trường học</span>
-                  </div>
-                ),
-                value: CLASS_TYPE.SCHOOL,
-              },
-              {
-                label: (
-                  <div className="flex items-center gap-1.5 px-2 py-1">
-                    <HomeOutlined />
-                    <span>Lớp gia sư / Dạy kèm</span>
-                  </div>
-                ),
-                value: CLASS_TYPE.TUTOR,
-              },
-            ]}
-          />
+          <FormField name="classType" className="mb-0!">
+            <Segmented
+              disabled={isDetail}
+              value={classType}
+              onChange={handleClassTypeChange}
+              options={[
+                {
+                  label: (
+                    <span className="flex items-center gap-1.5 px-2 py-1 pointer-events-none">
+                      <BankOutlined />
+                      <span>Lớp trường học</span>
+                    </span>
+                  ),
+                  value: CLASS_TYPE.SCHOOL,
+                },
+                {
+                  label: (
+                    <span className="flex items-center gap-1.5 px-2 py-1 pointer-events-none">
+                      <HomeOutlined />
+                      <span>Lớp gia sư / Dạy kèm</span>
+                    </span>
+                  ),
+                  value: CLASS_TYPE.TUTOR,
+                },
+              ]}
+            />
+          </FormField>
         </div>
       </div>
 
@@ -192,12 +202,11 @@ const ClassInfo: FC<ClassInfoProps> = ({
           />
         </FormField>
 
-        <FormField name="classCode" label="Mã lớp học">
-          <InputField
-            placeholder={isTutor ? 'GS-TOAN12-01' : 'MATH12-A1-2024'}
-            size="large"
-          />
-        </FormField>
+        {!isTutor && (
+          <FormField name="classCode" label="Mã lớp học">
+            <InputField placeholder="VD: MATH12-A1-2024" size="large" />
+          </FormField>
+        )}
 
         <FormField name="semester" label="Học kỳ" showRequiredMark>
           <SelectField
@@ -259,30 +268,16 @@ const ClassInfo: FC<ClassInfoProps> = ({
 
         {/* Trường thông tin dành cho Lớp gia sư */}
         {isTutor && (
-          <>
-            <FormField
-              name="teachingLocationType"
-              label="Hình thức địa điểm"
-              showRequiredMark
-            >
-              <SelectField
-                options={TEACHING_LOCATION_TYPE_OPTIONS}
-                size="large"
-                placeholder="Chọn hình thức địa điểm"
-              />
-            </FormField>
-
-            <FormField
-              name="locationAddress"
-              label="Địa chỉ cụ thể / Link học"
-              className="md:col-span-2"
-            >
-              <InputField
-                placeholder="VD: Số 123 Đường Cầu Giấy, Hà Nội hoặc Link Google Meet / Zoom"
-                size="large"
-              />
-            </FormField>
-          </>
+          <FormField
+            name="teachingLocation"
+            label="Địa điểm dạy"
+            showRequiredMark
+          >
+            <InputField
+              placeholder="VD: Số 123 Đường Cầu Giấy, Hà Nội hoặc Online qua Zoom/Meet"
+              size="large"
+            />
+          </FormField>
         )}
 
         <FormField

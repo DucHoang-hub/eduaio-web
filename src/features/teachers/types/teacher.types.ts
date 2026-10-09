@@ -32,6 +32,7 @@ export type CreateClassRequest = {
   schoolLevel?: string;
   room?: string;
   organizationType?: string;
+  teachingLocation?: string;
   teachingLocationType?: string;
   locationAddress?: string;
   description: string;

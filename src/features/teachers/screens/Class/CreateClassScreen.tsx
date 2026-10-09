@@ -42,6 +42,7 @@ const CreateClassScreen = () => {
   const academicYearValue = useWatch('academicYear', form);
   const gradeLevelValue = useWatch('gradeLevel', form);
   const roomValue = useWatch('room', form);
+  const teachingLocationValue = useWatch('teachingLocation', form);
   const teachingLocationTypeValue = useWatch('teachingLocationType', form);
   const locationAddressValue = useWatch('locationAddress', form);
   const enableAiTutor = useWatch('enableAiTutor', form);
@@ -81,23 +82,25 @@ const CreateClassScreen = () => {
       aiFeatures: selectedAiFeatures,
     };
 
+    const isTutorClass =
+      (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
+
     addClass({
       classType: values.classType || CLASS_TYPE.SCHOOL,
       className: values.className,
-      classCode: values.classCode,
+      classCode: isTutorClass ? '' : values.classCode,
       semester: formattedSemester,
       academicYear: values.academicYear,
       gradeLevel: formattedGrade,
       schoolLevel: values.schoolLevel,
       room: values.room,
-      organizationType: values.organizationType,
+      organizationType: isTutorClass ? undefined : values.organizationType,
+      teachingLocation: values.teachingLocation,
       teachingLocationType: values.teachingLocationType,
-      locationAddress: values.locationAddress,
+      locationAddress: values.teachingLocation || values.locationAddress,
       description: values.description,
       teacherName: user?.fullName,
-      targetStudents:
-        values.targetStudents ||
-        (values.classType === CLASS_TYPE.TUTOR ? 5 : 45),
+      targetStudents: values.targetStudents || (isTutorClass ? 5 : 45),
       currentStudents: 0,
       enableAiTutor: Boolean(values.enableAiTutor),
       aiFeatures: selectedAiFeatures,
@@ -184,13 +187,15 @@ const CreateClassScreen = () => {
                 id: 'preview',
                 classType: classTypeValue || CLASS_TYPE.SCHOOL,
                 className: classNameValue,
-                classCode: classCodeValue,
+                classCode:
+                  classTypeValue === CLASS_TYPE.TUTOR ? '' : classCodeValue,
                 semester: semesterValue,
                 academicYear: academicYearValue,
                 gradeLevel: gradeLevelValue,
                 room: roomValue,
+                teachingLocation: teachingLocationValue,
                 teachingLocationType: teachingLocationTypeValue,
-                locationAddress: locationAddressValue,
+                locationAddress: teachingLocationValue || locationAddressValue,
                 teacherName: teacherName,
                 targetStudents: 0,
                 currentStudents: 0,

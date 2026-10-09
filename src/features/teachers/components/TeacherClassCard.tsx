@@ -68,8 +68,10 @@ export const TeacherClassCard = ({
   const formattedGrade = formatGradeLevel(classItem.gradeLevel);
   const isTutor = classItem.classType === 'TUTOR';
   const locationLabel = isTutor
-    ? classItem.locationAddress ||
-      formatTeachingLocation(classItem.teachingLocationType)
+    ? classItem.teachingLocation ||
+      classItem.locationAddress ||
+      formatTeachingLocation(classItem.teachingLocationType) ||
+      classItem.room
     : classItem.room;
 
   return (
@@ -93,7 +95,7 @@ export const TeacherClassCard = ({
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-medium tracking-wider text-blue-200/90 uppercase">
-            {classItem.classCode || 'MÃ LỚP'}
+            {classItem.classCode || (isTutor ? 'DẠY KÈM' : 'MÃ LỚP')}
           </span>
           <div className="flex items-center gap-1.5">
             {isTutor && (

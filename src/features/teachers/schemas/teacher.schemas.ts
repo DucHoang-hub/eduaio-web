@@ -58,6 +58,8 @@ export const classCreateSchema = object({
   schoolLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
   gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
 
+  classCode: stringField.optional(),
+
   // Dành cho lớp trường học / trung tâm
   organizationType: stringField.when('classType', {
     is: (value: unknown) => value === CLASS_TYPE.TUTOR,
@@ -74,11 +76,12 @@ export const classCreateSchema = object({
   }),
 
   // Dành cho lớp gia sư / dạy kèm
-  teachingLocationType: stringField.when('classType', {
+  teachingLocation: stringField.when('classType', {
     is: (value: unknown) => value === CLASS_TYPE.TUTOR,
     then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
     otherwise: schema => schema.optional(),
   }),
+  teachingLocationType: stringField.optional(),
   locationAddress: stringField.optional(),
 });
 
