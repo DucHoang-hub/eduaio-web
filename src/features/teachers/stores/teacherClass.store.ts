@@ -86,6 +86,7 @@ interface TeacherClassState {
   addClass: (
     classItem: Omit<TeacherClassItem, 'id' | 'createdAt'> & { id?: string }
   ) => TeacherClassItem;
+  updateClass: (id: string, updatedData: Partial<TeacherClassItem>) => void;
   selectClass: (id: string | null) => void;
   deleteClass: (id: string) => void;
   resetClasses: () => void;
@@ -114,6 +115,14 @@ export const useTeacherClassStore = create<TeacherClassState>()(
         }));
 
         return newClass;
+      },
+
+      updateClass: (id, updatedData) => {
+        set(state => ({
+          classes: state.classes.map(item =>
+            item.id === id ? { ...item, ...updatedData } : item
+          ),
+        }));
       },
 
       selectClass: id => {

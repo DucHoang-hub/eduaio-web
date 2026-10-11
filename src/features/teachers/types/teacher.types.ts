@@ -79,3 +79,58 @@ export type ClassStudent = {
   gpa: number;
   color: string;
 };
+
+// --- Nhóm Lớp học ---
+export type QueryClassDetail = {
+  id?: string;
+};
+
+export type UpdateClassRequest = {
+  id?: string;
+  className?: string;
+  classType?: 'SCHOOL' | 'TUTOR';
+  classCode?: string;
+  semester?: string;
+  academicYear?: string;
+  schoolLevel?: string;
+  gradeLevel?: string;
+  organizationType?: string;
+  room?: string;
+  teachingLocation?: string;
+  description?: string;
+  targetStudents?: number;
+};
+
+// --- Nhóm Lịch học ---
+export type ScheduleItemDto = {
+  id: string;
+  classId?: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  content: string;
+  room?: string;
+};
+
+export type QueryScheduleParams = {
+  classId?: string;
+  startDate?: string;
+  endDate?: string;
+};
+
+export type CreateScheduleRequest = Omit<ScheduleItemDto, 'id'> & {
+  id?: string;
+};
+export type UpdateScheduleRequest = Partial<ScheduleItemDto>;
+export type DeleteScheduleParams = {
+  id: string;
+  classId?: string;
+};
+
+// --- Nhóm Học sinh theo lớp ---
+export type QueryClassStudents = {
+  classId?: string;
+  page?: number;
+  perPage?: number;
+  search?: string;
+};

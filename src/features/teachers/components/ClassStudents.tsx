@@ -10,7 +10,11 @@ import AppButton from '@/components/AppButton/AppButton';
 import { AppForm } from '@/components/Form';
 import StudentListScreen from '@/features/teachers/screens/Class/StudentListScreen';
 
-const ClassStudents: FC = () => {
+export type ClassStudentsProps = {
+  classId?: string;
+};
+
+const ClassStudents: FC<ClassStudentsProps> = () => {
   return (
     <AppForm>
       <div className="mb-4 flex justify-end gap-2">

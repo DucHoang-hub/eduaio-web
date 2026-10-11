@@ -12,11 +12,22 @@ import {
   ClassStudents,
 } from '@/features/teachers/components';
 import { TeacherPaths } from '@/features/teachers/constants';
+import { useGetClasses } from '@/features/teachers/services/teacher.services';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
 const ClassScreen = () => {
   const navigate = useNavigate();
-  const { classes, selectedClassId, selectClass } = useTeacherClassStore();
+  const {
+    classes: storeClasses,
+    selectedClassId,
+    selectClass,
+  } = useTeacherClassStore();
+  const { data: apiClasses } = useGetClasses();
+
+  const classes =
+    Array.isArray(apiClasses) && apiClasses.length > 0
+      ? apiClasses
+      : storeClasses;
 
   const currentClass =
     classes.find(c => c.id === selectedClassId) || classes[0];
@@ -33,15 +44,29 @@ const ClassScreen = () => {
       {
         key: '2',
         label: 'Lịch học',
-        children: <ClassSchedule defaultRoom={currentClass?.room} />,
+        children: (
+          <ClassSchedule
+            defaultRoom={currentClass?.room}
+            classId={currentClass?.id}
+          />
+        ),
       },
       {
         key: '3',
         label: 'Học sinh',
-        children: <ClassStudents />,
+        children: <ClassStudents classId={currentClass?.id} />,
       },
     ],
     [currentClass]
+  );
+
+  const classOptions = useMemo(
+    () =>
+      classes.map(cls => ({
+        value: cls.id,
+        label: `${cls.className}`,
+      })),
+    [classes]
   );
 
   if (!currentClass) {
@@ -60,18 +85,13 @@ const ClassScreen = () => {
     );
   }
 
-  const classOptions = classes.map(cls => ({
-    value: cls.id,
-    label: `${cls.className}`,
-  }));
-
   const headerActions = (
     <div className="flex items-center gap-2">
       {classes.length > 1 && (
         <SelectField
           value={currentClass.id}
           options={classOptions}
-          onChange={val => selectClass(val)}
+          onChange={val => selectClass(val ? String(val) : null)}
           className="min-w-56"
         />
       )}

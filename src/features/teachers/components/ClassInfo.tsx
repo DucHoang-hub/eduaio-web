@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { BankOutlined, HomeOutlined } from '@ant-design/icons';
-import { type FormInstance, Segmented, Typography } from 'antd';
-import { type FC, type ReactNode, useMemo } from 'react';
+import { ConfigProvider, type FormInstance, Segmented, Typography } from 'antd';
+import { type FC, type ReactNode, useEffect, useMemo } from 'react';
 
 import {
   AppForm,
@@ -90,6 +90,7 @@ export type ClassInfoProps = {
   modeScreen?: (typeof MODE_SCREEN)[keyof typeof MODE_SCREEN];
   initForm?: Partial<TeacherClassItem> & Record<string, any>;
   titleCard?: ReactNode;
+  extraAction?: ReactNode;
 };
 
 const ClassInfo: FC<ClassInfoProps> = ({
@@ -97,6 +98,7 @@ const ClassInfo: FC<ClassInfoProps> = ({
   modeScreen = MODE_SCREEN.CREATE,
   initForm,
   titleCard,
+  extraAction,
 }) => {
   const [internalForm] = useForm();
   const form = externalForm || internalForm;
@@ -109,6 +111,12 @@ const ClassInfo: FC<ClassInfoProps> = ({
         : { classType: CLASS_TYPE.SCHOOL, ...initForm },
     [isDetail, initForm]
   );
+
+  useEffect(() => {
+    if (isDetail && initForm) {
+      form.setFieldsValue(formInitialValues);
+    }
+  }, [isDetail, formInitialValues, form, initForm]);
 
   const watchedClassType = useWatch('classType', form);
   const classType =
@@ -159,7 +167,12 @@ const ClassInfo: FC<ClassInfoProps> = ({
           </Text>
         </div>
 
-        <div>
+        <div className="flex items-center gap-3">
+          {extraAction && (
+            <ConfigProvider componentDisabled={false}>
+              {extraAction}
+            </ConfigProvider>
+          )}
           <FormField name="classType" className="mb-0!">
             <Segmented
               disabled={isDetail}

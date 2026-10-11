@@ -3,6 +3,7 @@ export { default as ClassDetail } from './ClassDetail';
 export { default as ClassInfo } from './ClassInfo';
 export { default as ClassSchedule } from './ClassSchedule';
 export { default as ClassStudents } from './ClassStudents';
+export { default as EditClassModal } from './EditClassModal';
 export { default as RecentActivities } from './RecentActivities';
 export { default as ScheduleModal } from './ScheduleModal';
 export { default as ServerPerformance } from './ServerPerformance';
