@@ -64,7 +64,7 @@ const FormField: FC<FormFieldProps> = ({
       className={cn('mb-0!', className)}
       label={
         label && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 font-semibold">
             {label}
             {showRequiredMark && <span className="text-red-600">*</span>}
           </div>

@@ -2,6 +2,7 @@ import {
   ArrowRightOutlined,
   DeleteOutlined,
   EnvironmentOutlined,
+  HomeOutlined,
   RobotOutlined,
   TeamOutlined,
   UserOutlined,
@@ -16,6 +17,7 @@ import { TeacherPaths } from '@/features/teachers/constants';
 import {
   formatGradeLevel,
   formatSemester,
+  formatTeachingLocation,
 } from '@/features/teachers/helpers/teacher.helpers';
 import {
   type TeacherClassItem,
@@ -64,6 +66,13 @@ export const TeacherClassCard = ({
   const gradientClass = classItem.bgGradient || 'from-blue-900 to-blue-700';
   const formattedSemester = formatSemester(classItem.semester);
   const formattedGrade = formatGradeLevel(classItem.gradeLevel);
+  const isTutor = classItem.classType === 'TUTOR';
+  const locationLabel = isTutor
+    ? classItem.teachingLocation ||
+      classItem.locationAddress ||
+      formatTeachingLocation(classItem.teachingLocationType) ||
+      classItem.room
+    : classItem.room;
 
   return (
     <AppCard
@@ -86,13 +95,20 @@ export const TeacherClassCard = ({
       >
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-medium tracking-wider text-blue-200/90 uppercase">
-            {classItem.classCode || 'MÃ LỚP'}
+            {classItem.classCode || (isTutor ? 'DẠY KÈM' : 'MÃ LỚP')}
           </span>
-          {formattedGrade && (
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-              {formattedGrade}
-            </span>
-          )}
+          <div className="flex items-center gap-1.5">
+            {isTutor && (
+              <span className="rounded-full bg-amber-400/25 border border-amber-300/40 px-2 py-0.5 text-[10px] font-semibold text-amber-100 backdrop-blur-xs">
+                Gia sư
+              </span>
+            )}
+            {formattedGrade && (
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                {formattedGrade}
+              </span>
+            )}
+          </div>
         </div>
 
         <Title
@@ -116,12 +132,13 @@ export const TeacherClassCard = ({
             <div className="flex items-center gap-2">
               <Avatar
                 size={28}
-                icon={<UserOutlined />}
+                icon={isTutor ? <HomeOutlined /> : <UserOutlined />}
                 className="bg-blue-100 text-blue-600"
               />
               <div>
                 <span>
-                  Giáo viên: {classItem.teacherName || 'Chưa cập nhật'}
+                  {isTutor ? 'Gia sư: ' : 'Giáo viên: '}
+                  {classItem.teacherName || 'Chưa cập nhật'}
                 </span>
               </div>
             </div>
@@ -157,10 +174,13 @@ export const TeacherClassCard = ({
               </span>
             </div>
 
-            {classItem.room && (
-              <div className="flex items-center gap-1 text-slate-500">
-                <EnvironmentOutlined className="text-slate-400" />
-                <span>{classItem.room}</span>
+            {locationLabel && (
+              <div
+                className="flex items-center gap-1 text-slate-500 max-w-[140px] truncate"
+                title={locationLabel}
+              >
+                <EnvironmentOutlined className="text-slate-400 shrink-0" />
+                <span className="truncate">{locationLabel}</span>
               </div>
             )}
           </div>

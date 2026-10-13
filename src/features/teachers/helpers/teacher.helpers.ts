@@ -1,4 +1,8 @@
-import { SEMESTER } from '../constants/teacher.constants';
+import {
+  CLASS_FORMAT_TYPE_OPTIONS,
+  SCHOOL_LEVEL_OPTIONS,
+  SEMESTER,
+} from '../constants/teacher.constants';
 
 /**
  * Format semester code or string to full user-friendly Vietnamese label
@@ -48,4 +52,39 @@ export const formatGradeLevel = (gradeLevel?: string): string => {
     return trimmed;
   }
   return `Khối ${trimmed}`;
+};
+
+/**
+ * Format school level code to friendly Vietnamese label
+ * e.g. 'C1' -> 'Cấp 1', 'C2' -> 'Cấp 2', 'C3' -> 'Cấp 3'
+ */
+export const formatSchoolLevel = (schoolLevel?: string): string => {
+  if (!schoolLevel) return '';
+  const found = SCHOOL_LEVEL_OPTIONS.find(opt => opt.value === schoolLevel);
+  return found ? found.label : schoolLevel;
+};
+
+/**
+ * Format organization type code to friendly Vietnamese label
+ * e.g. 'OFFLINE' -> 'Trực tiếp', 'ONLINE' -> 'Trực tuyến', 'HYBRID' -> 'Kết hợp'
+ */
+export const formatOrganizationType = (type?: string): string => {
+  if (!type) return '';
+  const found = CLASS_FORMAT_TYPE_OPTIONS.find(opt => opt.value === type);
+  return found ? found.label : type;
+};
+
+/**
+ * Format teaching location type to friendly Vietnamese label
+ * e.g. 'STUDENT_HOME' -> 'Tại nhà học sinh'
+ */
+export const formatTeachingLocation = (type?: string): string => {
+  if (!type) return '';
+  const mapping: Record<string, string> = {
+    STUDENT_HOME: 'Tại nhà học sinh',
+    TUTOR_HOME: 'Tại nhà gia sư',
+    ONLINE: 'Học Trực tuyến',
+    OTHER: 'Địa điểm khác',
+  };
+  return mapping[type] || type;
 };

@@ -9,8 +9,7 @@ import type { FormInstance } from 'antd';
 import { Tooltip, Typography } from 'antd';
 
 import AppButton from '@/components/AppButton/AppButton';
-import AppCard from '@/components/AppCard/AppCard';
-import { FormField, InputField, UploadField } from '@/components/Form';
+import { AppForm, FormField, InputField, UploadField } from '@/components/Form';
 
 import { validateFile } from '../schemas/teacher.schemas';
 
@@ -22,11 +21,18 @@ type StudentAccessProps = {
 };
 
 const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
-  <AppCard titleCard="3. Học viên & Phương thức tham gia">
-    <Text type="secondary" className="mb-4 block text-sm">
+  <AppForm
+    form={form}
+    className="card-base p-7! md:p-8!"
+    style={{ padding: '28px' }}
+  >
+    <div className="mb-1 text-lg font-semibold">
+      3. Học viên & Phương thức tham gia
+    </div>
+    <Text type="secondary" className="mb-6 block text-sm">
       Thêm trực tiếp bằng tài khoản hoặc chia sẻ mã QR / Đường link mời lớp
     </Text>
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
       <div>
         <FormField
           name="studentListFile"
@@ -102,7 +108,7 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
         </div>
       </div>
     </div>
-  </AppCard>
+  </AppForm>
 );
 
 export default StudentAccess;

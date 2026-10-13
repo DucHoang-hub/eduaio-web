@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 export interface TeacherClassItem {
   id: string;
+  classType?: 'SCHOOL' | 'TUTOR';
   className: string;
   classCode: string;
   semester?: string;
@@ -10,6 +11,11 @@ export interface TeacherClassItem {
   gradeLevel?: string;
   schoolLevel?: string;
   room?: string;
+  organizationType?: string;
+  teachingLocation?: string;
+  teachingLocationType?: string;
+  locationAddress?: string;
+  description?: string;
   teacherName?: string;
   targetStudents: number;
   currentStudents: number;
@@ -80,6 +86,7 @@ interface TeacherClassState {
   addClass: (
     classItem: Omit<TeacherClassItem, 'id' | 'createdAt'> & { id?: string }
   ) => TeacherClassItem;
+  updateClass: (id: string, updatedData: Partial<TeacherClassItem>) => void;
   selectClass: (id: string | null) => void;
   deleteClass: (id: string) => void;
   resetClasses: () => void;
@@ -108,6 +115,14 @@ export const useTeacherClassStore = create<TeacherClassState>()(
         }));
 
         return newClass;
+      },
+
+      updateClass: (id, updatedData) => {
+        set(state => ({
+          classes: state.classes.map(item =>
+            item.id === id ? { ...item, ...updatedData } : item
+          ),
+        }));
       },
 
       selectClass: id => {

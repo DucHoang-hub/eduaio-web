@@ -6,11 +6,11 @@ import {
   ScheduleOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
+import type { FormInstance } from 'antd';
 import { Divider, Typography, Upload } from 'antd';
 
-import AppCard from '@/components/AppCard/AppCard';
 import AppTag from '@/components/AppTag/AppTag';
-import { FormField } from '@/components/Form';
+import { AppForm, FormField } from '@/components/Form';
 
 const { Text } = Typography;
 const { Dragger } = Upload;
@@ -43,32 +43,32 @@ const aiFeatures = [
 ];
 
 type AiTutorProps = {
+  form: FormInstance;
   enabled: boolean;
   selectedFeatures: string[];
   onToggleFeature: (key: string) => void;
 };
 
 const AiTutor = ({
+  form,
   enabled,
   selectedFeatures,
   onToggleFeature,
 }: AiTutorProps) => (
-  <AppCard
-    titleCard="2. Thiết lập Trợ giảng AI EduSync 24/7"
-    // <FormField
-    //   name="enableAiTutor"
-    //   valuePropName="checked"
-    //   className="mb-0!"
-    // >
-    //   <SwitchField />
-    // </FormField>
+  <AppForm
+    form={form}
+    className="card-base p-7! md:p-8!"
+    style={{ padding: '28px' }}
   >
-    <Text type="secondary" className="mb-4 block text-sm">
+    <div className="mb-1 text-lg font-semibold">
+      2. Thiết lập Trợ giảng AI EduSync 24/7
+    </div>
+    <Text type="secondary" className="mb-6 block text-sm">
       Tự động học hỏi đáp, định hướng phương pháp giải và hỗ trợ giáo viên chấm
       bài
     </Text>
 
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {aiFeatures.map(feature => {
         const isSelected = selectedFeatures.includes(feature.key);
         return (
@@ -99,7 +99,7 @@ const AiTutor = ({
       })}
     </div>
 
-    <Divider className="my-4!" />
+    <Divider className="my-6!" />
     <div>
       <div className="mb-2 flex items-center gap-2">
         <FileAddOutlined className="text-slate-500" />
@@ -130,7 +130,7 @@ const AiTutor = ({
         </Dragger>
       </FormField>
     </div>
-  </AppCard>
+  </AppForm>
 );
 
 export default AiTutor;
