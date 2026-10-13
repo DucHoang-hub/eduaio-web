@@ -1,10 +1,11 @@
 import { message, Upload } from 'antd';
+import dayjs from 'dayjs';
 import { object } from 'yup';
 
 import { MESSAGE_ERROR } from '@/constants/message.constants';
 import { stringField } from '@/schemas/common';
 
-import { CLASS_FORMAT_TYPE } from '../constants/teacher.constants';
+import { CLASS_FORMAT_TYPE, CLASS_TYPE } from '../constants/teacher.constants';
 
 export const fileExtensions = [
   'pdf',
@@ -34,16 +35,59 @@ export const validateFile = (file: File) => {
   return false;
 };
 
+export const getWeekdayLabel = (dateStr: string): string => {
+  const d = dayjs(dateStr);
+  if (!d.isValid()) return '';
+  const weekdays = [
+    'Chủ Nhật',
+    'Thứ Hai',
+    'Thứ Ba',
+    'Thứ Tư',
+    'Thứ Năm',
+    'Thứ Sáu',
+    'Thứ Bảy',
+  ];
+  return weekdays[d.day()] || '';
+};
+
 export const classCreateSchema = object({
+  classType: stringField.optional(),
   className: stringField.required(MESSAGE_ERROR.ERR0000002),
   semester: stringField.required(MESSAGE_ERROR.ERR0000002),
   academicYear: stringField.required(MESSAGE_ERROR.ERR0000002),
-  gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
-  organizationType: stringField.required(MESSAGE_ERROR.ERR0000002),
   schoolLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
-  room: stringField.when('organizationType', {
-    is: (value: unknown) =>
-      value === CLASS_FORMAT_TYPE.OFFLINE || value === CLASS_FORMAT_TYPE.HYBRID,
-    then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+  gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
+
+  classCode: stringField.optional(),
+
+  // Dành cho lớp trường học / trung tâm
+  organizationType: stringField.when('classType', {
+    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+    then: schema => schema.optional(),
+    otherwise: schema => schema.required(MESSAGE_ERROR.ERR0000002),
   }),
+  room: stringField.when(['classType', 'organizationType'], {
+    is: (classType: unknown, orgType: unknown) =>
+      classType !== CLASS_TYPE.TUTOR &&
+      (orgType === CLASS_FORMAT_TYPE.OFFLINE ||
+        orgType === CLASS_FORMAT_TYPE.HYBRID),
+    then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+    otherwise: schema => schema.optional(),
+  }),
+
+  // Dành cho lớp gia sư / dạy kèm
+  teachingLocation: stringField.when('classType', {
+    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+    then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+    otherwise: schema => schema.optional(),
+  }),
+  teachingLocationType: stringField.optional(),
+  locationAddress: stringField.optional(),
+});
+
+export const scheduleSchema = object({
+  content: stringField.required(MESSAGE_ERROR.ERR0000002),
+  date: stringField.required(MESSAGE_ERROR.ERR0000002),
+  startTime: stringField.required(MESSAGE_ERROR.ERR0000002),
+  endTime: stringField.required(MESSAGE_ERROR.ERR0000002),
 });

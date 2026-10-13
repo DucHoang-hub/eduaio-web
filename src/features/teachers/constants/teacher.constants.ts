@@ -20,6 +20,48 @@ export const SEMESTER_OPTIONS = [
     value: SEMESTER.FULL_YEAR,
   },
 ];
+export const CLASS_TYPE = {
+  SCHOOL: 'SCHOOL',
+  TUTOR: 'TUTOR',
+} as const;
+
+export const CLASS_TYPE_OPTIONS = [
+  {
+    label: 'Lớp trường học / Trung tâm',
+    value: CLASS_TYPE.SCHOOL,
+  },
+  {
+    label: 'Lớp gia sư / Dạy kèm',
+    value: CLASS_TYPE.TUTOR,
+  },
+];
+
+export const TEACHING_LOCATION_TYPE = {
+  STUDENT_HOME: 'STUDENT_HOME',
+  TUTOR_HOME: 'TUTOR_HOME',
+  ONLINE: 'ONLINE',
+  OTHER: 'OTHER',
+} as const;
+
+export const TEACHING_LOCATION_TYPE_OPTIONS = [
+  {
+    label: 'Tại nhà học sinh',
+    value: TEACHING_LOCATION_TYPE.STUDENT_HOME,
+  },
+  {
+    label: 'Tại nhà gia sư',
+    value: TEACHING_LOCATION_TYPE.TUTOR_HOME,
+  },
+  {
+    label: 'Học trực tuyến (Online)',
+    value: TEACHING_LOCATION_TYPE.ONLINE,
+  },
+  {
+    label: 'Địa điểm khác',
+    value: TEACHING_LOCATION_TYPE.OTHER,
+  },
+];
+
 export const CLASS_FORMAT_TYPE = {
   OFFLINE: 'OFFLINE',
   ONLINE: 'ONLINE',

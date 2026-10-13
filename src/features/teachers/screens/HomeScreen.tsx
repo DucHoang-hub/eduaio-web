@@ -8,7 +8,7 @@ import { useAuthStore } from '@/features/auth';
 import { TeacherPaths } from '@/features/teachers/constants';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
-import TeacherClassCard from '../../components/TeacherClassCard';
+import TeacherClassCard from '../components/TeacherClassCard';
 
 const HomeScreen = () => {
   const navigate = useNavigate();
