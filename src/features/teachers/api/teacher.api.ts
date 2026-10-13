@@ -44,14 +44,24 @@ export const getClassesApi = (): Promise<AxiosResponse<TeacherClassItem[]>> => {
 };
 
 export const getClassDetailApi = (
-  params?: QueryClassDetail
+  params?: QueryClassDetail | string | number
 ): Promise<AxiosResponse<TeacherClassItem>> => {
+  if (typeof params === 'string' || typeof params === 'number') {
+    return instanceApi.get(`${TeacherEndpoints.GET_CLASSES}/${params}`);
+  }
+  if (params?.id) {
+    return instanceApi.get(`${TeacherEndpoints.GET_CLASSES}/${params.id}`);
+  }
   return instanceApi.get(TeacherEndpoints.GET_CLASS_DETAIL, { params });
 };
 
 export const updateClassApi = (
   payload: UpdateClassRequest
 ): Promise<AxiosResponse<TeacherClassItem>> => {
+  const { id, ...data } = payload;
+  if (id) {
+    return instanceApi.put(`${TeacherEndpoints.GET_CLASSES}/${id}`, data);
+  }
   return instanceApi.put(TeacherEndpoints.UPDATE_CLASS, payload);
 };
 
@@ -59,24 +69,47 @@ export const updateClassApi = (
 export const getClassSchedulesApi = (
   params?: QueryScheduleParams
 ): Promise<AxiosResponse<ScheduleItemDto[]>> => {
+  if (params?.classId) {
+    return instanceApi.get(
+      `${TeacherEndpoints.GET_CLASSES}/${params.classId}/schedules`,
+      { params }
+    );
+  }
   return instanceApi.get(TeacherEndpoints.GET_SCHEDULES, { params });
 };
 
 export const postScheduleApi = (
   payload: CreateScheduleRequest
 ): Promise<AxiosResponse<ScheduleItemDto>> => {
+  if (payload?.classId) {
+    return instanceApi.post(
+      `${TeacherEndpoints.GET_CLASSES}/${payload.classId}/schedules`,
+      payload
+    );
+  }
   return instanceApi.post(TeacherEndpoints.POST_SCHEDULE, payload);
 };
 
 export const putScheduleApi = (
   payload: UpdateScheduleRequest
 ): Promise<AxiosResponse<ScheduleItemDto>> => {
+  if (payload?.classId && payload?.id) {
+    return instanceApi.put(
+      `${TeacherEndpoints.GET_CLASSES}/${payload.classId}/schedules/${payload.id}`,
+      payload
+    );
+  }
   return instanceApi.put(TeacherEndpoints.PUT_SCHEDULE, payload);
 };
 
 export const deleteScheduleApi = (
   params?: DeleteScheduleParams
 ): Promise<AxiosResponse<void>> => {
+  if (params?.classId && params?.id) {
+    return instanceApi.delete(
+      `${TeacherEndpoints.GET_CLASSES}/${params.classId}/schedules/${params.id}`
+    );
+  }
   return instanceApi.delete(TeacherEndpoints.DELETE_SCHEDULE, { params });
 };
 
@@ -84,5 +117,11 @@ export const deleteScheduleApi = (
 export const getClassStudentsApi = (
   params?: QueryClassStudents
 ): Promise<AxiosResponse<StudentListResponse>> => {
+  if (params?.classId) {
+    return instanceApi.get(
+      `${TeacherEndpoints.GET_CLASSES}/${params.classId}/students`,
+      { params }
+    );
+  }
   return instanceApi.get(TeacherEndpoints.GET_CLASS_STUDENTS, { params });
 };

@@ -14,7 +14,7 @@ export type ClassStudentsProps = {
   classId?: string;
 };
 
-const ClassStudents: FC<ClassStudentsProps> = () => {
+const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
   return (
     <AppForm>
       <div className="mb-4 flex justify-end gap-2">
@@ -41,6 +41,7 @@ const ClassStudents: FC<ClassStudentsProps> = () => {
         </AppButton>
       </div>
       <StudentListScreen
+        classId={classId}
         autoLoad
         showAttendance
         hideTitle

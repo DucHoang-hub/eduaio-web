@@ -30,7 +30,7 @@ const ClassScreen = () => {
       : storeClasses;
 
   const currentClass =
-    classes.find(c => c.id === selectedClassId) || classes[0];
+    classes.find(c => String(c.id) === String(selectedClassId)) || classes[0];
 
   const contentTabs: TabsProps['items'] = useMemo(
     () => [
@@ -47,14 +47,18 @@ const ClassScreen = () => {
         children: (
           <ClassSchedule
             defaultRoom={currentClass?.room}
-            classId={currentClass?.id}
+            classId={currentClass?.id ? String(currentClass.id) : undefined}
           />
         ),
       },
       {
         key: '3',
         label: 'Học sinh',
-        children: <ClassStudents classId={currentClass?.id} />,
+        children: (
+          <ClassStudents
+            classId={currentClass?.id ? String(currentClass.id) : undefined}
+          />
+        ),
       },
     ],
     [currentClass]
@@ -63,7 +67,7 @@ const ClassScreen = () => {
   const classOptions = useMemo(
     () =>
       classes.map(cls => ({
-        value: cls.id,
+        value: String(cls.id),
         label: `${cls.className}`,
       })),
     [classes]
@@ -87,9 +91,9 @@ const ClassScreen = () => {
 
   const headerActions = (
     <div className="flex items-center gap-2">
-      {classes.length > 1 && (
+      {classes.length >= 1 && (
         <SelectField
-          value={currentClass.id}
+          value={currentClass?.id ? String(currentClass.id) : undefined}
           options={classOptions}
           onChange={val => selectClass(val ? String(val) : null)}
           className="min-w-56"

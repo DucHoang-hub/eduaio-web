@@ -13,7 +13,10 @@ import { getTableIndex } from '@/utils';
 
 import { TeacherPaths } from '../../constants/teacher.paths';
 import { initSearchStudentValues } from '../../schemas/rules-executions.schemas';
-import { useGetStudentList } from '../../services/teacher.services';
+import {
+  useGetClassStudents,
+  useGetStudentList,
+} from '../../services/teacher.services';
 import type { QuerySearchStudent, Student } from '../../types/teacher.types';
 
 type StudentSearchField = 'name' | 'phone' | 'studentId' | 'class';
@@ -25,6 +28,7 @@ type StudentListScreenProps = {
   hideTitle?: boolean;
   embedded?: boolean;
   hiddenSearchFields?: StudentSearchField[];
+  classId?: string;
 };
 
 const StudentListScreen = ({
@@ -34,6 +38,7 @@ const StudentListScreen = ({
   hideTitle = false,
   embedded = false,
   hiddenSearchFields = [],
+  classId,
 }: StudentListScreenProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [querySearch, setQuerySearch] = useQueryState<QuerySearchStudent>({
@@ -42,9 +47,28 @@ const StudentListScreen = ({
 
   const hasQueryInUrl = searchParams.toString().length > 0;
   const shouldLoad = autoLoad || hasQueryInUrl;
-  const { data, isFetching } = useGetStudentList(querySearch, {
-    enabled: shouldLoad,
-  });
+
+  const { data: globalData, isFetching: isFetchingGlobal } = useGetStudentList(
+    querySearch,
+    {
+      enabled: shouldLoad && !classId,
+    }
+  );
+
+  const { data: classData, isFetching: isFetchingClass } = useGetClassStudents(
+    {
+      classId,
+      page: querySearch.page,
+      perPage: querySearch.perPage,
+      search: querySearch.filterName || querySearch.filterStudentId,
+    },
+    {
+      enabled: shouldLoad && Boolean(classId),
+    }
+  );
+
+  const data = classId ? classData : globalData;
+  const isFetching = classId ? isFetchingClass : isFetchingGlobal;
 
   const columns: TableColumnsType<Student> = [
     {
