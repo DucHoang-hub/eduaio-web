@@ -5,6 +5,7 @@ import {
   RocketOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { message, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -33,6 +34,7 @@ const { Text } = Typography;
 
 const CreateClassScreen = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [form] = useForm();
   const [messageApi, contextHolder] = message.useMessage();
   const classTypeValue = useWatch('classType', form);
@@ -49,7 +51,7 @@ const CreateClassScreen = () => {
   const [selectedAiFeatures, setSelectedAiFeatures] = useState<string[]>([]);
 
   const user = useAuthStore(state => state.user);
-  const addClass = useTeacherClassStore(state => state.addClass);
+  const { addClass, selectClass } = useTeacherClassStore();
 
   useEffect(() => {
     form.setFieldsValue({
@@ -85,7 +87,21 @@ const CreateClassScreen = () => {
     const isTutorClass =
       (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
 
-    addClass({
+    let createdClassId: string | undefined;
+
+    try {
+      const res = await instanceApi.post('/classes', payload);
+
+      const resData = (res?.data as any)?.data ?? res?.data;
+      if (resData?.id) {
+        createdClassId = String(resData.id);
+      }
+    } catch {
+      // Backend mock hoặc local fallback
+    }
+
+    const createdClass = addClass({
+      id: createdClassId,
       classType: values.classType || CLASS_TYPE.SCHOOL,
       className: values.className,
       classCode: isTutorClass ? '' : values.classCode,
@@ -106,11 +122,8 @@ const CreateClassScreen = () => {
       aiFeatures: selectedAiFeatures,
     });
 
-    try {
-      await instanceApi.post('/classes', payload);
-    } catch {
-      // Backend mock hoặc local fallback
-    }
+    selectClass(createdClass.id);
+    queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
 
     messageApi.success('Tạo lớp học thành công!');
     setTimeout(() => {
