@@ -74,8 +74,16 @@ export const useGetClasses = (
   return useQuery<TeacherClassItem[]>({
     queryKey: ['getClassesApi'],
     queryFn: async () => {
-      const res = await getClassesApi();
-      return res.data;
+      try {
+        const res = await getClassesApi();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rawData = (res?.data as any)?.data ?? res?.data;
+        if (Array.isArray(rawData)) return rawData;
+        if (Array.isArray(rawData?.list)) return rawData.list;
+        return [];
+      } catch {
+        return [];
+      }
     },
     ...options,
   });
@@ -118,8 +126,16 @@ export const useGetClassSchedules = (
   return useQuery<ScheduleItemDto[]>({
     queryKey: ['getClassSchedulesApi', params],
     queryFn: async () => {
-      const res = await getClassSchedulesApi(params);
-      return res.data;
+      try {
+        const res = await getClassSchedulesApi(params);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rawData = (res?.data as any)?.data ?? res?.data;
+        if (Array.isArray(rawData)) return rawData;
+        if (Array.isArray(rawData?.list)) return rawData.list;
+        return [];
+      } catch {
+        return [];
+      }
     },
     ...options,
   });

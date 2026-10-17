@@ -1,11 +1,13 @@
 import { BookOutlined, PlusOutlined } from '@ant-design/icons';
 import { Tag } from 'antd';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppPage from '@/components/AppPage/AppPage';
 import { useAuthStore } from '@/features/auth';
 import { TeacherPaths } from '@/features/teachers/constants';
+import { useGetClasses } from '@/features/teachers/services/teacher.services';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
 import TeacherClassCard from '../components/TeacherClassCard';
@@ -13,7 +15,16 @@ import TeacherClassCard from '../components/TeacherClassCard';
 const HomeScreen = () => {
   const navigate = useNavigate();
   const user = useAuthStore(state => state.user);
-  const { classes } = useTeacherClassStore();
+  const { classes: storeClasses } = useTeacherClassStore();
+  const { data: apiClasses } = useGetClasses();
+
+  const classes = useMemo(() => {
+    const apiList = Array.isArray(apiClasses) ? apiClasses : [];
+    if (apiList.length === 0) return storeClasses;
+    const apiIds = new Set(apiList.map(c => String(c.id)));
+    const storeOnly = storeClasses.filter(c => !apiIds.has(String(c.id)));
+    return [...storeOnly, ...apiList];
+  }, [apiClasses, storeClasses]);
 
   const teacherName = user?.fullName;
 

@@ -5,9 +5,10 @@ import {
   EnvironmentOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { Empty, message, Popconfirm } from 'antd';
 import dayjs from 'dayjs';
-import { type FC, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
@@ -22,54 +23,35 @@ import {
 import type { ScheduleItemDto } from '../types/teacher.types';
 import ScheduleModal, { type ScheduleItem } from './ScheduleModal';
 
-const INITIAL_SCHEDULES: ScheduleItem[] = [
-  {
-    id: 'schedule-1',
-    date: '2026-10-15',
-    startTime: '13:30',
-    endTime: '15:00',
-    content: 'Sinh hoạt lớp & Triển khai kế hoạch học tập đầu kỳ',
-    room: 'Phòng 402',
-  },
-  {
-    id: 'schedule-2',
-    date: '2026-10-17',
-    startTime: '08:00',
-    endTime: '09:30',
-    content: 'Chuyên đề Giải tích: Ứng dụng đạo hàm khảo sát hàm số',
-    room: 'Phòng 402',
-  },
-  {
-    id: 'schedule-3',
-    date: '2026-10-20',
-    startTime: '10:00',
-    endTime: '11:30',
-    content: 'Luyện tập Hình học không gian & Kiểm tra nhanh 15 phút',
-    room: 'Phòng Lab 3',
-  },
-];
-
 export type ClassScheduleProps = {
   defaultRoom?: string;
   classId?: string;
 };
 
 const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom, classId }) => {
-  const [schedules, setSchedules] = useState<ScheduleItem[]>(INITIAL_SCHEDULES);
+  const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<ScheduleItem | null>(
     null
   );
 
-  const { data: apiSchedules } = useGetClassSchedules({ classId });
+  const { data: apiSchedules } = useGetClassSchedules(
+    { classId },
+    { enabled: Boolean(classId) }
+  );
   const { mutateAsync: postScheduleMutation } = usePostSchedule();
   const { mutateAsync: putScheduleMutation } = usePutSchedule();
   const { mutateAsync: deleteScheduleMutation } = useDeleteSchedule();
 
-  const currentSchedules: ScheduleItem[] =
-    apiSchedules && apiSchedules.length > 0
-      ? (apiSchedules as ScheduleItem[])
-      : schedules;
+  const currentSchedules: ScheduleItem[] = useMemo(() => {
+    if (!classId) return [];
+    if (Array.isArray(apiSchedules)) {
+      return apiSchedules.filter(
+        item => !item.classId || String(item.classId) === String(classId)
+      ) as ScheduleItem[];
+    }
+    return [];
+  }, [apiSchedules, classId]);
 
   const handleOpenAddModal = () => {
     setEditingSchedule(null);
@@ -82,24 +64,35 @@ const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom, classId }) => {
   };
 
   const handleSaveSchedule = async (savedItem: ScheduleItem) => {
+    const itemWithClass = { ...savedItem, classId };
     if (editingSchedule) {
+      queryClient.setQueryData<ScheduleItemDto[]>(
+        ['getClassSchedulesApi', { classId }],
+        (prev: ScheduleItemDto[] | undefined) =>
+          prev?.map((item: ScheduleItemDto) =>
+            item.id === savedItem.id ? (itemWithClass as ScheduleItemDto) : item
+          ) ?? []
+      );
       try {
         await putScheduleMutation({ ...savedItem, classId });
       } catch {
         // Backend mock hoặc local fallback
       }
-      setSchedules(prev =>
-        prev.map(item => (item.id === savedItem.id ? savedItem : item))
-      );
       message.success('Cập nhật lịch học thành công!');
     } else {
+      queryClient.setQueryData<ScheduleItemDto[]>(
+        ['getClassSchedulesApi', { classId }],
+        (prev: ScheduleItemDto[] | undefined) => [
+          itemWithClass as ScheduleItemDto,
+          ...(prev ?? []),
+        ]
+      );
       try {
         const { ...payload } = savedItem;
         await postScheduleMutation({ ...payload, classId });
       } catch {
         // Backend mock hoặc local fallback
       }
-      setSchedules(prev => [savedItem, ...prev]);
       message.success('Thêm lịch học mới thành công!');
     }
 
@@ -108,12 +101,16 @@ const ClassSchedule: FC<ClassScheduleProps> = ({ defaultRoom, classId }) => {
   };
 
   const handleDeleteSchedule = async (id: string) => {
+    queryClient.setQueryData<ScheduleItemDto[]>(
+      ['getClassSchedulesApi', { classId }],
+      (prev: ScheduleItemDto[] | undefined) =>
+        prev?.filter((item: ScheduleItemDto) => item.id !== id) ?? []
+    );
     try {
       await deleteScheduleMutation({ id, classId });
     } catch {
       // Backend mock hoặc local fallback
     }
-    setSchedules(prev => prev.filter(item => item.id !== id));
     message.success('Đã xóa buổi học khỏi lịch trình!');
   };
 
