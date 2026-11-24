@@ -5,6 +5,7 @@ import {
   RocketOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { message, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -33,6 +34,7 @@ const { Text } = Typography;
 
 const CreateClassScreen = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [form] = useForm();
   const [messageApi, contextHolder] = message.useMessage();
   const classTypeValue = useWatch('classType', form);
@@ -73,49 +75,66 @@ const CreateClassScreen = () => {
   const handleFinish = async (values: any) => {
     const formattedSemester = formatSemester(values.semester);
     const formattedGrade = formatGradeLevel(values.gradeLevel);
+    const isTutorClass =
+      (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
+
+    const classCode =
+      (values.classCode || '').trim() ||
+      (isTutorClass
+        ? `TUTOR-${Date.now().toString().slice(-6)}`
+        : `CLS-${Date.now().toString().slice(-6)}`);
 
     const payload: CreateClassPayload = {
       ...values,
       classType: values.classType || CLASS_TYPE.SCHOOL,
+      classCode,
       semester: formattedSemester,
       gradeLevel: formattedGrade,
+      organizationType: isTutorClass
+        ? 'OFFLINE'
+        : values.organizationType || 'OFFLINE',
+      room: isTutorClass ? undefined : values.room,
+      teachingLocation: values.teachingLocation || values.locationAddress,
       aiFeatures: selectedAiFeatures,
     };
 
-    const isTutorClass =
-      (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
-
-    addClass({
-      classType: values.classType || CLASS_TYPE.SCHOOL,
-      className: values.className,
-      classCode: isTutorClass ? '' : values.classCode,
-      semester: formattedSemester,
-      academicYear: values.academicYear,
-      gradeLevel: formattedGrade,
-      schoolLevel: values.schoolLevel,
-      room: values.room,
-      organizationType: isTutorClass ? undefined : values.organizationType,
-      teachingLocation: values.teachingLocation,
-      teachingLocationType: values.teachingLocationType,
-      locationAddress: values.teachingLocation || values.locationAddress,
-      description: values.description,
-      teacherName: user?.fullName,
-      targetStudents: values.targetStudents || (isTutorClass ? 5 : 45),
-      currentStudents: 0,
-      enableAiTutor: Boolean(values.enableAiTutor),
-      aiFeatures: selectedAiFeatures,
-    });
-
     try {
-      await instanceApi.post('/classes', payload);
-    } catch {
-      // Backend mock hoặc local fallback
-    }
+      const res = await instanceApi.post('/classes', payload);
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
 
-    messageApi.success('Tạo lớp học thành công!');
-    setTimeout(() => {
-      navigate(TeacherPaths.HOME);
-    }, 400);
+      addClass({
+        id: String(res.data?.id || `class-${Date.now()}`),
+        classType: values.classType || CLASS_TYPE.SCHOOL,
+        className: values.className,
+        classCode: isTutorClass ? '' : classCode,
+        semester: formattedSemester,
+        academicYear: values.academicYear,
+        gradeLevel: formattedGrade,
+        schoolLevel: values.schoolLevel,
+        room: values.room,
+        organizationType: isTutorClass ? undefined : values.organizationType,
+        teachingLocation: values.teachingLocation,
+        teachingLocationType: values.teachingLocationType,
+        locationAddress: values.teachingLocation || values.locationAddress,
+        description: values.description,
+        teacherName: user?.fullName,
+        targetStudents: values.targetStudents || (isTutorClass ? 5 : 45),
+        currentStudents: 0,
+        enableAiTutor: Boolean(values.enableAiTutor),
+        aiFeatures: selectedAiFeatures,
+      });
+
+      messageApi.success('Tạo lớp học thành công!');
+      setTimeout(() => {
+        navigate(TeacherPaths.HOME);
+      }, 400);
+    } catch (err: any) {
+      const errorMsg =
+        err?.response?.data?.detail?.[0]?.msg ||
+        err?.response?.data?.detail ||
+        'Có lỗi xảy ra khi tạo lớp học trên máy chủ!';
+      messageApi.error(errorMsg);
+    }
   };
 
   const handleSubmit = async () => {
