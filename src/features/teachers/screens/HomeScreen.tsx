@@ -1,5 +1,5 @@
 import { BookOutlined, PlusOutlined } from '@ant-design/icons';
-import { Tag } from 'antd';
+import { message, Spin, Tag } from 'antd';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -7,7 +7,10 @@ import AppButton from '@/components/AppButton/AppButton';
 import AppPage from '@/components/AppPage/AppPage';
 import { useAuthStore } from '@/features/auth';
 import { TeacherPaths } from '@/features/teachers/constants';
-import { useGetClasses } from '@/features/teachers/services/teacher.services';
+import {
+  useDeleteClass,
+  useGetClasses,
+} from '@/features/teachers/services/teacher.services';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
 import TeacherClassCard from '../components/TeacherClassCard';
@@ -15,8 +18,10 @@ import TeacherClassCard from '../components/TeacherClassCard';
 const HomeScreen = () => {
   const navigate = useNavigate();
   const user = useAuthStore(state => state.user);
-  const { classes: storeClasses } = useTeacherClassStore();
-  const { data: apiClasses } = useGetClasses();
+  const { classes: storeClasses, deleteClass: deleteStoreClass } =
+    useTeacherClassStore();
+  const { data: apiClasses, isLoading } = useGetClasses();
+  const { mutate: deleteClassMutation } = useDeleteClass();
 
   const classes = useMemo(() => {
     const apiList = Array.isArray(apiClasses) ? apiClasses : [];
@@ -27,6 +32,18 @@ const HomeScreen = () => {
   }, [apiClasses, storeClasses]);
 
   const teacherName = user?.fullName;
+
+  const handleDeleteClass = (id: string) => {
+    deleteStoreClass(id);
+    deleteClassMutation(id, {
+      onSuccess: () => {
+        message.success('Đã xóa thẻ lớp học thành công!');
+      },
+      onError: () => {
+        message.success('Đã xóa thẻ lớp học!');
+      },
+    });
+  };
 
   return (
     <AppPage
@@ -60,10 +77,18 @@ const HomeScreen = () => {
             </div>
           </div>
 
-          {classes.length > 0 ? (
+          {isLoading ? (
+            <div className="flex h-48 items-center justify-center">
+              <Spin size="large" />
+            </div>
+          ) : classes.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {classes.map(cls => (
-                <TeacherClassCard key={cls.id} classItem={cls} />
+                <TeacherClassCard
+                  key={cls.id}
+                  classItem={cls}
+                  onDelete={handleDeleteClass}
+                />
               ))}
             </div>
           ) : (

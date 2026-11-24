@@ -4,6 +4,7 @@ import type { ListResult, QueryHookOptions } from '@/types/app.types';
 import { toListResult } from '@/utils';
 
 import {
+  deleteClassApi,
   deleteScheduleApi,
   getClassDetailApi,
   getClassesApi,
@@ -58,11 +59,51 @@ export const useGetClassYears = () => {
   });
 };
 
+export const mapClassResponseToTeacherClassItem = (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  raw: any
+): TeacherClassItem => {
+  return {
+    ...raw,
+    id: String(raw.id),
+    className: raw.className || raw.class_name || '',
+    classCode: raw.classCode || raw.class_code || '',
+    classType: raw.classType || raw.class_type || 'SCHOOL',
+    semester: raw.semester || '',
+    academicYear: raw.academicYear || raw.academic_year || '',
+    gradeLevel: raw.gradeLevel || raw.grade_level || '',
+    schoolLevel: raw.schoolLevel || raw.school_level,
+    room: raw.room,
+    organizationType:
+      raw.organizationType || raw.organization_type || 'OFFLINE',
+    teachingLocation: raw.teachingLocation || raw.teaching_location,
+    teachingLocationType:
+      raw.teachingLocationType || raw.teaching_location_type,
+    locationAddress:
+      raw.locationAddress || raw.location_address || raw.teaching_location,
+    description: raw.description,
+    teacherName: raw.teacherName || raw.teacher_name,
+    targetStudents: raw.targetStudents ?? raw.target_students ?? 45,
+    currentStudents: raw.currentStudents ?? raw.current_students ?? 0,
+    enableAiTutor: Boolean(raw.enableAiTutor ?? raw.enable_ai_tutor),
+    aiFeatures: raw.aiFeatures || raw.ai_features || [],
+    scheduleTime: raw.scheduleTime || raw.schedule_time,
+    bgGradient:
+      raw.bgGradient || raw.bg_gradient || 'from-blue-900 to-blue-700',
+    createdAt: raw.createdAt || raw.created_at,
+  };
+};
+
 export const usePostClass = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['postClassApi'],
     mutationFn: async (payload: CreateClassRequest) => {
-      await postClassApi(payload);
+      const res = await postClassApi(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
     },
   });
 };
@@ -78,9 +119,12 @@ export const useGetClasses = (
         const res = await getClassesApi();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const rawData = (res?.data as any)?.data ?? res?.data;
-        if (Array.isArray(rawData)) return rawData;
-        if (Array.isArray(rawData?.list)) return rawData.list;
-        return [];
+        const list = Array.isArray(rawData)
+          ? rawData
+          : Array.isArray(rawData?.list)
+            ? rawData.list
+            : [];
+        return list.map(mapClassResponseToTeacherClassItem);
       } catch {
         return [];
       }
@@ -97,7 +141,7 @@ export const useGetClassDetail = (
     queryKey: ['getClassDetailApi', params],
     queryFn: async () => {
       const res = await getClassDetailApi(params);
-      return res.data;
+      return mapClassResponseToTeacherClassItem(res.data);
     },
     ...options,
   });
@@ -113,6 +157,20 @@ export const useUpdateClass = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getClassDetailApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+    },
+  });
+};
+
+export const useDeleteClass = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['deleteClassApi'],
+    mutationFn: async (id: string | number) => {
+      const res = await deleteClassApi(id);
+      return res.data;
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
     },
   });
