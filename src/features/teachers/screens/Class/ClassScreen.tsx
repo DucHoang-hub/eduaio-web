@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { Tabs, type TabsProps } from 'antd';
-import { useMemo } from 'react';
+import { Spin, Tabs, type TabsProps } from 'antd';
+import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
@@ -13,31 +13,34 @@ import {
 } from '@/features/teachers/components';
 import { TeacherPaths } from '@/features/teachers/constants';
 import { useGetClasses } from '@/features/teachers/services/teacher.services';
-import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
+import {
+  type TeacherClassItem,
+  useTeacherClassStore,
+} from '@/features/teachers/stores/teacherClass.store';
 
 const ClassScreen = () => {
   const navigate = useNavigate();
-  const {
-    classes: storeClasses,
-    selectedClassId,
-    selectClass,
-  } = useTeacherClassStore();
-  const { data: apiClasses } = useGetClasses();
+  const { selectedClassId, selectClass } = useTeacherClassStore();
+  const { data: apiClasses, isLoading } = useGetClasses();
 
-  const classes = useMemo(() => {
-    const apiList = Array.isArray(apiClasses) ? apiClasses : [];
-    if (apiList.length === 0) {
-      return storeClasses;
-    }
-    const apiIds = new Set(apiList.map(c => String(c.id)));
-    const storeOnlyClasses = storeClasses.filter(
-      c => !apiIds.has(String(c.id))
-    );
-    return [...storeOnlyClasses, ...apiList];
-  }, [apiClasses, storeClasses]);
+  const classes = useMemo(() => apiClasses ?? [], [apiClasses]);
 
   const currentClass =
-    classes.find(c => String(c.id) === String(selectedClassId)) || classes[0];
+    classes.find(
+      (c: TeacherClassItem) => String(c.id) === String(selectedClassId)
+    ) || classes[0];
+
+  useEffect(() => {
+    if (
+      classes.length > 0 &&
+      (!selectedClassId ||
+        !classes.some(
+          (c: TeacherClassItem) => String(c.id) === String(selectedClassId)
+        ))
+    ) {
+      selectClass(String(classes[0].id));
+    }
+  }, [classes, selectedClassId, selectClass]);
 
   const contentTabs: TabsProps['items'] = useMemo(
     () => [
@@ -75,12 +78,22 @@ const ClassScreen = () => {
 
   const classOptions = useMemo(
     () =>
-      classes.map(cls => ({
+      classes.map((cls: TeacherClassItem) => ({
         value: String(cls.id),
         label: `${cls.className}`,
       })),
     [classes]
   );
+
+  if (isLoading) {
+    return (
+      <AppPage titlePage="THÔNG TIN LỚP HỌC">
+        <div className="flex h-64 items-center justify-center">
+          <Spin size="large" />
+        </div>
+      </AppPage>
+    );
+  }
 
   if (!currentClass) {
     return (

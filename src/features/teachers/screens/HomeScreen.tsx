@@ -1,6 +1,5 @@
 import { BookOutlined, PlusOutlined } from '@ant-design/icons';
 import { message, Spin, Tag } from 'antd';
-import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
@@ -11,27 +10,22 @@ import {
   useDeleteClass,
   useGetClasses,
 } from '@/features/teachers/services/teacher.services';
-import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
+import {
+  type TeacherClassItem,
+  useTeacherClassStore,
+} from '@/features/teachers/stores/teacherClass.store';
 
 import TeacherClassCard from '../components/TeacherClassCard';
 
 const HomeScreen = () => {
   const navigate = useNavigate();
   const user = useAuthStore(state => state.user);
-  const { classes: storeClasses, deleteClass: deleteStoreClass } =
-    useTeacherClassStore();
+  const { deleteClass: deleteStoreClass } = useTeacherClassStore();
   const { data: apiClasses, isLoading } = useGetClasses();
   const { mutate: deleteClassMutation } = useDeleteClass();
 
-  const classes = useMemo(() => {
-    const apiList = Array.isArray(apiClasses) ? apiClasses : [];
-    if (apiList.length === 0) return storeClasses;
-    const apiIds = new Set(apiList.map(c => String(c.id)));
-    const storeOnly = storeClasses.filter(c => !apiIds.has(String(c.id)));
-    return [...storeOnly, ...apiList];
-  }, [apiClasses, storeClasses]);
-
-  const teacherName = user?.fullName;
+  const classes = apiClasses ?? [];
+  const teacherName = user?.fullName || user?.username || 'Thầy/Cô';
 
   const handleDeleteClass = (id: string) => {
     deleteStoreClass(id);
@@ -39,8 +33,13 @@ const HomeScreen = () => {
       onSuccess: () => {
         message.success('Đã xóa thẻ lớp học thành công!');
       },
-      onError: () => {
-        message.success('Đã xóa thẻ lớp học!');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onError: (err: any) => {
+        const errorMsg =
+          err?.response?.data?.detail ||
+          err?.message ||
+          'Không thể xóa lớp học trên máy chủ!';
+        message.error(errorMsg);
       },
     });
   };
@@ -83,7 +82,7 @@ const HomeScreen = () => {
             </div>
           ) : classes.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {classes.map(cls => (
+              {classes.map((cls: TeacherClassItem) => (
                 <TeacherClassCard
                   key={cls.id}
                   classItem={cls}
