@@ -4,6 +4,7 @@ import {
   LockOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { message, Segmented, Tooltip } from 'antd';
 import { type FC, useEffect, useMemo, useState } from 'react';
 
@@ -60,6 +61,7 @@ const EditClassModal: FC<EditClassModalProps> = ({
 }) => {
   const [form] = useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
 
   const updateClass = useTeacherClassStore(state => state.updateClass);
   const { mutateAsync: updateClassMutation } = useUpdateClass();
@@ -67,8 +69,10 @@ const EditClassModal: FC<EditClassModalProps> = ({
 
   const watchedSchoolLevel = useWatch('schoolLevel', form);
   const watchedOrgType = useWatch('organizationType', form);
+  const watchedClassType = useWatch('classType', form);
 
-  const classType = currentClass.classType || CLASS_TYPE.SCHOOL;
+  const classType =
+    watchedClassType || currentClass.classType || CLASS_TYPE.SCHOOL;
   const isTutor = classType === CLASS_TYPE.TUTOR;
 
   const schoolLevel = watchedSchoolLevel || currentClass.schoolLevel;
@@ -143,6 +147,22 @@ const EditClassModal: FC<EditClassModalProps> = ({
     form.setFieldValue('gradeLevel', undefined);
   };
 
+  const handleClassTypeChange = (val: string | number) => {
+    const newType = String(val);
+    form.setFieldValue('classType', newType);
+    if (newType === CLASS_TYPE.TUTOR) {
+      if (!form.getFieldValue('teachingLocation')) {
+        form.setFieldValue(
+          'teachingLocation',
+          currentClass.teachingLocation ||
+            currentClass.locationAddress ||
+            currentClass.room ||
+            ''
+        );
+      }
+    }
+  };
+
   const handleSubmit = async () => {
     try {
       setIsSubmitting(true);
@@ -155,17 +175,25 @@ const EditClassModal: FC<EditClassModalProps> = ({
         ? formatGradeLevel(values.gradeLevel)
         : currentClass.gradeLevel;
 
+      const isSubmittingTutor =
+        (values.classType || classType) === CLASS_TYPE.TUTOR;
+
       const updatePayload = {
         className: values.className,
-        classType: values.classType || currentClass.classType,
-        classCode: isTutor ? '' : values.classCode,
+        classType: (values.classType ||
+          classType) as TeacherClassItem['classType'],
+        classCode: isSubmittingTutor ? '' : values.classCode,
         semester: formattedSemester,
         academicYear: values.academicYear || currentClass.academicYear,
         schoolLevel: values.schoolLevel,
         gradeLevel: formattedGrade,
-        organizationType: isTutor ? undefined : values.organizationType,
-        room: isTutor ? undefined : values.room,
-        teachingLocation: isTutor ? values.teachingLocation : undefined,
+        organizationType: isSubmittingTutor
+          ? undefined
+          : values.organizationType,
+        room: isSubmittingTutor ? undefined : values.room,
+        teachingLocation: isSubmittingTutor
+          ? values.teachingLocation
+          : undefined,
         description: values.description,
       };
 
@@ -177,6 +205,18 @@ const EditClassModal: FC<EditClassModalProps> = ({
       } catch {
         // Backend mock hoặc local fallback
       }
+
+      queryClient.setQueryData<TeacherClassItem[]>(
+        ['getClassesApi'],
+        (prev: TeacherClassItem[] | undefined) => {
+          if (!prev) return prev;
+          return prev.map((item: TeacherClassItem) =>
+            String(item.id) === String(currentClass.id)
+              ? { ...item, ...updatePayload }
+              : item
+          );
+        }
+      );
 
       updateClass(currentClass.id, updatePayload);
 
@@ -222,8 +262,8 @@ const EditClassModal: FC<EditClassModalProps> = ({
           <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
             <FormField name="classType" className="mb-0!">
               <Segmented
-                disabled
                 value={classType}
+                onChange={handleClassTypeChange}
                 options={[
                   {
                     label: (

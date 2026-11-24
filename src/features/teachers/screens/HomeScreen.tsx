@@ -1,5 +1,6 @@
 import { BookOutlined, PlusOutlined } from '@ant-design/icons';
 import { message, Spin, Tag } from 'antd';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
@@ -22,7 +23,14 @@ const HomeScreen = () => {
   const { data: apiClasses, isLoading } = useGetClasses();
   const { mutate: deleteClassMutation } = useDeleteClass();
 
-  const classes = apiClasses ?? storeClasses;
+  const classes = useMemo(() => {
+    const apiList = Array.isArray(apiClasses) ? apiClasses : [];
+    if (apiList.length === 0) return storeClasses;
+    const apiIds = new Set(apiList.map(c => String(c.id)));
+    const storeOnly = storeClasses.filter(c => !apiIds.has(String(c.id)));
+    return [...storeOnly, ...apiList];
+  }, [apiClasses, storeClasses]);
+
   const teacherName = user?.fullName;
 
   const handleDeleteClass = (id: string) => {

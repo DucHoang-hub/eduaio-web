@@ -32,6 +32,50 @@ import type { CreateClassPayload } from '../../types/teacher.types';
 
 const { Text } = Typography;
 
+const getErrorMessage = (error: any): string => {
+  if (!error) return 'Tạo lớp học thất bại, vui lòng thử lại!';
+
+  // FastAPI detail array (HTTP 422 validation errors)
+  const detail = error.detail || error.response?.data?.detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    const firstErr = detail[0];
+    const fieldName = Array.isArray(firstErr.loc)
+      ? firstErr.loc[firstErr.loc.length - 1]
+      : '';
+    const fieldMap: Record<string, string> = {
+      class_name: 'Tên lớp học',
+      class_code: 'Mã lớp học',
+      room: 'Phòng học',
+      school_level: 'Cấp học',
+      grade_level: 'Khối lớp',
+      academic_year: 'Niên khóa',
+      semester: 'Học kỳ',
+      organization_type: 'Hình thức tổ chức',
+      description: 'Mô tả lớp học',
+    };
+    const translatedField = fieldMap[fieldName] || fieldName;
+    if (firstErr.type === 'missing') {
+      return `Trường "${translatedField}" là bắt buộc!`;
+    }
+    return firstErr.msg
+      ? `Lỗi dữ liệu: ${firstErr.msg}`
+      : 'Dữ liệu không hợp lệ!';
+  }
+
+  // FastAPI detail string
+  if (typeof detail === 'string') {
+    return detail.replace(/^Value error,\s*/i, '');
+  }
+
+  // Thông báo lỗi từ message hoặc error field
+  const msg = error.message || error.response?.data?.message || error.error;
+  if (typeof msg === 'string') {
+    return msg;
+  }
+
+  return 'Không thể kết nối đến máy chủ hoặc máy chủ gặp lỗi!';
+};
+
 const CreateClassScreen = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -49,9 +93,10 @@ const CreateClassScreen = () => {
   const locationAddressValue = useWatch('locationAddress', form);
   const enableAiTutor = useWatch('enableAiTutor', form);
   const [selectedAiFeatures, setSelectedAiFeatures] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const user = useAuthStore(state => state.user);
-  const addClass = useTeacherClassStore(state => state.addClass);
+  const { addClass, selectClass } = useTeacherClassStore();
 
   useEffect(() => {
     form.setFieldsValue({
@@ -98,15 +143,16 @@ const CreateClassScreen = () => {
       aiFeatures: selectedAiFeatures,
     };
 
+    setIsSubmitting(true);
     try {
       const res = await instanceApi.post('/classes', payload);
-      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+      const resData = (res?.data as any)?.data ?? res?.data;
 
-      addClass({
-        id: String(res.data?.id || `class-${Date.now()}`),
-        classType: values.classType || CLASS_TYPE.SCHOOL,
-        className: values.className,
-        classCode: isTutorClass ? '' : classCode,
+      const createdClass = addClass({
+        id: resData?.id ? String(resData.id) : `class-${Date.now()}`,
+        classType: resData?.classType || values.classType || CLASS_TYPE.SCHOOL,
+        className: resData?.className || values.className,
+        classCode: resData?.classCode || (isTutorClass ? '' : classCode),
         semester: formattedSemester,
         academicYear: values.academicYear,
         gradeLevel: formattedGrade,
@@ -117,23 +163,25 @@ const CreateClassScreen = () => {
         teachingLocationType: values.teachingLocationType,
         locationAddress: values.teachingLocation || values.locationAddress,
         description: values.description,
-        teacherName: user?.fullName,
+        teacherName: resData?.teacherName || user?.fullName,
         targetStudents: values.targetStudents || (isTutorClass ? 5 : 45),
         currentStudents: 0,
         enableAiTutor: Boolean(values.enableAiTutor),
         aiFeatures: selectedAiFeatures,
       });
 
+      selectClass(createdClass.id);
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+
       messageApi.success('Tạo lớp học thành công!');
       setTimeout(() => {
         navigate(TeacherPaths.HOME);
       }, 400);
     } catch (err: any) {
-      const errorMsg =
-        err?.response?.data?.detail?.[0]?.msg ||
-        err?.response?.data?.detail ||
-        'Có lỗi xảy ra khi tạo lớp học trên máy chủ!';
-      messageApi.error(errorMsg);
+      const errMsg = getErrorMessage(err);
+      messageApi.error(errMsg);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -182,6 +230,7 @@ const CreateClassScreen = () => {
                     type="primary"
                     icon={<RocketOutlined />}
                     size="large"
+                    loading={isSubmitting}
                     onClick={handleSubmit}
                   >
                     Hoàn tất & Tạo lớp học

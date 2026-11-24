@@ -24,10 +24,17 @@ const ClassScreen = () => {
   } = useTeacherClassStore();
   const { data: apiClasses } = useGetClasses();
 
-  const classes =
-    Array.isArray(apiClasses) && apiClasses.length > 0
-      ? apiClasses
-      : storeClasses;
+  const classes = useMemo(() => {
+    const apiList = Array.isArray(apiClasses) ? apiClasses : [];
+    if (apiList.length === 0) {
+      return storeClasses;
+    }
+    const apiIds = new Set(apiList.map(c => String(c.id)));
+    const storeOnlyClasses = storeClasses.filter(
+      c => !apiIds.has(String(c.id))
+    );
+    return [...storeOnlyClasses, ...apiList];
+  }, [apiClasses, storeClasses]);
 
   const currentClass =
     classes.find(c => String(c.id) === String(selectedClassId)) || classes[0];
@@ -46,6 +53,7 @@ const ClassScreen = () => {
         label: 'Lịch học',
         children: (
           <ClassSchedule
+            key={currentClass?.id}
             defaultRoom={currentClass?.room}
             classId={currentClass?.id ? String(currentClass.id) : undefined}
           />
@@ -56,6 +64,7 @@ const ClassScreen = () => {
         label: 'Học sinh',
         children: (
           <ClassStudents
+            key={currentClass?.id}
             classId={currentClass?.id ? String(currentClass.id) : undefined}
           />
         ),

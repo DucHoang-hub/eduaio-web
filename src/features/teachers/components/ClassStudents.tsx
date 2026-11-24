@@ -2,8 +2,9 @@ import {
   CheckOutlined,
   DownloadOutlined,
   MessageOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
-import { message } from 'antd';
+import { message, Upload } from 'antd';
 import type { FC } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
@@ -32,6 +33,18 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
         >
           Gửi thông báo
         </AppButton>
+        <Upload
+          showUploadList={false}
+          accept=".xlsx,.xls,.csv"
+          beforeUpload={file => {
+            message.success(`Đã tải lên danh sách học sinh: ${file.name}`);
+            return false;
+          }}
+        >
+          <AppButton icon={<UploadOutlined />} size="middle">
+            Nhập danh sách
+          </AppButton>
+        </Upload>
         <AppButton
           icon={<DownloadOutlined />}
           size="middle"

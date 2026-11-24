@@ -18,7 +18,7 @@ const ClassDetail: FC<ClassDetailProps> = ({ currentClass }) => {
   return (
     <>
       <ClassInfo
-        key={`${currentClass.id}-${currentClass.className}-${currentClass.room}-${currentClass.organizationType}-${currentClass.teachingLocation}-${currentClass.description}`}
+        key={`${currentClass.id}-${currentClass.classType}-${currentClass.className}-${currentClass.room}-${currentClass.organizationType}-${currentClass.teachingLocation}-${currentClass.description}`}
         modeScreen={MODE_SCREEN.DETAIL}
         initForm={currentClass}
         titleCard="Thông tin lớp học"
