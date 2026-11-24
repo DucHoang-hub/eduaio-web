@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useAuthStore } from '@/features/auth';
 import type { ListResult, QueryHookOptions } from '@/types/app.types';
 import { toListResult } from '@/utils';
 
@@ -112,8 +113,12 @@ export const usePostClass = () => {
 export const useGetClasses = (
   options?: QueryHookOptions<TeacherClassItem[]>
 ) => {
+  const user = useAuthStore(state => state.user);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const userId = user?.id || (user as any)?.userId;
+
   return useQuery<TeacherClassItem[]>({
-    queryKey: ['getClassesApi'],
+    queryKey: ['getClassesApi', userId],
     queryFn: async () => {
       try {
         const res = await getClassesApi();

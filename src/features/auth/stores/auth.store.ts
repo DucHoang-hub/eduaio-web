@@ -78,6 +78,11 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
         });
         useAuthStore.persist.clearStorage();
+        try {
+          localStorage.removeItem('teacher_classes_storage');
+        } catch {
+          // ignore
+        }
       },
     }),
     {

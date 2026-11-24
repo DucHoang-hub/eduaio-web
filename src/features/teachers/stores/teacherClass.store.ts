@@ -26,59 +26,7 @@ export interface TeacherClassItem {
   createdAt?: string;
 }
 
-const DEFAULT_CLASSES: TeacherClassItem[] = [
-  {
-    id: 'class-1',
-    className: 'Toán Giải tích - 12A1',
-    classCode: 'MATH12-A1',
-    semester: 'Học kỳ 2',
-    academicYear: '2023-2024',
-    gradeLevel: 'Khối 12',
-    room: 'Phòng 402',
-    teacherName: 'Thầy Đức',
-    targetStudents: 45,
-    currentStudents: 32,
-    enableAiTutor: true,
-    aiFeatures: ['answer_questions', 'grade_homework'],
-    scheduleTime: 'Thứ 2, 4, 6 · 08:00 - 09:30',
-    bgGradient: 'from-blue-900 to-blue-700',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'class-2',
-    className: 'Hình học Không gian - 11B2',
-    classCode: 'GEOM11-B2',
-    semester: 'Học kỳ 2',
-    academicYear: '2023-2024',
-    gradeLevel: 'Khối 11',
-    room: 'Phòng Lab A',
-    teacherName: 'Thầy Đức',
-    targetStudents: 40,
-    currentStudents: 28,
-    enableAiTutor: false,
-    aiFeatures: [],
-    scheduleTime: 'Thứ 3, 5 · 10:15 - 11:45',
-    bgGradient: 'from-indigo-900 to-indigo-700',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'class-3',
-    className: 'Toán Đại số Nâng cao - 10A2',
-    classCode: 'ALG10-A2',
-    semester: 'Học kỳ 2',
-    academicYear: '2023-2024',
-    gradeLevel: 'Khối 10',
-    room: 'Phòng 305',
-    teacherName: 'Thầy Đức',
-    targetStudents: 42,
-    currentStudents: 36,
-    enableAiTutor: true,
-    aiFeatures: ['quiz_generator'],
-    scheduleTime: 'Thứ 7 · 13:30 - 16:00',
-    bgGradient: 'from-slate-900 to-slate-800',
-    createdAt: new Date().toISOString(),
-  },
-];
+const DEFAULT_CLASSES: TeacherClassItem[] = [];
 
 interface TeacherClassState {
   classes: TeacherClassItem[];
@@ -97,7 +45,7 @@ export const useTeacherClassStore = create<TeacherClassState>()(
   persist(
     set => ({
       classes: DEFAULT_CLASSES,
-      selectedClassId: 'class-1',
+      selectedClassId: null,
 
       addClass: newClassData => {
         const newClass: TeacherClassItem = {
