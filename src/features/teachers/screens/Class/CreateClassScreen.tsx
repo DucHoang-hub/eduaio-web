@@ -120,17 +120,28 @@ const CreateClassScreen = () => {
   const handleFinish = async (values: any) => {
     const formattedSemester = formatSemester(values.semester);
     const formattedGrade = formatGradeLevel(values.gradeLevel);
+    const isTutorClass =
+      (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
+
+    const classCode =
+      (values.classCode || '').trim() ||
+      (isTutorClass
+        ? `TUTOR-${Date.now().toString().slice(-6)}`
+        : `CLS-${Date.now().toString().slice(-6)}`);
 
     const payload: CreateClassPayload = {
       ...values,
       classType: values.classType || CLASS_TYPE.SCHOOL,
+      classCode,
       semester: formattedSemester,
       gradeLevel: formattedGrade,
+      organizationType: isTutorClass
+        ? 'OFFLINE'
+        : values.organizationType || 'OFFLINE',
+      room: isTutorClass ? undefined : values.room,
+      teachingLocation: values.teachingLocation || values.locationAddress,
       aiFeatures: selectedAiFeatures,
     };
-
-    const isTutorClass =
-      (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
 
     setIsSubmitting(true);
     try {
@@ -138,10 +149,10 @@ const CreateClassScreen = () => {
       const resData = (res?.data as any)?.data ?? res?.data;
 
       const createdClass = addClass({
-        id: resData?.id ? String(resData.id) : undefined,
+        id: resData?.id ? String(resData.id) : `class-${Date.now()}`,
         classType: resData?.classType || values.classType || CLASS_TYPE.SCHOOL,
         className: resData?.className || values.className,
-        classCode: resData?.classCode || (isTutorClass ? '' : values.classCode),
+        classCode: resData?.classCode || (isTutorClass ? '' : classCode),
         semester: formattedSemester,
         academicYear: values.academicYear,
         gradeLevel: formattedGrade,

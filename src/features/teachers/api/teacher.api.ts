@@ -65,6 +65,12 @@ export const updateClassApi = (
   return instanceApi.put(TeacherEndpoints.UPDATE_CLASS, payload);
 };
 
+export const deleteClassApi = (
+  id: string | number
+): Promise<AxiosResponse<ApiResponse<unknown>>> => {
+  return instanceApi.delete(`${TeacherEndpoints.DELETE_CLASS}/${id}`);
+};
+
 // 2. Nhóm Lịch học
 export const getClassSchedulesApi = (
   params?: QueryScheduleParams

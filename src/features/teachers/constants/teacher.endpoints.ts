@@ -7,6 +7,7 @@ export const TeacherEndpoints = {
   GET_CLASSES: '/classes',
   GET_CLASS_DETAIL: '/classes',
   UPDATE_CLASS: '/classes',
+  DELETE_CLASS: '/classes',
 
   // 2. Nhóm Lịch học
   GET_SCHEDULES: '/classes/schedules',
