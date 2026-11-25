@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { queryClient } from '@/api/queryClient';
 import { ROLE_DEFAULT_PATH } from '@/constants/path.constants';
 import type { AuthLoginResponse, UserDetail, UserRole } from '@/features/auth';
 import { isTokenExpired } from '@/utils/token.utils';
@@ -78,6 +79,7 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
         });
         useAuthStore.persist.clearStorage();
+        queryClient.clear();
         try {
           localStorage.removeItem('teacher_classes_storage');
         } catch {

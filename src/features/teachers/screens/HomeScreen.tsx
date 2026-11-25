@@ -33,20 +33,12 @@ const HomeScreen = () => {
       onSuccess: () => {
         message.success('Đã xóa thẻ lớp học thành công!');
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onError: (err: any) => {
-        const errorMsg =
-          err?.response?.data?.detail ||
-          err?.message ||
-          'Không thể xóa lớp học trên máy chủ!';
-        message.error(errorMsg);
-      },
     });
   };
 
   return (
     <AppPage
-      titlePage={`Chào buổi sáng, ${teacherName}`}
+      titlePage={`Chào ${teacherName}`}
       hiddenBackPage
       actions={
         <AppButton
