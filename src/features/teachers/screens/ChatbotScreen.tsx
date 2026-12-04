@@ -78,7 +78,7 @@ const ChatbotScreen = () => {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Tổng quan hôm nay
+              Tổng quan hôm nay là gì
             </p>
             <div className="mt-2 flex gap-2">
               <AppTag color="red" size="middle">
