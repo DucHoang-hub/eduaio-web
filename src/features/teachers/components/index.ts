@@ -1,3 +1,4 @@
+export { default as AddStudentModal } from './AddStudentModal';
 export { default as AiTutor } from './AiTutor';
 export { default as ClassDetail } from './ClassDetail';
 export { default as ClassInfo } from './ClassInfo';

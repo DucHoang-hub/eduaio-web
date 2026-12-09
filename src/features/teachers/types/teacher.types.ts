@@ -134,3 +134,22 @@ export type QueryClassStudents = {
   perPage?: number;
   search?: string;
 };
+
+export type AddStudentFormValues = {
+  studentId: string;
+  name: string;
+  idStudent?: string;
+  phone?: string;
+  email?: string;
+  gender?: string;
+};
+
+export type CreateClassStudentRequest = {
+  classId?: string;
+  studentId: string;
+  name: string;
+  idStudent: string;
+  phone: string;
+  email: string;
+  gender: string;
+};

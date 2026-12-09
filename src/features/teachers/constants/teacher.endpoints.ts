@@ -17,4 +17,5 @@ export const TeacherEndpoints = {
 
   // 3. Nhóm Học sinh theo lớp
   GET_CLASS_STUDENTS: '/classes/students',
+  POST_CLASS_STUDENT: '/classes/students',
 } as const;

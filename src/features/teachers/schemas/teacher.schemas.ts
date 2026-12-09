@@ -91,3 +91,18 @@ export const scheduleSchema = object({
   startTime: stringField.required(MESSAGE_ERROR.ERR0000002),
   endTime: stringField.required(MESSAGE_ERROR.ERR0000002),
 });
+
+export const addStudentSchema = object({
+  name: stringField.required(MESSAGE_ERROR.ERR0000002),
+  studentId: stringField.required(MESSAGE_ERROR.ERR0000002),
+  idStudent: stringField.optional(),
+  gender: stringField.optional(),
+  phone: stringField
+    .optional()
+    .test(
+      'valid-phone',
+      'Số điện thoại không hợp lệ',
+      value => !value || /^(0|\+84)[0-9]{8,10}$/.test(value)
+    ),
+  email: stringField.email('Email không hợp lệ').optional(),
+});

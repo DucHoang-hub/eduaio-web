@@ -14,6 +14,7 @@ import {
   getClassYearsApi,
   getStudentListApi,
   postClassApi,
+  postClassStudentApi,
   postScheduleApi,
   putScheduleApi,
   updateClassApi,
@@ -21,6 +22,7 @@ import {
 import type { TeacherClassItem } from '../stores/teacherClass.store';
 import type {
   CreateClassRequest,
+  CreateClassStudentRequest,
   CreateScheduleRequest,
   DeleteScheduleParams,
   QueryClassDetail,
@@ -258,5 +260,20 @@ export const useGetClassStudents = (
       return toListResult(res.data);
     },
     ...options,
+  });
+};
+
+export const usePostClassStudent = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['postClassStudentApi'],
+    mutationFn: async (payload: CreateClassStudentRequest) => {
+      const res = await postClassStudentApi(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+    },
   });
 };
