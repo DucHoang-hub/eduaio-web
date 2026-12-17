@@ -1,6 +1,6 @@
 import type { UploadFile } from 'antd';
 
-import type { ApiListResponse } from '@/types/app.types';
+import type { ApiListResponse, ApiResponse } from '@/types/app.types';
 
 /**
  * Payload gửi lên API tạo lớp học.
