@@ -13,6 +13,7 @@ import {
   getClassStudentsApi,
   getClassYearsApi,
   getStudentListApi,
+  importClassStudentsApi,
   postClassApi,
   postClassStudentApi,
   postScheduleApi,
@@ -25,6 +26,7 @@ import type {
   CreateClassStudentRequest,
   CreateScheduleRequest,
   DeleteScheduleParams,
+  ImportClassStudentsRequest,
   QueryClassDetail,
   QueryClassStudents,
   QueryScheduleParams,
@@ -274,6 +276,22 @@ export const usePostClassStudent = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+    },
+  });
+};
+
+export const useImportClassStudents = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['importClassStudentsApi'],
+    mutationFn: async (payload: ImportClassStudentsRequest) => {
+      const res = await importClassStudentsApi(payload.classId, payload.file);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassDetailApi'] });
     },
   });
 };

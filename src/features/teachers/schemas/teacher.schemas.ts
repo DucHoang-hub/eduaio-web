@@ -12,15 +12,23 @@ export const fileExtensions = [
   'doc',
   'docx',
   'xlsx',
+  'xls',
+  'csv',
   'jpg',
   'jpeg',
   'png',
 ];
 
-export const validateFile = (file: File) => {
+export const studentListExtensions = ['csv', 'xlsx', 'xls'];
+
+export const validateUploadFile = (
+  file: File,
+  allowedExtensions: string[],
+  maxSizeMb = 10
+) => {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
-  const isAccepted = fileExtensions.includes(extension);
-  const isValidSize = file.size / 1024 / 1024 <= 10;
+  const isAccepted = allowedExtensions.includes(extension);
+  const isValidSize = file.size / 1024 / 1024 <= maxSizeMb;
 
   if (!isAccepted) {
     message.error(MESSAGE_ERROR.ERR0000003);
@@ -34,6 +42,12 @@ export const validateFile = (file: File) => {
 
   return false;
 };
+
+export const validateFile = (file: File) =>
+  validateUploadFile(file, fileExtensions);
+
+export const validateStudentListFile = (file: File) =>
+  validateUploadFile(file, studentListExtensions);
 
 export const getWeekdayLabel = (dateStr: string): string => {
   const d = dayjs(dateStr);

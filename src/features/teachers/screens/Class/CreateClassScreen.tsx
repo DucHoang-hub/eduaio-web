@@ -21,9 +21,11 @@ import { CLASS_TYPE } from '@/features/teachers/constants/teacher.constants';
 import {
   formatGradeLevel,
   formatSemester,
+  getStudentApiErrorMessage,
 } from '@/features/teachers/helpers/teacher.helpers';
 import { useTeacherClassStore } from '@/features/teachers/stores/teacherClass.store';
 
+import { importClassStudentsApi } from '../../api/teacher.api';
 import AiTutor from '../../components/AiTutor';
 import ClassInfo from '../../components/ClassInfo';
 import StudentAccess from '../../components/StudentAccess';
@@ -129,6 +131,14 @@ const CreateClassScreen = () => {
         ? `TUTOR-${Date.now().toString().slice(-6)}`
         : `CLS-${Date.now().toString().slice(-6)}`);
 
+    const uploadedItem = values.studentListFile?.[0];
+    const studentListRawFile: File | undefined =
+      uploadedItem?.originFileObj instanceof File
+        ? uploadedItem.originFileObj
+        : uploadedItem instanceof File
+          ? uploadedItem
+          : undefined;
+
     const payload: CreateClassPayload = {
       ...values,
       classType: values.classType || CLASS_TYPE.SCHOOL,
@@ -141,12 +151,28 @@ const CreateClassScreen = () => {
       room: isTutorClass ? undefined : values.room,
       teachingLocation: values.teachingLocation || values.locationAddress,
       aiFeatures: selectedAiFeatures,
+      studentListFile: [],
     };
 
     setIsSubmitting(true);
     try {
       const res = await instanceApi.post('/classes', payload);
       const resData = (res?.data as any)?.data ?? res?.data;
+
+      let importedStudentsCount = 0;
+      if (studentListRawFile && resData?.id) {
+        try {
+          const importRes = await importClassStudentsApi(
+            resData.id,
+            studentListRawFile
+          );
+          importedStudentsCount = importRes.data?.data?.totalStudents ?? 0;
+        } catch (importErr) {
+          messageApi.warning(
+            `Đã tạo lớp học nhưng nhập danh sách học sinh thất bại: ${getStudentApiErrorMessage(importErr)}`
+          );
+        }
+      }
 
       const createdClass = addClass({
         id: resData?.id ? String(resData.id) : `class-${Date.now()}`,
@@ -165,15 +191,20 @@ const CreateClassScreen = () => {
         description: values.description,
         teacherName: resData?.teacherName || user?.fullName,
         targetStudents: values.targetStudents || (isTutorClass ? 5 : 45),
-        currentStudents: 0,
+        currentStudents: importedStudentsCount,
         enableAiTutor: Boolean(values.enableAiTutor),
         aiFeatures: selectedAiFeatures,
       });
 
       selectClass(createdClass.id);
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
 
-      messageApi.success('Tạo lớp học thành công!');
+      messageApi.success(
+        importedStudentsCount > 0
+          ? `Tạo lớp học và nhập ${importedStudentsCount} học sinh thành công!`
+          : 'Tạo lớp học thành công!'
+      );
       setTimeout(() => {
         navigate(TeacherPaths.HOME);
       }, 400);

@@ -153,3 +153,18 @@ export type CreateClassStudentRequest = {
   email: string;
   gender: string;
 };
+
+export type ImportClassStudentsRequest = {
+  classId: string | number;
+  file: File;
+};
+
+export type ImportClassStudentsResult = {
+  importedCount: number;
+  updatedCount: number;
+  totalStudents: number;
+  students: Student[];
+};
+
+export type ImportClassStudentsResponse =
+  ApiResponse<ImportClassStudentsResult>;

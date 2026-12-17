@@ -11,6 +11,7 @@ import type {
   CreateClassStudentRequest,
   CreateScheduleRequest,
   DeleteScheduleParams,
+  ImportClassStudentsResponse,
   QueryClassDetail,
   QueryClassStudents,
   QueryScheduleParams,
@@ -145,4 +146,16 @@ export const postClassStudentApi = (
     );
   }
   return instanceApi.post(TeacherEndpoints.POST_CLASS_STUDENT, payload);
+};
+
+export const importClassStudentsApi = (
+  classId: string | number,
+  file: File
+): Promise<AxiosResponse<ImportClassStudentsResponse>> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return instanceApi.post(
+    `${TeacherEndpoints.GET_CLASSES}/${classId}/students/import`,
+    formData
+  );
 };

@@ -11,7 +11,7 @@ import { Tooltip, Typography } from 'antd';
 import AppButton from '@/components/AppButton/AppButton';
 import { AppForm, FormField, InputField, UploadField } from '@/components/Form';
 
-import { validateFile } from '../schemas/teacher.schemas';
+import { validateStudentListFile } from '../schemas/teacher.schemas';
 
 const { Text, Title } = Typography;
 
@@ -40,7 +40,11 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
           valuePropName="fileList"
           getValueFromEvent={e => e?.fileList}
         >
-          <UploadField beforeUpload={validateFile} maxCount={1}>
+          <UploadField
+            accept=".csv,.xlsx,.xls"
+            beforeUpload={validateStudentListFile}
+            maxCount={1}
+          >
             <div className="flex items-center gap-3">
               <AppButton
                 type="default"
@@ -51,8 +55,7 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
                 Chọn tệp từ máy tính
               </AppButton>
               <span>
-                <InboxOutlined /> .pdf, .doc, .docx, .xlsx, .jpg, .jpeg, .png
-                (tối đa 10MB)
+                <InboxOutlined /> .csv, .xlsx, .xls (tối đa 10MB)
               </span>
             </div>
           </UploadField>
