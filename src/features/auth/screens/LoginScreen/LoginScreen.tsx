@@ -49,7 +49,10 @@ const LoginScreen = () => {
         const targetPath = getDefaultPathForRole(role);
         navigate(targetPath, { replace: true });
       },
-      onError: error => AppMessage.error(error.message),
+      onError: error =>
+        AppMessage.error(
+          error?.message || 'Đăng nhập thất bại. Vui lòng thử lại!'
+        ),
     });
   }, TIME_DELAY);
 
