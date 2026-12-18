@@ -1,0 +1,34 @@
+.app-sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e2e8f0;
+  transition:
+    width 0.3s ease,
+    background-color 0.25s ease;
+}
+
+.app-sidebar-menu--edu {
+  background-color: #f1f5f9;
+}
+
+.app-sidebar-menu--clean {
+  background-color: #ffffff;
+}
+
+.app-sidebar-menu__nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 6px 12px;
+}
+
+.app-sidebar-menu__antd-menu {
+  border-inline-end: none !important;
+  background-color: transparent !important;
+}
+
+.app-sidebar-menu__antd-menu .ant-menu-item,
+.app-sidebar-menu__antd-menu .ant-menu-submenu-title {
+  border-radius: 8px;
+}
