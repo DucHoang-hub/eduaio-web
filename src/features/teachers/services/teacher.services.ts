@@ -13,7 +13,9 @@ import {
   getClassStudentsApi,
   getClassYearsApi,
   getStudentListApi,
+  importClassStudentsApi,
   postClassApi,
+  postClassStudentApi,
   postScheduleApi,
   putScheduleApi,
   updateClassApi,
@@ -21,8 +23,10 @@ import {
 import type { TeacherClassItem } from '../stores/teacherClass.store';
 import type {
   CreateClassRequest,
+  CreateClassStudentRequest,
   CreateScheduleRequest,
   DeleteScheduleParams,
+  ImportClassStudentsRequest,
   QueryClassDetail,
   QueryClassStudents,
   QueryScheduleParams,
@@ -258,5 +262,36 @@ export const useGetClassStudents = (
       return toListResult(res.data);
     },
     ...options,
+  });
+};
+
+export const usePostClassStudent = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['postClassStudentApi'],
+    mutationFn: async (payload: CreateClassStudentRequest) => {
+      const res = await postClassStudentApi(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+    },
+  });
+};
+
+export const useImportClassStudents = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['importClassStudentsApi'],
+    mutationFn: async (payload: ImportClassStudentsRequest) => {
+      const res = await importClassStudentsApi(payload.classId, payload.file);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassDetailApi'] });
+    },
   });
 };

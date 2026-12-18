@@ -1,6 +1,6 @@
 import type { UploadFile } from 'antd';
 
-import type { ApiListResponse } from '@/types/app.types';
+import type { ApiListResponse, ApiResponse } from '@/types/app.types';
 
 /**
  * Payload gửi lên API tạo lớp học.
@@ -134,3 +134,37 @@ export type QueryClassStudents = {
   perPage?: number;
   search?: string;
 };
+
+export type AddStudentFormValues = {
+  studentId: string;
+  name: string;
+  idStudent?: string;
+  phone?: string;
+  email?: string;
+  gender?: string;
+};
+
+export type CreateClassStudentRequest = {
+  classId?: string;
+  studentId: string;
+  name: string;
+  idStudent: string;
+  phone: string;
+  email: string;
+  gender: string;
+};
+
+export type ImportClassStudentsRequest = {
+  classId: string | number;
+  file: File;
+};
+
+export type ImportClassStudentsResult = {
+  importedCount: number;
+  updatedCount: number;
+  totalStudents: number;
+  students: Student[];
+};
+
+export type ImportClassStudentsResponse =
+  ApiResponse<ImportClassStudentsResult>;

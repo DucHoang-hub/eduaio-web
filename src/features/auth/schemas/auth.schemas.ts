@@ -19,10 +19,12 @@ export const initAuthLoginValues: AuthLoginValues = {
 
 export const authRegisterSchema = object({
   role: stringField
-    .oneOf(['STUDENT', 'TEACHER', 'PARENT'], 'Vui lòng chọn vai trò đăng ký')
+    .oneOf(['TEACHER'], 'Hiện tại chỉ hỗ trợ đăng ký tài khoản Giảng viên')
     .required('Vui lòng chọn vai trò đăng ký'),
   fullName: stringField.required(MESSAGE_ERROR.ERR0000002),
-  email: stringField.required(MESSAGE_ERROR.ERR0000002),
+  email: stringField
+    .email('Email không đúng định dạng')
+    .required(MESSAGE_ERROR.ERR0000002),
   identifier: stringField.required(MESSAGE_ERROR.ERR0000002),
   password: stringField
     .required(MESSAGE_ERROR.ERR0000002)
@@ -38,6 +40,7 @@ export const authRegisterSchema = object({
 export type AuthRegisterValues = InferType<typeof authRegisterSchema>;
 
 export const initAuthRegisterValues: Partial<AuthRegisterValues> = {
+  role: 'TEACHER',
   fullName: '',
   email: '',
   identifier: '',

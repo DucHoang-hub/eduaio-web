@@ -8,13 +8,16 @@ import type { TeacherClassItem } from '../stores/teacherClass.store';
 import type {
   AcademicYearListResponse,
   CreateClassRequest,
+  CreateClassStudentRequest,
   CreateScheduleRequest,
   DeleteScheduleParams,
+  ImportClassStudentsResponse,
   QueryClassDetail,
   QueryClassStudents,
   QueryScheduleParams,
   QuerySearchStudent,
   ScheduleItemDto,
+  Student,
   StudentListResponse,
   UpdateClassRequest,
   UpdateScheduleRequest,
@@ -130,4 +133,29 @@ export const getClassStudentsApi = (
     );
   }
   return instanceApi.get(TeacherEndpoints.GET_CLASS_STUDENTS, { params });
+};
+
+export const postClassStudentApi = (
+  payload: CreateClassStudentRequest
+): Promise<AxiosResponse<ApiResponse<Student>>> => {
+  const { classId, ...data } = payload;
+  if (classId) {
+    return instanceApi.post(
+      `${TeacherEndpoints.GET_CLASSES}/${classId}/students`,
+      data
+    );
+  }
+  return instanceApi.post(TeacherEndpoints.POST_CLASS_STUDENT, payload);
+};
+
+export const importClassStudentsApi = (
+  classId: string | number,
+  file: File
+): Promise<AxiosResponse<ImportClassStudentsResponse>> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return instanceApi.post(
+    `${TeacherEndpoints.GET_CLASSES}/${classId}/students/import`,
+    formData
+  );
 };

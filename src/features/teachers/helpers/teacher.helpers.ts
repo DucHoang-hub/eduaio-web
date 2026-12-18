@@ -88,3 +88,38 @@ export const formatTeachingLocation = (type?: string): string => {
   };
   return mapping[type] || type;
 };
+
+type ApiErrorLike = {
+  message?: string;
+  detail?: string | Array<{ msg?: string }>;
+  response?: {
+    data?: {
+      message?: string;
+      detail?: string | Array<{ msg?: string }>;
+    };
+  };
+};
+
+export const getStudentApiErrorMessage = (error: unknown): string => {
+  if (!error || typeof error !== 'object') {
+    return 'Thêm học sinh thất bại, vui lòng thử lại!';
+  }
+
+  const err = error as ApiErrorLike;
+  const detail = err.detail ?? err.response?.data?.detail;
+
+  if (Array.isArray(detail) && detail.length > 0 && detail[0]?.msg) {
+    return detail[0].msg;
+  }
+
+  if (typeof detail === 'string' && detail.trim()) {
+    return detail.replace(/^Value error,\s*/i, '');
+  }
+
+  const msg = err.message ?? err.response?.data?.message;
+  if (typeof msg === 'string' && msg.trim()) {
+    return msg;
+  }
+
+  return 'Thêm học sinh thất bại, vui lòng thử lại!';
+};

@@ -131,3 +131,24 @@ export const getGradeLevelOptions = (schoolLevel?: string) => {
   }
   return [];
 };
+
+export const STUDENT_GENDER = {
+  MALE: 'Nam',
+  FEMALE: 'Nữ',
+  OTHER: 'Khác',
+} as const;
+
+export const STUDENT_GENDER_OPTIONS = [
+  {
+    label: 'Nam',
+    value: STUDENT_GENDER.MALE,
+  },
+  {
+    label: 'Nữ',
+    value: STUDENT_GENDER.FEMALE,
+  },
+  {
+    label: 'Khác',
+    value: STUDENT_GENDER.OTHER,
+  },
+];

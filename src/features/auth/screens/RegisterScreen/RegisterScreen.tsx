@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   ArrowRightOutlined,
   BankOutlined,
@@ -13,7 +12,6 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { Form } from 'antd';
-import debounce from 'lodash.debounce';
 import { useNavigate } from 'react-router';
 
 import LogoEdu from '@/assets/svgs/logo-eduaio.svg?react';
@@ -29,7 +27,6 @@ import {
   InputPasswordField,
   useForm,
 } from '@/components/Form';
-import { TIME_DELAY } from '@/constants/app.constants';
 
 import AuthFooter from '../../components/AuthFooter/AuthFooter';
 import { AuthPaths } from '../../constants/auth.paths';
@@ -43,20 +40,29 @@ import { usePostAuthRegister } from '../../services/auth.services';
 const RegisterScreen = () => {
   const [form] = useForm();
   const navigate = useNavigate();
-  const selectedRole = Form.useWatch('role', form);
+  const selectedRole = Form.useWatch('role', form) ?? 'TEACHER';
   const { mutate: postAuthRegister, isPending } = usePostAuthRegister();
 
-  const handleSubmitForm = debounce((values: AuthRegisterValues) => {
+  const handleSubmitForm = (values: AuthRegisterValues) => {
+    if (isPending) return;
+
     const payload = {
       ...values,
-      identifier_code: values.identifier,
+      role: 'TEACHER' as const,
       identifierCode: values.identifier,
     };
-    postAuthRegister(payload as any, {
-      onSuccess: () => navigate(AuthPaths.LOGIN, { replace: true }),
-      onError: error => AppMessage.error(error.message),
+
+    postAuthRegister(payload, {
+      onSuccess: () => {
+        AppMessage.success('Đăng ký tài khoản giảng viên thành công!');
+        navigate(AuthPaths.LOGIN, { replace: true });
+      },
+      onError: error =>
+        AppMessage.error(
+          error?.message || 'Đăng ký tài khoản thất bại. Vui lòng thử lại!'
+        ),
     });
-  }, TIME_DELAY);
+  };
 
   return (
     <div className="relative flex w-full flex-1 flex-col justify-between px-6">
@@ -142,7 +148,7 @@ const RegisterScreen = () => {
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col justify-center p-8 md:p-12">
+          <div className="flex min-w-0 flex-1 flex-col justify-center p-6 md:p-10">
             <h1 className="text-center text-3xl font-bold text-gray-900">
               Tạo tài khoản mới
             </h1>
@@ -155,28 +161,25 @@ const RegisterScreen = () => {
               className="mt-4 flex flex-col gap-3.5"
             >
               <FormField name="role" label="Bạn tham gia với vai trò">
-                <div className="flex gap-10">
-                  <AppButton
-                    className="flex-1"
-                    type={selectedRole === 'STUDENT' ? 'primary' : 'default'}
-                    onClick={() => form.setFieldValue('role', 'STUDENT')}
-                  >
-                    Sinh viên
-                  </AppButton>
-                  <AppButton
-                    className="flex-1"
-                    type={selectedRole === 'TEACHER' ? 'primary' : 'default'}
-                    onClick={() => form.setFieldValue('role', 'TEACHER')}
-                  >
-                    Giảng viên
-                  </AppButton>
-                  <AppButton
-                    className="flex-1"
-                    type={selectedRole === 'PARENT' ? 'primary' : 'default'}
-                    onClick={() => form.setFieldValue('role', 'PARENT')}
-                  >
-                    Phụ huynh
-                  </AppButton>
+                <div>
+                  <div className="flex gap-3">
+                    <AppButton className="flex-1" type="default" disabled>
+                      Sinh viên
+                    </AppButton>
+                    <AppButton
+                      className="flex-1"
+                      type={selectedRole === 'TEACHER' ? 'primary' : 'default'}
+                      onClick={() => form.setFieldValue('role', 'TEACHER')}
+                    >
+                      Giảng viên
+                    </AppButton>
+                    <AppButton className="flex-1" type="default" disabled>
+                      Phụ huynh
+                    </AppButton>
+                  </div>
+                  <p className="mt-1.5 text-xs text-gray-500">
+                    Hiện tại chỉ hỗ trợ đăng ký tài khoản Giảng viên.
+                  </p>
                 </div>
               </FormField>
 
@@ -240,20 +243,19 @@ const RegisterScreen = () => {
                 </FormField>
               </div>
 
-              <CheckboxField
-                name="agreeTerms"
-                className="text-xs text-gray-500"
-              >
-                Tôi đồng ý với
-                <AppLinkButton type="link" to={AuthPaths.REGISTER}>
-                  Điều khoản dịch vụ
-                </AppLinkButton>
-                và
-                <AppLinkButton type="link" to={AuthPaths.REGISTER}>
-                  Chính sách bảo mật
-                </AppLinkButton>
-                của EduSync AI.
-              </CheckboxField>
+              <FormField name="agreeTerms" valuePropName="checked">
+                <CheckboxField className="text-xs text-gray-500">
+                  Tôi đồng ý với
+                  <AppLinkButton type="link" to={AuthPaths.REGISTER}>
+                    Điều khoản dịch vụ
+                  </AppLinkButton>
+                  và
+                  <AppLinkButton type="link" to={AuthPaths.REGISTER}>
+                    Chính sách bảo mật
+                  </AppLinkButton>
+                  của EduSync AI.
+                </CheckboxField>
+              </FormField>
 
               <FormAction className="!mt-2">
                 <AppButton
