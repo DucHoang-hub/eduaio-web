@@ -1,0 +1,14 @@
+.workspace-kanban-column {
+  min-height: 280px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  padding: 14px;
+}
+
+.workspace-kanban-placeholder {
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  background-color: #ffffff;
+  padding: 14px;
+}
