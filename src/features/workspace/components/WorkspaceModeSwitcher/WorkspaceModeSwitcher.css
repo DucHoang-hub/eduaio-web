@@ -1,0 +1,10 @@
+.workspace-mode-switcher {
+  background-color: #f1f5f9;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.workspace-mode-switcher .ant-segmented-item-selected {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+  font-weight: 600;
+}
