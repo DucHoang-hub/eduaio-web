@@ -38,7 +38,7 @@ const StudentListScreen = ({
   hiddenSearchFields = [],
   classId,
 }: StudentListScreenProps) => {
-  const [setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
   const [querySearch, setQuerySearch] = useQueryState<QuerySearchStudent>({
     initValue: initSearchStudentValues,
   });
