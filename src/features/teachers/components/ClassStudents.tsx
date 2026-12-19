@@ -9,7 +9,7 @@ import { message, Upload } from 'antd';
 import { type FC, useState } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
-import { AppForm, UploadField } from '@/components/Form';
+import { UploadField } from '@/components/Form';
 import StudentListScreen from '@/features/teachers/screens/Class/StudentListScreen';
 
 import { getStudentApiErrorMessage } from '../helpers/teacher.helpers';
@@ -60,7 +60,7 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
   return (
     <>
       {contextHolder}
-      <AppForm>
+      <div>
         <div className="mb-4 flex justify-end gap-2">
           <AppButton icon={<CheckOutlined />} size="middle">
             Điểm danh
@@ -86,7 +86,6 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
         </div>
         <StudentListScreen
           classId={classId}
-          autoLoad
           showAttendance
           hideTitle
           embedded
@@ -101,7 +100,7 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
             Thêm học sinh
           </AppButton>
         </div>
-      </AppForm>
+      </div>
 
       <AddStudentModal
         open={isAddModalOpen}
