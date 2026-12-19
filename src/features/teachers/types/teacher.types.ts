@@ -52,8 +52,8 @@ export type QuerySearchStudent = {
   perPage: number;
   filterName: string;
   filterPhone: string;
-  filterIdStudent: string;
   filterStudentId: string;
+  filterClass: string;
 };
 
 export type StudentListResponse = ApiListResponse<Student>;
@@ -133,6 +133,10 @@ export type QueryClassStudents = {
   page?: number;
   perPage?: number;
   search?: string;
+  filterName?: string;
+  filterPhone?: string;
+  filterStudentId?: string;
+  filterClass?: string;
 };
 
 export type AddStudentFormValues = {
