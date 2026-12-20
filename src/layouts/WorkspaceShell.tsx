@@ -8,7 +8,7 @@ import { Outlet } from 'react-router';
 import AppButton from '@/components/AppButton/AppButton';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import AppSidebarMenu from '@/components/AppSidebarMenu/AppSidebarMenu';
-import { getWorkspaceMenuByMode } from '@/constants/menu.constants';
+import { getWorkspaceMenuByRoleAndMode } from '@/constants/menu.constants';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
 import QuickNotifyModal from '@/features/workspace/components/QuickNotifyModal/QuickNotifyModal';
 import WorkspaceOnboardingModal from '@/features/workspace/components/WorkspaceOnboardingModal/WorkspaceOnboardingModal';
@@ -25,6 +25,7 @@ const WorkspaceShell: FC<WorkspaceShellProps> = ({ layoutId }) => {
   const [quickNotifyOpen, setQuickNotifyOpen] = useState<boolean>(false);
 
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+  const role = useAuthStore(state => state.role);
   const {
     mode,
     hasCompletedOnboarding,
@@ -34,7 +35,7 @@ const WorkspaceShell: FC<WorkspaceShellProps> = ({ layoutId }) => {
   } = useWorkspaceStore();
 
   const isEduMode = mode === WORKSPACE_MODE.EDU;
-  const menuItems = getWorkspaceMenuByMode(mode);
+  const menuItems = getWorkspaceMenuByRoleAndMode(role, mode);
 
   const sidebarFooter = isEduMode ? (
     collapsed ? (

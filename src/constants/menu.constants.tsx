@@ -4,13 +4,17 @@ import {
   BookOutlined,
   CalendarOutlined,
   DesktopOutlined,
+  FileDoneOutlined,
   FileTextOutlined,
+  HistoryOutlined,
   MessageOutlined,
   ProjectOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
+import { MonthlyReportPaths } from '@/features/monthly-report/constants/monthlyReport.paths';
+import { ActivityPaths } from '@/features/parents/constants';
 import { TeacherPaths } from '@/features/teachers/constants';
 import { WORKSPACE_MODE } from '@/features/workspace/constants/workspace.constants';
 import { WorkspacePaths } from '@/features/workspace/constants/workspace.paths';
@@ -55,6 +59,13 @@ export const MENU_APP: MenuItem[] = [
     key: TeacherPaths.GRADE,
     icon: <AuditOutlined />,
     label: <Link to={TeacherPaths.GRADE}>Theo dõi điểm</Link>,
+  },
+  {
+    key: MonthlyReportPaths.TEACHER_REPORT,
+    icon: <FileDoneOutlined />,
+    label: (
+      <Link to={MonthlyReportPaths.TEACHER_REPORT}>Báo cáo cuối tháng</Link>
+    ),
   },
 ];
 
@@ -120,9 +131,29 @@ export const MENU_WORKSPACE_EDU: MenuItem[] = [
     label: <Link to={TeacherPaths.GRADE}>Tiến độ & Điểm số</Link>,
   },
   {
+    key: MonthlyReportPaths.TEACHER_REPORT,
+    icon: <FileDoneOutlined />,
+    label: (
+      <Link to={MonthlyReportPaths.TEACHER_REPORT}>Báo cáo cuối tháng</Link>
+    ),
+  },
+  {
     key: TeacherPaths.CHATBOT,
     icon: <MessageOutlined />,
     label: <Link to={TeacherPaths.CHATBOT}>Trợ lý AI / Chatbot</Link>,
+  },
+];
+
+export const MENU_PARENT: MenuItem[] = [
+  {
+    key: MonthlyReportPaths.PARENT_REPORT,
+    icon: <FileDoneOutlined />,
+    label: <Link to={MonthlyReportPaths.PARENT_REPORT}>Báo cáo & Học phí</Link>,
+  },
+  {
+    key: ActivityPaths.ACTIVITY,
+    icon: <HistoryOutlined />,
+    label: <Link to={ActivityPaths.ACTIVITY}>Hoạt động học tập</Link>,
   },
 ];
 
@@ -130,6 +161,16 @@ export const getWorkspaceMenuByMode = (mode: WorkspaceMode): MenuItem[] => {
   return mode === WORKSPACE_MODE.CLEAN
     ? MENU_WORKSPACE_CLEAN
     : MENU_WORKSPACE_EDU;
+};
+
+export const getWorkspaceMenuByRoleAndMode = (
+  role: string | null,
+  mode: WorkspaceMode
+): MenuItem[] => {
+  if (role === 'PARENT') {
+    return MENU_PARENT;
+  }
+  return getWorkspaceMenuByMode(mode);
 };
 
 export const getDefaultOpenKeysByPathname = (pathname: string): string[] => {
