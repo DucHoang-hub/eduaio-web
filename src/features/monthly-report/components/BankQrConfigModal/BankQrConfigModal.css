@@ -1,0 +1,18 @@
+.bank-qr-config-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.bank-qr-config-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bank-qr-config-modal__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
