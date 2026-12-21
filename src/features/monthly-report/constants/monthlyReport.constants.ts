@@ -39,48 +39,6 @@ export const VIETQR_BANKS: VietQrBankOption[] = [
     name: 'Ngân hàng TMCP Công thương Việt Nam',
     bin: '970415',
   },
-  {
-    code: 'ACB',
-    shortName: 'ACB',
-    name: 'Ngân hàng TMCP Á Châu',
-    bin: '970416',
-  },
-  {
-    code: 'TPB',
-    shortName: 'TPBank',
-    name: 'Ngân hàng TMCP Tiên Phong',
-    bin: '970423',
-  },
-  {
-    code: 'VPB',
-    shortName: 'VPBank',
-    name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng',
-    bin: '970432',
-  },
-  {
-    code: 'VBA',
-    shortName: 'Agribank',
-    name: 'Ngân hàng Nông nghiệp và Phát triển Nông thôn',
-    bin: '970405',
-  },
-  {
-    code: 'STB',
-    shortName: 'Sacombank',
-    name: 'Ngân hàng TMCP Sài Gòn Thương Tín',
-    bin: '970403',
-  },
-  {
-    code: 'VIB',
-    shortName: 'VIB',
-    name: 'Ngân hàng TMCP Quốc tế Việt Nam',
-    bin: '970441',
-  },
-  {
-    code: 'SHB',
-    shortName: 'SHB',
-    name: 'Ngân hàng TMCP Sài Gòn - Hà Nội',
-    bin: '970443',
-  },
 ];
 
 export const ALGEBRA_SUGGESTIONS: ReviewSuggestionItem[] = [
