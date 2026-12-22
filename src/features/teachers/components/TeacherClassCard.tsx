@@ -1,7 +1,10 @@
+import './TeacherClassCard.css';
+
 import {
   ArrowRightOutlined,
   DeleteOutlined,
   EnvironmentOutlined,
+  GlobalOutlined,
   HomeOutlined,
   RobotOutlined,
   TeamOutlined,
@@ -14,6 +17,10 @@ import { useNavigate } from 'react-router';
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import { TeacherPaths } from '@/features/teachers/constants';
+import {
+  CLASS_FORMAT_TYPE,
+  TEACHING_LOCATION_TYPE,
+} from '@/features/teachers/constants/teacher.constants';
 import {
   formatGradeLevel,
   formatSemester,
@@ -63,20 +70,25 @@ export const TeacherClassCard = ({
     }
   };
 
-  const gradientClass = classItem.bgGradient || 'from-blue-900 to-blue-700';
   const formattedSemester = formatSemester(classItem.semester);
   const formattedGrade = formatGradeLevel(classItem.gradeLevel);
   const isTutor = classItem.classType === 'TUTOR';
+  const isTutorOnline =
+    isTutor &&
+    (classItem.organizationType === CLASS_FORMAT_TYPE.ONLINE ||
+      classItem.teachingLocationType === TEACHING_LOCATION_TYPE.ONLINE);
   const locationLabel = isTutor
-    ? classItem.teachingLocation ||
-      classItem.locationAddress ||
-      formatTeachingLocation(classItem.teachingLocationType) ||
-      classItem.room
+    ? isTutorOnline
+      ? 'Học Online'
+      : classItem.teachingLocation ||
+        classItem.locationAddress ||
+        formatTeachingLocation(classItem.teachingLocationType) ||
+        classItem.room
     : classItem.room;
 
   return (
     <AppCard
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg p-0 [&>.ant-card-body]:p-0 [&>.ant-card-body]:flex [&>.ant-card-body]:flex-col [&>.ant-card-body]:flex-1 [&>.ant-card-body]:justify-between"
+      className="teacher-class-card group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg p-0 [&>.ant-card-body]:p-0 [&>.ant-card-body]:flex [&>.ant-card-body]:flex-col [&>.ant-card-body]:flex-1 [&>.ant-card-body]:justify-between"
       styles={{
         body: {
           padding: 0,
@@ -87,15 +99,10 @@ export const TeacherClassCard = ({
         },
       }}
     >
-      <div
-        className={cn(
-          'relative bg-gradient-to-r p-5 text-white transition-all',
-          gradientClass
-        )}
-      >
+      <div className="relative teacher-class-card-header transition-all">
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-medium tracking-wider text-blue-200/90 uppercase">
-            {classItem.classCode || (isTutor ? 'DẠY KÈM' : 'MÃ LỚP')}
+            {isTutor ? 'DẠY KÈM' : classItem.classCode || 'MÃ LỚP'}
           </span>
           <div className="flex items-center gap-1.5">
             {isTutor && (
@@ -111,18 +118,22 @@ export const TeacherClassCard = ({
           </div>
         </div>
 
-        <Title
-          level={4}
-          className="mb-1! mt-2 line-clamp-1 font-bold text-white!"
-          title={classItem.className}
-        >
-          {classItem.className || 'Tên lớp học'}
-        </Title>
+        <div>
+          <Title
+            level={4}
+            className="teacher-class-card-title line-clamp-1"
+            title={classItem.className}
+          >
+            {classItem.className || (isTutor ? 'Tên học sinh' : 'Tên lớp học')}
+          </Title>
 
-        <div className="flex items-center gap-2 text-xs text-blue-100/80">
-          {formattedSemester && <span>{formattedSemester}</span>}
-          {formattedSemester && classItem.academicYear && <span>•</span>}
-          {classItem.academicYear && <span>{classItem.academicYear}</span>}
+          {!isTutor && (formattedSemester || classItem.academicYear) && (
+            <div className="mt-1 flex items-center gap-2 text-xs text-blue-100/80">
+              {formattedSemester && <span>{formattedSemester}</span>}
+              {formattedSemester && classItem.academicYear && <span>•</span>}
+              {classItem.academicYear && <span>{classItem.academicYear}</span>}
+            </div>
+          )}
         </div>
       </div>
 
@@ -133,7 +144,7 @@ export const TeacherClassCard = ({
               <Avatar
                 size={28}
                 icon={isTutor ? <HomeOutlined /> : <UserOutlined />}
-                className="bg-blue-100 text-blue-600"
+                className="teacher-class-card-avatar"
               />
               <div>
                 <span>
@@ -143,13 +154,15 @@ export const TeacherClassCard = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1 font-medium text-slate-600">
-              <TeamOutlined className="text-blue-600" />
-              <span>
-                {classItem.currentStudents ?? 0}
-                {!isPreview && ` / ${classItem.targetStudents}`} HS
-              </span>
-            </div>
+            {!isTutor && (
+              <div className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1 font-medium text-slate-600">
+                <TeamOutlined className="text-blue-600" />
+                <span>
+                  {classItem.currentStudents ?? 0}
+                  {!isPreview && ` / ${classItem.targetStudents}`} HS
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
@@ -157,8 +170,8 @@ export const TeacherClassCard = ({
               <RobotOutlined
                 className={
                   classItem.enableAiTutor
-                    ? 'text-emerald-600'
-                    : 'text-slate-300'
+                    ? 'teacher-class-card-ai-icon--enabled'
+                    : 'teacher-class-card-ai-icon--disabled'
                 }
               />
               <Text className="text-slate-500">Trợ giảng AI:</Text>
@@ -176,10 +189,17 @@ export const TeacherClassCard = ({
 
             {locationLabel && (
               <div
-                className="flex items-center gap-1 text-slate-500 max-w-[140px] truncate"
+                className={cn(
+                  'flex items-center gap-1 max-w-[140px] truncate',
+                  isTutorOnline ? 'text-blue-600 font-medium' : 'text-slate-500'
+                )}
                 title={locationLabel}
               >
-                <EnvironmentOutlined className="text-slate-400 shrink-0" />
+                {isTutorOnline ? (
+                  <GlobalOutlined className="text-blue-500 shrink-0" />
+                ) : (
+                  <EnvironmentOutlined className="text-slate-400 shrink-0" />
+                )}
                 <span className="truncate">{locationLabel}</span>
               </div>
             )}
