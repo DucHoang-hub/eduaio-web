@@ -13,6 +13,10 @@ import { useAuthStore } from '@/features/auth/stores/auth.store';
 import QuickNotifyModal from '@/features/workspace/components/QuickNotifyModal/QuickNotifyModal';
 import WorkspaceOnboardingModal from '@/features/workspace/components/WorkspaceOnboardingModal/WorkspaceOnboardingModal';
 import { WORKSPACE_MODE } from '@/features/workspace/constants/workspace.constants';
+import {
+  useGetBoards,
+  useGetWorkspacePreferences,
+} from '@/features/workspace/services/workspace.services';
 import { useWorkspaceStore } from '@/features/workspace/stores/workspace.store';
 import { cn } from '@/utils/cn';
 
@@ -29,47 +33,55 @@ const WorkspaceShell: FC<WorkspaceShellProps> = ({ layoutId }) => {
   const {
     mode,
     hasCompletedOnboarding,
+    preferencesLoaded,
     onboardingModalOpen,
     openOnboardingModal,
     closeOnboardingModal,
   } = useWorkspaceStore();
 
+  useGetWorkspacePreferences({ enabled: isAuthenticated });
+  useGetBoards(undefined, { enabled: isAuthenticated });
+
   const isEduMode = mode === WORKSPACE_MODE.EDU;
+  const canQuickNotify = role === 'ADMIN' || role === 'TEACHER';
   const menuItems = getWorkspaceMenuByRoleAndMode(role, mode);
 
-  const sidebarFooter = isEduMode ? (
-    collapsed ? (
-      <Tooltip placement="right" title="Gửi thông báo nhanh">
-        <div className="flex justify-center">
-          <AppButton
-            type="primary"
-            ghost
-            shape="circle"
-            icon={<NotificationOutlined />}
-            onClick={() => setQuickNotifyOpen(true)}
-            aria-label="Gửi thông báo nhanh"
-          />
-        </div>
-      </Tooltip>
-    ) : (
-      <AppButton
-        type="primary"
-        ghost
-        block
-        icon={<NotificationOutlined />}
-        className="workspace-sidebar-quick-notify"
-        onClick={() => setQuickNotifyOpen(true)}
-      >
-        Gửi thông báo nhanh
-      </AppButton>
-    )
-  ) : undefined;
+  const sidebarFooter =
+    isEduMode && canQuickNotify ? (
+      collapsed ? (
+        <Tooltip placement="right" title="Gửi thông báo nhanh">
+          <div className="flex justify-center">
+            <AppButton
+              type="primary"
+              ghost
+              shape="circle"
+              icon={<NotificationOutlined />}
+              onClick={() => setQuickNotifyOpen(true)}
+              aria-label="Gửi thông báo nhanh"
+            />
+          </div>
+        </Tooltip>
+      ) : (
+        <AppButton
+          type="primary"
+          ghost
+          block
+          icon={<NotificationOutlined />}
+          className="workspace-sidebar-quick-notify"
+          onClick={() => setQuickNotifyOpen(true)}
+        >
+          Gửi thông báo nhanh
+        </AppButton>
+      )
+    ) : undefined;
 
   return (
     <div id={layoutId} className="min-h-screen">
       <AppHeader
         collapsed={collapsed}
-        onOpenQuickNotify={() => setQuickNotifyOpen(true)}
+        onOpenQuickNotify={
+          canQuickNotify ? () => setQuickNotifyOpen(true) : undefined
+        }
         onOpenOnboarding={openOnboardingModal}
       />
       <main className="mt-16 flex">
@@ -93,14 +105,18 @@ const WorkspaceShell: FC<WorkspaceShellProps> = ({ layoutId }) => {
 
       <WorkspaceOnboardingModal
         open={
-          isAuthenticated && (!hasCompletedOnboarding || onboardingModalOpen)
+          isAuthenticated &&
+          ((preferencesLoaded && !hasCompletedOnboarding) ||
+            onboardingModalOpen)
         }
         onClose={closeOnboardingModal}
       />
-      <QuickNotifyModal
-        open={quickNotifyOpen}
-        onCancel={() => setQuickNotifyOpen(false)}
-      />
+      {canQuickNotify && (
+        <QuickNotifyModal
+          open={quickNotifyOpen}
+          onCancel={() => setQuickNotifyOpen(false)}
+        />
+      )}
     </div>
   );
 };
