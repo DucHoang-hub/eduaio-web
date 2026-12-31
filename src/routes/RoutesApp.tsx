@@ -9,7 +9,7 @@ import {
 } from '@/features/auth';
 import AuthGuard from '@/features/auth/components/AuthGuard/AuthGuard';
 import GuestGuard from '@/features/auth/components/GuestGuard/GuestGuard';
-import { TeacherPaths } from '@/features/teachers/constants';
+import RoleGuard from '@/features/auth/components/RoleGuard/RoleGuard';
 import DefaultLayout from '@/layouts/DefaultLayout';
 import { LIST_ROUTES } from '@/routes/routes.config';
 import type { RouteItemDef } from '@/types/routes.types';
@@ -32,10 +32,18 @@ const RootRedirect = () => {
 const createRoute = (route: RouteItemDef) => {
   const Layout = route.layout ?? DefaultLayout;
   const Page = route.Component ?? NotFound;
+  const layoutElement =
+    route.auth && route.roles && route.roles.length > 0 ? (
+      <RoleGuard allowedRoles={route.roles}>
+        <Layout />
+      </RoleGuard>
+    ) : (
+      <Layout />
+    );
 
   return {
     path: route.path,
-    element: <Layout />,
+    element: layoutElement,
     children: [
       {
         index: true,
@@ -63,7 +71,7 @@ const RoutesApp = () => {
     },
     {
       path: '/home',
-      element: <Navigate to={TeacherPaths.HOME} replace />,
+      element: <RootRedirect />,
     },
     {
       element: <GuestGuard />,

@@ -1,4 +1,4 @@
-import { type FC, type ReactNode } from 'react';
+import { type FC, type ReactNode, useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { AuthPaths } from '@/features/auth/constants';
@@ -13,27 +13,36 @@ interface RoleGuardProps {
 }
 
 const RoleGuard: FC<RoleGuardProps> = ({ allowedRoles, children }) => {
-  const { role, user, logout } = useAuthStore();
+  const role = useAuthStore(state => state.role);
+  const user = useAuthStore(state => state.user);
+  const logout = useAuthStore(state => state.logout);
   const location = useLocation();
 
-  if (allowedRoles && allowedRoles.length > 0) {
-    if (!role && !user) {
+  const hasRoleRestriction = Boolean(allowedRoles && allowedRoles.length > 0);
+  const hasSessionIdentity = Boolean(role || user);
+  const currentRole = role ?? (user?.isAdmin ? 'ADMIN' : null);
+  const isAllowed =
+    !hasRoleRestriction ||
+    (currentRole ? allowedRoles!.includes(currentRole) : false);
+  const fallbackPath = getDefaultPathForRole(currentRole);
+
+  // Tránh lặp điều hướng nếu fallbackPath trùng với location hiện tại
+  const shouldResetSession =
+    hasRoleRestriction &&
+    (!hasSessionIdentity || (!isAllowed && location.pathname === fallbackPath));
+
+  useEffect(() => {
+    if (shouldResetSession) {
       logout();
-      return <Navigate to={AuthPaths.LOGIN} replace />;
     }
+  }, [shouldResetSession, logout]);
 
-    const currentRole = role ?? (user?.isAdmin ? 'ADMIN' : null);
-    const isAllowed = currentRole ? allowedRoles.includes(currentRole) : false;
+  if (shouldResetSession) {
+    return <Navigate to={AuthPaths.LOGIN} replace />;
+  }
 
-    if (!isAllowed) {
-      const fallbackPath = getDefaultPathForRole(currentRole);
-      // Tránh lặp điều hướng nếu fallbackPath trùng với location hiện tại
-      if (location.pathname === fallbackPath) {
-        logout();
-        return <Navigate to={AuthPaths.LOGIN} replace />;
-      }
-      return <Navigate to={fallbackPath} replace />;
-    }
+  if (!isAllowed) {
+    return <Navigate to={fallbackPath} replace />;
   }
 
   return children ? <>{children}</> : <Outlet />;

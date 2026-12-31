@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { AuthPaths } from '../../constants';
@@ -7,34 +8,35 @@ const GuestGuard = () => {
   const accessToken = useAuthStore(state => state.accessToken);
   const role = useAuthStore(state => state.role);
   const user = useAuthStore(state => state.user);
+  const logout = useAuthStore(state => state.logout);
   const location = useLocation();
 
-  if (
-    location.pathname === AuthPaths.LOGIN ||
-    location.pathname === AuthPaths.REGISTER
-  ) {
+  const hasBrokenSession = Boolean(accessToken && !role && !user);
+
+  useEffect(() => {
+    if (hasBrokenSession) {
+      logout();
+    }
+  }, [hasBrokenSession, logout]);
+
+  if (!accessToken || hasBrokenSession) {
     return <Outlet />;
   }
 
-  if (accessToken) {
-    // Nếu có token nhưng không có user/role hợp lệ, xóa session hỏng
-    if (!role && !user) {
-      useAuthStore.getState().logout();
-      return <Outlet />;
-    }
+  const fromPath = (location.state as { from?: { pathname?: string } } | null)
+    ?.from?.pathname;
+  const currentRole = role ?? (user?.isAdmin ? 'ADMIN' : null);
+  const isValidFrom =
+    Boolean(fromPath) &&
+    fromPath !== AuthPaths.LOGIN &&
+    fromPath !== AuthPaths.REGISTER &&
+    fromPath !== '/';
+  const targetPath = isValidFrom
+    ? fromPath!
+    : getDefaultPathForRole(currentRole);
 
-    const fromPath = location.state?.from?.pathname;
-    const currentRole = role ?? (user?.isAdmin ? 'ADMIN' : null);
-
-    const isFromAdminOnly = fromPath === '/' && currentRole !== 'ADMIN';
-    const isValidFrom = fromPath && !isFromAdminOnly && fromPath !== '/login';
-    const targetPath = isValidFrom
-      ? fromPath
-      : getDefaultPathForRole(currentRole);
-
-    if (targetPath && targetPath !== location.pathname) {
-      return <Navigate to={targetPath} replace />;
-    }
+  if (targetPath && targetPath !== location.pathname) {
+    return <Navigate to={targetPath} replace />;
   }
 
   return <Outlet />;
