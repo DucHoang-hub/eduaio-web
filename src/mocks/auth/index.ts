@@ -91,6 +91,7 @@ const buildTeacherLoginPayload = (teacher: {
     username: teacher.username,
     role: 'TEACHER',
   }),
+  refreshToken: 'mock-refresh-token-teacher',
   user: {
     id: teacher.id,
     idCompany: 1,
@@ -218,6 +219,7 @@ export const registerAuthMock = (mock: MockAdapter) => {
               username: 'admin',
               role: 'ADMIN',
             }),
+            refreshToken: 'mock-refresh-token-admin',
             user: {
               id: 1,
               idCompany: 1,
@@ -269,6 +271,7 @@ export const registerAuthMock = (mock: MockAdapter) => {
               username: 'student',
               role: 'STUDENT',
             }),
+            refreshToken: 'mock-refresh-token-student',
             user: {
               id: 3,
               idCompany: 1,
@@ -296,6 +299,10 @@ export const registerAuthMock = (mock: MockAdapter) => {
         message: 'Sai tài khoản hoặc mật khẩu',
       },
     ];
+  });
+
+  mock.onPost(AuthEndpoints.POST_LOGOUT).reply(200, {
+    message: 'Logged out successfully',
   });
 
   mock.onGet(AuthEndpoints.GET_BY_USER).reply(config => {

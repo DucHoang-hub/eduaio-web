@@ -40,6 +40,7 @@ export const getDefaultPathForRole = (role: Role | null): string => {
 type AuthState = {
   user: UserDetail | null;
   accessToken: string | null;
+  refreshToken: string | null;
   role: Role | null;
   roles: Role[];
   permissions: string[];
@@ -54,6 +55,7 @@ export const useAuthStore = create<AuthState>()(
     set => ({
       user: null,
       accessToken: null,
+      refreshToken: null,
       role: null,
       roles: [],
       permissions: [],
@@ -64,6 +66,7 @@ export const useAuthStore = create<AuthState>()(
         set({
           user: user.user,
           accessToken: user.accessToken,
+          refreshToken: user.refreshToken ?? null,
           role,
           roles,
           permissions: user.permissionCodes ?? [],
@@ -73,6 +76,7 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set({
           accessToken: null,
+          refreshToken: null,
           user: null,
           role: null,
           roles: [],
@@ -83,6 +87,8 @@ export const useAuthStore = create<AuthState>()(
         queryClient.clear();
         try {
           localStorage.removeItem('teacher_classes_storage');
+          localStorage.removeItem('eduaio_workspace_storage');
+          localStorage.removeItem('eduaio_monthly_reports_storage');
         } catch {
           // ignore
         }
@@ -92,6 +98,7 @@ export const useAuthStore = create<AuthState>()(
       name: 'auth',
       partialize: state => ({
         accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
         user: state.user,
         role: state.role,
         roles: state.roles,
