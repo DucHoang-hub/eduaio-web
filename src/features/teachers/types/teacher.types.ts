@@ -153,10 +153,10 @@ export type CreateClassStudentRequest = {
   classId?: string;
   studentId: string;
   name: string;
-  idStudent: string;
-  phone: string;
-  email: string;
-  gender: string;
+  idStudent?: string;
+  phone?: string;
+  email?: string;
+  gender?: string;
 };
 
 export type ImportClassStudentsRequest = {

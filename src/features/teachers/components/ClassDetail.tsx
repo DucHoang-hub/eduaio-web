@@ -1,4 +1,4 @@
-import { EditOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, EditOutlined } from '@ant-design/icons';
 import { type FC, useState } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
@@ -17,6 +17,12 @@ const ClassDetail: FC<ClassDetailProps> = ({ currentClass }) => {
 
   return (
     <>
+      <div className="mb-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600">
+        <ClockCircleOutlined className="text-slate-400" />
+        <span className="font-medium text-slate-700">Lịch học:</span>
+        <span>{currentClass.scheduleTime?.trim() || 'Chưa có lịch học'}</span>
+      </div>
+
       <ClassInfo
         key={`${currentClass.id}-${currentClass.classType}-${currentClass.className}-${currentClass.room}-${currentClass.organizationType}-${currentClass.teachingLocation}-${currentClass.description}`}
         modeScreen={MODE_SCREEN.DETAIL}

@@ -69,7 +69,7 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
             Gửi thông báo
           </AppButton>
           <UploadField
-            accept=".csv,.xlsx,.xls"
+            accept=".csv,.xlsx"
             showUploadList={false}
             beforeUpload={handleImportStudentFile}
             disabled={isImporting}

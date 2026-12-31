@@ -99,7 +99,7 @@ export const mapClassResponseToTeacherClassItem = (
     currentStudents: raw.currentStudents ?? raw.current_students ?? 0,
     enableAiTutor: Boolean(raw.enableAiTutor ?? raw.enable_ai_tutor),
     aiFeatures: raw.aiFeatures || raw.ai_features || [],
-    scheduleTime: raw.scheduleTime || raw.schedule_time,
+    scheduleTime: raw.scheduleTime || raw.schedule_time || undefined,
     bgGradient:
       raw.bgGradient || raw.bg_gradient || 'from-blue-900 to-blue-700',
     createdAt: raw.createdAt || raw.created_at,
@@ -287,6 +287,7 @@ export const usePostClassStudent = () => {
       queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
       queryClient.invalidateQueries({ queryKey: ['getStudentListApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getClassDetailApi'] });
     },
   });
 };
