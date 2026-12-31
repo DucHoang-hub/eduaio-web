@@ -1,10 +1,10 @@
 import './CreateBoardModal.css';
 
 import { PlusOutlined } from '@ant-design/icons';
-import { message } from 'antd';
 import { type FC, useEffect } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
+import AppMessage from '@/components/AppMessage/AppMessage';
 import AppModal from '@/components/AppModal/AppModal';
 import {
   AppForm,
@@ -30,7 +30,6 @@ export type CreateBoardModalProps = {
 
 const CreateBoardModal: FC<CreateBoardModalProps> = ({ open, onCancel }) => {
   const [form] = useForm();
-  const [messageApi, contextHolder] = message.useMessage();
   const { mutate: postBoardMutation, isPending } = usePostBoard();
 
   useEffect(() => {
@@ -52,12 +51,12 @@ const CreateBoardModal: FC<CreateBoardModalProps> = ({ open, onCancel }) => {
 
     postBoardMutation(payload, {
       onSuccess: created => {
-        messageApi.success(`Đã tạo không gian "${created.boardName}"!`);
+        AppMessage.success(`Đã tạo không gian "${created.boardName}"!`);
         form.resetFields();
         onCancel();
       },
       onError: error => {
-        messageApi.error(
+        AppMessage.error(
           getWorkspaceApiErrorMessage(error, 'Không thể tạo không gian mới!')
         );
       },
@@ -65,60 +64,53 @@ const CreateBoardModal: FC<CreateBoardModalProps> = ({ open, onCancel }) => {
   };
 
   return (
-    <>
-      {contextHolder}
-      <AppModal
-        title="Tạo không gian Board mới"
-        open={open}
-        width={520}
-        onCancel={isPending ? undefined : onCancel}
-        closable={!isPending}
-        keyboard={!isPending}
-        footer={[
-          <AppButton key="cancel" disabled={isPending} onClick={onCancel}>
-            Hủy
-          </AppButton>,
-          <AppButton
-            key="submit"
-            type="primary"
-            icon={<PlusOutlined />}
-            loading={isPending}
-            onClick={handleSubmit}
-          >
-            Tạo không gian
-          </AppButton>,
-        ]}
-      >
-        <div className="create-board-modal-body">
-          <AppForm
-            form={form}
-            schema={createBoardSchema}
-            layout="vertical"
-            initialValues={createBoardInitValues}
-          >
-            <div className="space-y-4">
-              <FormField
-                name="boardName"
-                label="Tên không gian"
-                showRequiredMark
-              >
-                <InputField
-                  size="large"
-                  placeholder="VD: Kế hoạch giảng dạy tuần 12"
-                />
-              </FormField>
+    <AppModal
+      title="Tạo không gian Board mới"
+      open={open}
+      width={520}
+      onCancel={isPending ? undefined : onCancel}
+      closable={!isPending}
+      keyboard={!isPending}
+      footer={[
+        <AppButton key="cancel" disabled={isPending} onClick={onCancel}>
+          Hủy
+        </AppButton>,
+        <AppButton
+          key="submit"
+          type="primary"
+          icon={<PlusOutlined />}
+          loading={isPending}
+          onClick={handleSubmit}
+        >
+          Tạo không gian
+        </AppButton>,
+      ]}
+    >
+      <div className="create-board-modal-body">
+        <AppForm
+          form={form}
+          schema={createBoardSchema}
+          layout="vertical"
+          initialValues={createBoardInitValues}
+        >
+          <div className="space-y-4">
+            <FormField name="boardName" label="Tên không gian" showRequiredMark>
+              <InputField
+                size="large"
+                placeholder="VD: Kế hoạch giảng dạy tuần 12"
+              />
+            </FormField>
 
-              <FormField name="description" label="Mô tả ngắn">
-                <TextAreaField
-                  rows={3}
-                  placeholder="Mô tả mục tiêu hoặc phạm vi làm việc của không gian..."
-                />
-              </FormField>
-            </div>
-          </AppForm>
-        </div>
-      </AppModal>
-    </>
+            <FormField name="description" label="Mô tả ngắn">
+              <TextAreaField
+                rows={3}
+                placeholder="Mô tả mục tiêu hoặc phạm vi làm việc của không gian..."
+              />
+            </FormField>
+          </div>
+        </AppForm>
+      </div>
+    </AppModal>
   );
 };
 

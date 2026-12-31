@@ -5,9 +5,11 @@ import { Popover, Select, Tooltip } from 'antd';
 import { type FC } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
+import AppMessage from '@/components/AppMessage/AppMessage';
 import { cn } from '@/utils';
 
 import { WORKSPACE_MODE } from '../../constants/workspace.constants';
+import { getWorkspaceApiErrorMessage } from '../../helpers/workspace.helpers';
 import {
   useGetBoards,
   useUpdateWorkspacePreferences,
@@ -33,11 +35,25 @@ const WorkspaceBoardSwitcher: FC<WorkspaceBoardSwitcherProps> = ({
   const currentBoard = boards.find(board => board.id === activeBoardId);
 
   const handleBoardChange = (boardId: string) => {
+    const previousBoardId = activeBoardId;
     setActiveBoardId(boardId);
-    updatePreferences({
-      mode,
-      activeBoardId: boardId,
-    });
+    updatePreferences(
+      {
+        mode,
+        activeBoardId: boardId,
+      },
+      {
+        onError: error => {
+          setActiveBoardId(previousBoardId);
+          AppMessage.error(
+            getWorkspaceApiErrorMessage(
+              error,
+              'Không thể lưu không gian Board đang chọn!'
+            )
+          );
+        },
+      }
+    );
   };
 
   const switcherPanel = (

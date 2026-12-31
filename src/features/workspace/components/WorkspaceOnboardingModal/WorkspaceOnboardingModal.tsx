@@ -1,12 +1,12 @@
 import './WorkspaceOnboardingModal.css';
 
 import { CheckCircleFilled, SlidersOutlined } from '@ant-design/icons';
-import { message, Segmented } from 'antd';
-import type { MessageInstance } from 'antd/es/message/interface';
+import { Segmented } from 'antd';
 import { type FC, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import AppButton from '@/components/AppButton/AppButton';
+import AppMessage from '@/components/AppMessage/AppMessage';
 import AppModal from '@/components/AppModal/AppModal';
 import AppTag from '@/components/AppTag/AppTag';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
@@ -19,6 +19,7 @@ import {
 import {
   getDefaultPurposeByRole,
   getRoleTemplateByPurpose,
+  getWorkspaceApiErrorMessage,
 } from '../../helpers/workspace.helpers';
 import { useUpdateWorkspacePreferences } from '../../services/workspace.services';
 import { useWorkspaceStore } from '../../stores/workspace.store';
@@ -36,19 +37,19 @@ export type WorkspaceOnboardingModalProps = {
 type OnboardingModalInnerProps = {
   open: boolean;
   onClose?: () => void;
-  messageApi: MessageInstance;
 };
 
 const OnboardingModalInner: FC<OnboardingModalInnerProps> = ({
   open,
   onClose,
-  messageApi,
 }) => {
   const navigate = useNavigate();
   const role = useAuthStore(state => state.role);
   const {
+    mode: storedMode,
     purpose: storedPurpose,
     hasCompletedOnboarding,
+    activeBoardId,
     completeOnboarding,
     skipOnboarding,
   } = useWorkspaceStore();
@@ -73,32 +74,69 @@ const OnboardingModalInner: FC<OnboardingModalInnerProps> = ({
 
   const handleSkip = () => {
     if (isPending) return;
-    skipOnboarding();
-    onClose?.();
+    if (hasCompletedOnboarding) {
+      onClose?.();
+      return;
+    }
+
+    updatePreferences(
+      {
+        mode: storedMode,
+        purpose: storedPurpose,
+        activeBoardId,
+        hasCompletedOnboarding: true,
+      },
+      {
+        onSuccess: () => {
+          skipOnboarding();
+          onClose?.();
+        },
+        onError: error => {
+          AppMessage.error(
+            getWorkspaceApiErrorMessage(
+              error,
+              'Không thể lưu trạng thái thiết lập không gian làm việc!'
+            )
+          );
+        },
+      }
+    );
   };
 
   const handleConfirm = () => {
     if (isPending) return;
 
     const template = getRoleTemplateByPurpose(selectedPurpose);
-    completeOnboarding({
-      purpose: selectedPurpose,
-      mode: selectedMode,
-    });
 
-    const nextBoardId = useWorkspaceStore.getState().activeBoardId;
-    updatePreferences({
-      mode: selectedMode,
-      purpose: selectedPurpose,
-      activeBoardId: nextBoardId,
-      hasCompletedOnboarding: true,
-    });
-
-    messageApi.success(
-      `Đã thiết lập không gian cho ${template.title} (${selectedMode === WORKSPACE_MODE.CLEAN ? 'Clean' : 'Edu'})`
+    updatePreferences(
+      {
+        mode: selectedMode,
+        purpose: selectedPurpose,
+        activeBoardId,
+        hasCompletedOnboarding: true,
+      },
+      {
+        onSuccess: () => {
+          completeOnboarding({
+            purpose: selectedPurpose,
+            mode: selectedMode,
+          });
+          AppMessage.success(
+            `Đã thiết lập không gian cho ${template.title} (${selectedMode === WORKSPACE_MODE.CLEAN ? 'Clean' : 'Edu'})`
+          );
+          onClose?.();
+          navigate(template.defaultPath);
+        },
+        onError: error => {
+          AppMessage.error(
+            getWorkspaceApiErrorMessage(
+              error,
+              'Không thể lưu thiết lập không gian làm việc!'
+            )
+          );
+        },
+      }
     );
-    onClose?.();
-    navigate(template.defaultPath);
   };
 
   return (
@@ -230,20 +268,8 @@ const WorkspaceOnboardingModal: FC<WorkspaceOnboardingModalProps> = ({
   open,
   onClose,
 }) => {
-  const [messageApi, contextHolder] = message.useMessage();
-
-  return (
-    <>
-      {contextHolder}
-      {open && (
-        <OnboardingModalInner
-          open={open}
-          onClose={onClose}
-          messageApi={messageApi}
-        />
-      )}
-    </>
-  );
+  if (!open) return null;
+  return <OnboardingModalInner open={open} onClose={onClose} />;
 };
 
 export default WorkspaceOnboardingModal;

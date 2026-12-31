@@ -1,9 +1,6 @@
 import type MockAdapter from 'axios-mock-adapter';
 
-import {
-  DEFAULT_WORKSPACE_BOARDS,
-  WORKSPACE_MODE,
-} from '@/features/workspace/constants/workspace.constants';
+import { WORKSPACE_MODE } from '@/features/workspace/constants/workspace.constants';
 import { WorkspaceEndpoints } from '@/features/workspace/constants/workspace.endpoints';
 import type {
   Board,
@@ -14,10 +11,10 @@ let mockPreferences: WorkspacePreferences = {
   mode: WORKSPACE_MODE.EDU,
   purpose: null,
   hasCompletedOnboarding: false,
-  activeBoardId: DEFAULT_WORKSPACE_BOARDS[0]?.id ?? null,
+  activeBoardId: null,
 };
 
-let mockBoards: Board[] = [...DEFAULT_WORKSPACE_BOARDS];
+let mockBoards: Board[] = [];
 
 export const registerWorkspaceMock = (mock: MockAdapter) => {
   mock.onGet(WorkspaceEndpoints.GET_PREFERENCES).reply(() => {
