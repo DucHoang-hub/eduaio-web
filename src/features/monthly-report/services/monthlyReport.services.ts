@@ -3,15 +3,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryHookOptions } from '@/types/app.types';
 
 import {
+  deleteMonthlyReportApi,
+  getBankConfigApi,
   getMonthlyReportsApi,
   markMonthlyReportPaidApi,
   sendMonthlyReportsApi,
+  updateBankConfigApi,
   upsertMonthlyReportApi,
 } from '../api/monthlyReport.api';
+import { EMPTY_BANK_ACCOUNT } from '../constants/monthlyReport.constants';
 import { useMonthlyReportStore } from '../stores/monthlyReport.store';
 import type {
+  BankAccountInfo,
   GetMonthlyReportsParams,
   MonthlyReport,
+  UpdateBankConfigRequest,
   UpsertMonthlyReportPayload,
 } from '../types/monthlyReport.types';
 
@@ -24,19 +30,28 @@ const unwrapData = <T>(payload: unknown): T | null => {
   return payload as T;
 };
 
-const filterReportsLocally = (
-  reports: MonthlyReport[],
-  params?: GetMonthlyReportsParams
-): MonthlyReport[] => {
-  return reports.filter(report => {
-    if (params?.month && report.month !== params.month) return false;
-    if (params?.classId && report.classId !== params.classId) return false;
-    if (params?.status && report.status !== params.status) return false;
-    return true;
-  });
-};
+const normalizeBankAccount = (
+  raw?: Partial<BankAccountInfo> | null
+): BankAccountInfo => ({
+  bankBin: raw?.bankBin ?? '',
+  bankShortName: raw?.bankShortName ?? '',
+  accountNumber: raw?.accountNumber ?? '',
+  accountName: raw?.accountName ?? '',
+});
 
-// TODO: Connect BE
+const normalizeReport = (raw: MonthlyReport): MonthlyReport => ({
+  ...raw,
+  id: String(raw.id),
+  classId: String(raw.classId),
+  studentId: String(raw.studentId ?? ''),
+  algebraTags: Array.isArray(raw.algebraTags) ? raw.algebraTags : [],
+  algebraComment: raw.algebraComment ?? '',
+  geometryTags: Array.isArray(raw.geometryTags) ? raw.geometryTags : [],
+  geometryComment: raw.geometryComment ?? '',
+  homeworkNote: raw.homeworkNote ?? '',
+  bankAccount: normalizeBankAccount(raw.bankAccount),
+});
+
 export const useGetMonthlyReports = (
   params?: GetMonthlyReportsParams,
   options?: QueryHookOptions<MonthlyReport[]>
@@ -44,23 +59,23 @@ export const useGetMonthlyReports = (
   return useQuery<MonthlyReport[]>({
     queryKey: ['getMonthlyReportsApi', params ?? null],
     queryFn: async () => {
-      try {
-        const res = await getMonthlyReportsApi(params);
-        const data = unwrapData<MonthlyReport[]>(res.data);
-        if (Array.isArray(data)) {
-          return data;
-        }
-      } catch {
-        // Fallback to persisted local store until BE endpoint is connected
-      }
-      const localReports = useMonthlyReportStore.getState().reports;
-      return filterReportsLocally(localReports, params);
+      const res = await getMonthlyReportsApi(params);
+      const raw = unwrapData<MonthlyReport[] | { list?: MonthlyReport[] }>(
+        res.data
+      );
+      const list = Array.isArray(raw)
+        ? raw
+        : Array.isArray(raw?.list)
+          ? raw.list
+          : [];
+      const normalized = list.map(normalizeReport);
+      useMonthlyReportStore.getState().setReports(normalized);
+      return normalized;
     },
     ...options,
   });
 };
 
-// TODO: Connect BE
 export const useUpsertMonthlyReport = () => {
   const queryClient = useQueryClient();
 
@@ -69,17 +84,14 @@ export const useUpsertMonthlyReport = () => {
     mutationFn: async (
       payload: UpsertMonthlyReportPayload
     ): Promise<MonthlyReport> => {
-      try {
-        const res = await upsertMonthlyReportApi(payload);
-        const data = unwrapData<MonthlyReport>(res.data);
-        if (data?.id) {
-          useMonthlyReportStore.getState().upsertReport(data);
-          return data;
-        }
-      } catch {
-        // Keep local store responsive when BE endpoint is not yet live
+      const res = await upsertMonthlyReportApi(payload);
+      const data = unwrapData<MonthlyReport>(res.data);
+      if (!data?.id) {
+        throw new Error('Phản hồi lưu phiếu báo cáo không hợp lệ.');
       }
-      return useMonthlyReportStore.getState().upsertReport(payload);
+      const normalized = normalizeReport(data);
+      useMonthlyReportStore.getState().upsertReport(normalized);
+      return normalized;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
@@ -87,24 +99,35 @@ export const useUpsertMonthlyReport = () => {
   });
 };
 
-// TODO: Connect BE
+export const useDeleteMonthlyReport = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['deleteMonthlyReportApi'],
+    mutationFn: async (id: string) => {
+      await deleteMonthlyReportApi(id);
+      useMonthlyReportStore.getState().removeReport(id);
+      return { id };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
+    },
+  });
+};
+
 export const useSendMonthlyReports = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: ['sendMonthlyReportsApi'],
     mutationFn: async (ids: string[]): Promise<MonthlyReport[]> => {
-      try {
-        const res = await sendMonthlyReportsApi({ ids });
-        const data = unwrapData<MonthlyReport[]>(res.data);
-        if (Array.isArray(data)) {
-          useMonthlyReportStore.getState().sendReports(ids);
-          return data;
-        }
-      } catch {
-        // Keep local store responsive when BE endpoint is not yet live
-      }
-      return useMonthlyReportStore.getState().sendReports(ids);
+      const res = await sendMonthlyReportsApi({ ids });
+      const raw = unwrapData<MonthlyReport[]>(res.data);
+      const list = Array.isArray(raw) ? raw.map(normalizeReport) : [];
+      list.forEach(item => {
+        useMonthlyReportStore.getState().upsertReport(item);
+      });
+      return list;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
@@ -112,26 +135,61 @@ export const useSendMonthlyReports = () => {
   });
 };
 
-// TODO: Connect BE
 export const useMarkMonthlyReportPaid = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: ['markMonthlyReportPaidApi'],
-    mutationFn: async (id: string): Promise<MonthlyReport | null> => {
-      try {
-        const res = await markMonthlyReportPaidApi({ id });
-        const data = unwrapData<MonthlyReport>(res.data);
-        if (data?.id) {
-          useMonthlyReportStore.getState().markReportPaid(id);
-          return data;
-        }
-      } catch {
-        // Keep local store responsive when BE endpoint is not yet live
+    mutationFn: async (id: string): Promise<MonthlyReport> => {
+      const res = await markMonthlyReportPaidApi({ id });
+      const data = unwrapData<MonthlyReport>(res.data);
+      if (!data?.id) {
+        throw new Error('Phản hồi xác nhận thanh toán không hợp lệ.');
       }
-      return useMonthlyReportStore.getState().markReportPaid(id);
+      const normalized = normalizeReport(data);
+      useMonthlyReportStore.getState().upsertReport(normalized);
+      return normalized;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
+    },
+  });
+};
+
+export const useGetBankConfig = (
+  options?: QueryHookOptions<BankAccountInfo>
+) => {
+  return useQuery<BankAccountInfo>({
+    queryKey: ['getBankConfigApi'],
+    queryFn: async () => {
+      const res = await getBankConfigApi();
+      const data = unwrapData<BankAccountInfo>(res.data);
+      const normalized = data
+        ? normalizeBankAccount(data)
+        : { ...EMPTY_BANK_ACCOUNT };
+      useMonthlyReportStore.getState().setDefaultBankAccount(normalized);
+      return normalized;
+    },
+    ...options,
+  });
+};
+
+export const useUpdateBankConfig = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['updateBankConfigApi'],
+    mutationFn: async (
+      payload: UpdateBankConfigRequest
+    ): Promise<BankAccountInfo> => {
+      const res = await updateBankConfigApi(payload);
+      const data = unwrapData<BankAccountInfo>(res.data);
+      const normalized = normalizeBankAccount(data ?? payload);
+      useMonthlyReportStore.getState().setDefaultBankAccount(normalized);
+      return normalized;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getBankConfigApi'] });
       queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
     },
   });

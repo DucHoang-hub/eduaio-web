@@ -1,7 +1,7 @@
 import './ParentMonthlyReportScreen.css';
 
 import { ArrowLeftOutlined, CheckCircleOutlined } from '@ant-design/icons';
-import { Empty, Popconfirm, Segmented, Select } from 'antd';
+import { Alert, Empty, Popconfirm, Segmented, Select, Spin } from 'antd';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -19,8 +19,11 @@ import {
   MonthlyReportPaths,
   REPORT_STATUS_META,
 } from '../../constants';
-import { useMarkMonthlyReportPaid } from '../../services/monthlyReport.services';
-import { useMonthlyReportStore } from '../../stores/monthlyReport.store';
+import { getMonthlyReportApiErrorMessage } from '../../helpers/monthlyReport.helpers';
+import {
+  useGetMonthlyReports,
+  useMarkMonthlyReportPaid,
+} from '../../services/monthlyReport.services';
 import { formatMonthLabel, formatVnd } from '../../utils/vietQr.utils';
 
 type PaymentFilter = 'ALL' | 'SENT' | 'PAID';
@@ -28,7 +31,13 @@ type PaymentFilter = 'ALL' | 'SENT' | 'PAID';
 const ParentMonthlyReportScreen = () => {
   const navigate = useNavigate();
   const role = useAuthStore(state => state.role);
-  const reports = useMonthlyReportStore(state => state.reports);
+  const {
+    data: reports = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useGetMonthlyReports();
   const markPaidMutation = useMarkMonthlyReportPaid();
 
   const [selectedStudentCode, setSelectedStudentCode] = useState<string>('ALL');
@@ -85,10 +94,19 @@ const ParentMonthlyReportScreen = () => {
 
   const handleConfirmPaid = async () => {
     if (!activeReport) return;
-    await markPaidMutation.mutateAsync(activeReport.id);
-    AppMessage.success(
-      `Đã xác nhận thanh toán học phí tháng ${formatMonthLabel(activeReport.month)} cho em ${activeReport.studentName}`
-    );
+    try {
+      await markPaidMutation.mutateAsync(activeReport.id);
+      AppMessage.success(
+        `Đã xác nhận thanh toán học phí tháng ${formatMonthLabel(activeReport.month)} cho em ${activeReport.studentName}`
+      );
+    } catch (err) {
+      AppMessage.error(
+        getMonthlyReportApiErrorMessage(
+          err,
+          'Không thể xác nhận thanh toán học phí!'
+        )
+      );
+    }
   };
 
   return (
@@ -130,7 +148,30 @@ const ParentMonthlyReportScreen = () => {
           />
         </div>
 
-        {filteredReports.length === 0 ? (
+        {isError && (
+          <Alert
+            type="error"
+            showIcon
+            message="Không thể tải danh sách báo cáo học tập"
+            description={getMonthlyReportApiErrorMessage(
+              error,
+              'Vui lòng kiểm tra kết nối máy chủ và thử lại.'
+            )}
+            action={
+              <AppButton size="small" onClick={() => refetch()}>
+                Thử lại
+              </AppButton>
+            }
+          />
+        )}
+
+        {isLoading ? (
+          <AppCard>
+            <div className="flex h-48 items-center justify-center">
+              <Spin size="large" />
+            </div>
+          </AppCard>
+        ) : filteredReports.length === 0 ? (
           <AppCard>
             <Empty description="Hiện chưa có phiếu báo cáo nào được giáo viên gửi" />
           </AppCard>
