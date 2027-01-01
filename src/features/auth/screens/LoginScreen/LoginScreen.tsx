@@ -5,7 +5,6 @@ import {
   LockOutlined,
   MailOutlined,
 } from '@ant-design/icons';
-import debounce from 'lodash.debounce';
 import { useNavigate } from 'react-router';
 
 import LogoEdu from '@/assets/svgs/logo-eduaio.svg?react';
@@ -21,7 +20,6 @@ import {
   InputPasswordField,
   useForm,
 } from '@/components/Form';
-import { TIME_DELAY } from '@/constants/app.constants';
 
 import AuthFooter from '../../components/AuthFooter/AuthFooter';
 import InfoCard from '../../components/InfoCard/InfoCard';
@@ -42,7 +40,8 @@ const LoginScreen = () => {
   const [form] = useForm();
   const { mutate: postAuthLogin, isPending } = usePostAuthLogin();
 
-  const handleSubmitForm = debounce((values: AuthLoginValues) => {
+  const handleSubmitForm = (values: AuthLoginValues) => {
+    if (isPending) return;
     postAuthLogin(values, {
       onSuccess: data => {
         const { role } = extractUserRoles(data.user);
@@ -54,7 +53,7 @@ const LoginScreen = () => {
           error?.message || 'Đăng nhập thất bại. Vui lòng thử lại!'
         ),
     });
-  }, TIME_DELAY);
+  };
 
   return (
     <div className="relative flex w-full flex-1 flex-col justify-between px-6">

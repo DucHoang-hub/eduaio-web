@@ -10,10 +10,14 @@ import type { ApiErrorResponse } from '@/types/app.types';
 import { toCamel, toSnakeCase } from '@/utils';
 
 const BASE_API_URL = import.meta.env.VITE_BASE_API ?? '__VITE_BASE_API__';
+const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
+  BASE_API_URL
+);
 const COLD_START_RETRY_DELAYS = [3000, 5000, 8000];
 const RETRYABLE_STATUSES = new Set([502, 503, 504]);
 const COLD_START_ERROR_MESSAGE =
   'Máy chủ đang khởi động lại (có thể mất 20–30 giây). Vui lòng thử lại sau giây lát!';
+const LOCAL_API_ERROR_MESSAGE = `Không thể kết nối máy chủ Backend local (${BASE_API_URL}). Vui lòng khởi động server backend và thử lại!`;
 
 type RetryableAxiosConfig = InternalAxiosRequestConfig & {
   custom?: { isFormData?: boolean };
@@ -24,8 +28,7 @@ type RetryableAxiosConfig = InternalAxiosRequestConfig & {
 let hasWarmedUp = false;
 
 export const warmUpBackendApi = (): void => {
-  if (hasWarmedUp) return;
-  if (import.meta.env.VITE_ENABLE_MOCKS === 'true') return;
+  if (hasWarmedUp || IS_LOCAL_API) return;
   if (!BASE_API_URL || BASE_API_URL === '__VITE_BASE_API__') return;
 
   hasWarmedUp = true;
@@ -112,9 +115,9 @@ const errorInterceptor = async (error: AxiosError<ApiErrorResponse>) => {
   if (
     config &&
     !config._skipRetry &&
+    !IS_LOCAL_API &&
     isColdStartError &&
-    retryCount < COLD_START_RETRY_DELAYS.length &&
-    import.meta.env.VITE_ENABLE_MOCKS !== 'true'
+    retryCount < COLD_START_RETRY_DELAYS.length
   ) {
     config._retryCount = retryCount + 1;
     await delay(COLD_START_RETRY_DELAYS[retryCount]);
@@ -139,7 +142,7 @@ const errorInterceptor = async (error: AxiosError<ApiErrorResponse>) => {
   }
 
   return Promise.reject({
-    message: COLD_START_ERROR_MESSAGE,
+    message: IS_LOCAL_API ? LOCAL_API_ERROR_MESSAGE : COLD_START_ERROR_MESSAGE,
     status: 0,
   });
 };
