@@ -12,10 +12,6 @@ import { themeConfig } from '@/theme';
 
 import App from './App.tsx';
 
-if (import.meta.env.VITE_ENABLE_MOCKS === 'true') {
-  await import('./mocks');
-}
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
