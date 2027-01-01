@@ -5,8 +5,11 @@ import { Segmented, Tooltip } from 'antd';
 import { type FC } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
+import AppMessage from '@/components/AppMessage/AppMessage';
+
 import { WORKSPACE_MODE } from '../../constants/workspace.constants';
 import { WorkspacePaths } from '../../constants/workspace.paths';
+import { getWorkspaceApiErrorMessage } from '../../helpers/workspace.helpers';
 import { useUpdateWorkspacePreferences } from '../../services/workspace.services';
 import { useWorkspaceStore } from '../../stores/workspace.store';
 import type { WorkspaceMode } from '../../types/workspace.types';
@@ -19,12 +22,30 @@ const WorkspaceModeSwitcher: FC = () => {
 
   const handleModeChange = (value: WorkspaceMode) => {
     if (value === mode) return;
+    const previousMode = mode;
     setMode(value);
-    updatePreferences({ mode: value });
-
-    if (value === WORKSPACE_MODE.CLEAN && pathname.startsWith('/teacher')) {
-      navigate(WorkspacePaths.BOARD);
-    }
+    updatePreferences(
+      { mode: value },
+      {
+        onSuccess: () => {
+          if (
+            value === WORKSPACE_MODE.CLEAN &&
+            pathname.startsWith('/teacher')
+          ) {
+            navigate(WorkspacePaths.BOARD);
+          }
+        },
+        onError: error => {
+          setMode(previousMode);
+          AppMessage.error(
+            getWorkspaceApiErrorMessage(
+              error,
+              'Không thể chuyển đổi chế độ không gian làm việc!'
+            )
+          );
+        },
+      }
+    );
   };
 
   return (

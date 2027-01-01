@@ -2,13 +2,13 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import {
-  DEFAULT_WORKSPACE_BOARDS,
   WORKSPACE_MODE,
   WORKSPACE_STORAGE_KEY,
 } from '../constants/workspace.constants';
 import type {
   Board,
   WorkspaceMode,
+  WorkspacePreferences,
   WorkspacePurpose,
 } from '../types/workspace.types';
 
@@ -21,6 +21,7 @@ type WorkspaceState = {
   mode: WorkspaceMode;
   purpose: WorkspacePurpose | null;
   hasCompletedOnboarding: boolean;
+  preferencesLoaded: boolean;
   onboardingModalOpen: boolean;
   activeBoardId: string | null;
   boards: Board[];
@@ -29,7 +30,9 @@ type WorkspaceState = {
   toggleMode: () => void;
   setActiveBoardId: (boardId: string | null) => void;
   setBoards: (boards: Board[]) => void;
+  setPreferences: (prefs: Partial<WorkspacePreferences>) => void;
   addBoardLocal: (board: Board) => void;
+  updateBoardLocal: (board: Board) => void;
   removeBoardLocal: (boardId: string) => void;
   completeOnboarding: (payload: CompleteOnboardingPayload) => void;
   skipOnboarding: () => void;
@@ -54,9 +57,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       mode: WORKSPACE_MODE.EDU,
       purpose: null,
       hasCompletedOnboarding: false,
+      preferencesLoaded: false,
       onboardingModalOpen: false,
-      activeBoardId: DEFAULT_WORKSPACE_BOARDS[0]?.id ?? null,
-      boards: DEFAULT_WORKSPACE_BOARDS,
+      activeBoardId: null,
+      boards: [],
 
       setMode: mode => set({ mode }),
 
@@ -76,10 +80,32 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           activeBoardId: getFallbackBoardId(boards, state.activeBoardId),
         })),
 
+      setPreferences: prefs =>
+        set(state => ({
+          mode: prefs.mode ?? state.mode,
+          purpose: prefs.purpose !== undefined ? prefs.purpose : state.purpose,
+          hasCompletedOnboarding:
+            prefs.hasCompletedOnboarding !== undefined
+              ? prefs.hasCompletedOnboarding
+              : state.hasCompletedOnboarding,
+          activeBoardId:
+            prefs.activeBoardId !== undefined
+              ? prefs.activeBoardId
+              : state.activeBoardId,
+          preferencesLoaded: true,
+        })),
+
       addBoardLocal: board =>
         set(state => ({
           boards: [board, ...state.boards.filter(item => item.id !== board.id)],
           activeBoardId: board.id,
+        })),
+
+      updateBoardLocal: board =>
+        set(state => ({
+          boards: state.boards.map(item =>
+            item.id === board.id ? { ...item, ...board } : item
+          ),
         })),
 
       removeBoardLocal: boardId =>
@@ -99,12 +125,14 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           purpose,
           mode,
           hasCompletedOnboarding: true,
+          preferencesLoaded: true,
           onboardingModalOpen: false,
         }),
 
       skipOnboarding: () =>
         set({
           hasCompletedOnboarding: true,
+          preferencesLoaded: true,
           onboardingModalOpen: false,
         }),
 
@@ -117,9 +145,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           mode: WORKSPACE_MODE.EDU,
           purpose: null,
           hasCompletedOnboarding: false,
+          preferencesLoaded: false,
           onboardingModalOpen: false,
-          activeBoardId: DEFAULT_WORKSPACE_BOARDS[0]?.id ?? null,
-          boards: DEFAULT_WORKSPACE_BOARDS,
+          activeBoardId: null,
+          boards: [],
         }),
     }),
     {
@@ -129,7 +158,6 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         purpose: state.purpose,
         hasCompletedOnboarding: state.hasCompletedOnboarding,
         activeBoardId: state.activeBoardId,
-        boards: state.boards,
       }),
       storage: createJSONStorage(() => localStorage),
     }

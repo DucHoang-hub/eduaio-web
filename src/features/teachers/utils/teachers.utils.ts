@@ -10,8 +10,8 @@ export const convertRequestCreateClassStudent = (
   classId,
   studentId: values.studentId.trim(),
   name: values.name.trim(),
-  idStudent: values.idStudent?.trim() ?? '',
-  phone: values.phone?.trim() ?? '',
-  email: values.email?.trim() ?? '',
-  gender: values.gender ?? '',
+  idStudent: values.idStudent?.trim() || undefined,
+  phone: values.phone?.trim() || undefined,
+  email: values.email?.trim() || undefined,
+  gender: values.gender || undefined,
 });

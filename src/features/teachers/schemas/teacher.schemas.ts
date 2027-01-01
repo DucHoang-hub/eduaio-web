@@ -19,7 +19,7 @@ export const fileExtensions = [
   'png',
 ];
 
-export const studentListExtensions = ['csv', 'xlsx', 'xls'];
+export const studentListExtensions = ['csv', 'xlsx'];
 
 export const validateUploadFile = (
   file: File,

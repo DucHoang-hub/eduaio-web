@@ -1,7 +1,7 @@
 import { TeacherPaths } from '@/features/teachers/constants';
 import type { OptionType } from '@/types/app.types';
 
-import type { Board, WorkspaceRoleTemplate } from '../types/workspace.types';
+import type { WorkspaceRoleTemplate } from '../types/workspace.types';
 import { WorkspacePaths } from './workspace.paths';
 
 export const WORKSPACE_MODE = {
@@ -105,20 +105,5 @@ export const WORKSPACE_ROLE_TEMPLATES: WorkspaceRoleTemplate[] = [
       'Bảng Kanban cơ bản quản lý đầu việc',
       'Lịch trình gọn gàng, dễ theo dõi',
     ],
-  },
-];
-
-export const DEFAULT_WORKSPACE_BOARDS: Board[] = [
-  {
-    id: 'board-main-1',
-    boardName: 'Không gian làm việc chính',
-    ownerId: 'local-user',
-    description: 'Quản lý đầu việc, mục tiêu và lịch trình hàng ngày.',
-  },
-  {
-    id: 'board-plan-2',
-    boardName: 'Kế hoạch giảng dạy & công việc',
-    ownerId: 'local-user',
-    description: 'Lưu nhanh công việc phát sinh và kế hoạch trong tuần.',
   },
 ];

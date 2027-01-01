@@ -76,6 +76,8 @@ export interface MarkMonthlyReportPaidRequest {
   id: string;
 }
 
+export type UpdateBankConfigRequest = BankAccountInfo;
+
 export interface MonthlyReportStats {
   total: number;
   draft: number;

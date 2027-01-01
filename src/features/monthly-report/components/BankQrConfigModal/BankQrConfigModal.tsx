@@ -3,8 +3,6 @@ import './BankQrConfigModal.css';
 import { Checkbox, Input, Modal, Select } from 'antd';
 import { type FC, useState } from 'react';
 
-import AppMessage from '@/components/AppMessage/AppMessage';
-
 import { VIETQR_BANKS } from '../../constants/monthlyReport.constants';
 import { bankAccountSchema } from '../../schemas/monthlyReport.schemas';
 import type { BankAccountInfo } from '../../types/monthlyReport.types';
@@ -13,8 +11,12 @@ import { sanitizeAsciiUpper } from '../../utils/vietQr.utils';
 type BankQrConfigModalProps = {
   open: boolean;
   initialAccount: BankAccountInfo;
+  saving?: boolean;
   onCancel: () => void;
-  onSave: (account: BankAccountInfo, applyToDrafts: boolean) => void;
+  onSave: (
+    account: BankAccountInfo,
+    applyToDrafts: boolean
+  ) => Promise<void> | void;
 };
 
 const BANK_OPTIONS = VIETQR_BANKS.map(bank => ({
@@ -26,6 +28,7 @@ const BANK_OPTIONS = VIETQR_BANKS.map(bank => ({
 const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
   open,
   initialAccount,
+  saving = false,
   onCancel,
   onSave,
 }) => {
@@ -44,11 +47,11 @@ const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
   };
 
   const handleSubmit = async () => {
+    if (saving) return;
     try {
       await bankAccountSchema.validate(account, { abortEarly: true });
       setErrorMsg('');
-      onSave(account, applyToDrafts);
-      AppMessage.success('Đã cập nhật thông tin tài khoản VietQR mặc định');
+      await onSave(account, applyToDrafts);
     } catch (error) {
       const message =
         error instanceof Error
@@ -64,7 +67,8 @@ const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
       title="Cài đặt tài khoản nhận học phí (VietQR)"
       okText="Lưu cài đặt"
       cancelText="Hủy"
-      onCancel={onCancel}
+      confirmLoading={saving}
+      onCancel={saving ? undefined : onCancel}
       onOk={handleSubmit}
       destroyOnHidden
     >
@@ -74,7 +78,7 @@ const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
           <Select
             showSearch
             optionFilterProp="searchText"
-            value={account.bankBin}
+            value={account.bankBin || undefined}
             options={BANK_OPTIONS}
             onChange={handleBankChange}
             placeholder="Chọn ngân hàng nhận tiền"
@@ -114,7 +118,7 @@ const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
               }));
               setErrorMsg('');
             }}
-            placeholder="Ví dụ: TRAN MINH DUC"
+            placeholder="Ví dụ: NGUYEN VAN A"
           />
         </div>
 

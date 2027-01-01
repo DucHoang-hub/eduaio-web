@@ -41,7 +41,7 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
           getValueFromEvent={e => e?.fileList}
         >
           <UploadField
-            accept=".csv,.xlsx,.xls"
+            accept=".csv,.xlsx"
             beforeUpload={validateStudentListFile}
             maxCount={1}
           >
@@ -55,7 +55,7 @@ const StudentAccess = ({ form, onCopyCode }: StudentAccessProps) => (
                 Chọn tệp từ máy tính
               </AppButton>
               <span>
-                <InboxOutlined /> .csv, .xlsx, .xls (tối đa 10MB)
+                <InboxOutlined /> .csv, .xlsx (tối đa 10MB)
               </span>
             </div>
           </UploadField>

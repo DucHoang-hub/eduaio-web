@@ -14,7 +14,8 @@ import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
 import { MonthlyReportPaths } from '@/features/monthly-report/constants/monthlyReport.paths';
-import { ActivityPaths } from '@/features/parents/constants';
+import { ActivityPaths as ParentActivityPaths } from '@/features/parents/constants';
+import { ActivityPaths as StudentActivityPaths } from '@/features/students/constants';
 import { TeacherPaths } from '@/features/teachers/constants';
 import { WORKSPACE_MODE } from '@/features/workspace/constants/workspace.constants';
 import { WorkspacePaths } from '@/features/workspace/constants/workspace.paths';
@@ -151,9 +152,27 @@ export const MENU_PARENT: MenuItem[] = [
     label: <Link to={MonthlyReportPaths.PARENT_REPORT}>Báo cáo & Học phí</Link>,
   },
   {
-    key: ActivityPaths.ACTIVITY,
+    key: ParentActivityPaths.ACTIVITY,
     icon: <HistoryOutlined />,
-    label: <Link to={ActivityPaths.ACTIVITY}>Hoạt động học tập</Link>,
+    label: <Link to={ParentActivityPaths.ACTIVITY}>Hoạt động học tập</Link>,
+  },
+];
+
+export const MENU_STUDENT: MenuItem[] = [
+  {
+    key: StudentActivityPaths.ACTIVITY,
+    icon: <HistoryOutlined />,
+    label: <Link to={StudentActivityPaths.ACTIVITY}>Hoạt động học tập</Link>,
+  },
+  {
+    key: WorkspacePaths.BOARD,
+    icon: <ProjectOutlined />,
+    label: <Link to={WorkspacePaths.BOARD}>Bảng Kanban</Link>,
+  },
+  {
+    key: WorkspacePaths.CALENDAR,
+    icon: <CalendarOutlined />,
+    label: <Link to={WorkspacePaths.CALENDAR}>Lịch trình</Link>,
   },
 ];
 
@@ -169,6 +188,9 @@ export const getWorkspaceMenuByRoleAndMode = (
 ): MenuItem[] => {
   if (role === 'PARENT') {
     return MENU_PARENT;
+  }
+  if (role === 'STUDENT') {
+    return MENU_STUDENT;
   }
   return getWorkspaceMenuByMode(mode);
 };

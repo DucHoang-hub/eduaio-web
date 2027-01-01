@@ -292,7 +292,7 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
               <Select
                 showSearch
                 optionFilterProp="searchText"
-                value={report.bankAccount.bankBin}
+                value={report.bankAccount.bankBin || undefined}
                 options={BANK_SELECT_OPTIONS}
                 onChange={handleBankChange}
                 placeholder="Chọn ngân hàng"

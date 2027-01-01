@@ -11,6 +11,7 @@ const WORKSPACE_BOARD_SCREEN: RouteItemDef = {
     () => import('../screens/WorkspaceBoardScreen/WorkspaceBoardScreen')
   ),
   auth: true,
+  roles: ['ADMIN', 'TEACHER', 'STUDENT'],
 };
 
 const WORKSPACE_CALENDAR_SCREEN: RouteItemDef = {
@@ -20,6 +21,7 @@ const WORKSPACE_CALENDAR_SCREEN: RouteItemDef = {
     () => import('../screens/WorkspaceCalendarScreen/WorkspaceCalendarScreen')
   ),
   auth: true,
+  roles: ['ADMIN', 'TEACHER', 'STUDENT'],
 };
 
 export const WORKSPACE_ROUTES = [

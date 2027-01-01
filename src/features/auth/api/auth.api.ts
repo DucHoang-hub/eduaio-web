@@ -9,6 +9,7 @@ import type {
 } from '../schemas/auth.schemas';
 import type {
   AuthLoginResponse,
+  AuthLogoutRequest,
   AuthRegisterResponse,
   ByUserResponse,
 } from '../types/auth.types';
@@ -19,8 +20,10 @@ export const postAuthLoginApi = (
   return instanceApi.post(AuthEndpoints.POST_LOGIN, payload);
 };
 
-export const postAuthLogoutApi = (): Promise<AxiosResponse> => {
-  return instanceApi.post(AuthEndpoints.POST_LOGOUT);
+export const postAuthLogoutApi = (
+  payload: AuthLogoutRequest
+): Promise<AxiosResponse> => {
+  return instanceApi.post(AuthEndpoints.POST_LOGOUT, payload);
 };
 
 export const getByUserApi = (): Promise<AxiosResponse<ByUserResponse>> => {

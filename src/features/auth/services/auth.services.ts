@@ -41,7 +41,9 @@ export const usePostAuthLogout = () => {
   return useMutation({
     mutationKey: ['postAuthLogoutApi'],
     mutationFn: async () => {
-      await postAuthLogoutApi();
+      const refreshToken = useAuthStore.getState().refreshToken;
+      if (!refreshToken) return;
+      await postAuthLogoutApi({ refreshToken });
     },
   });
 };
@@ -57,6 +59,9 @@ export const useGetByUser = (options?: QueryHookOptions<any>) => {
       if (rawData) {
         useAuthStore.setState(prev => ({
           role: rawData.role ?? prev.role,
+          permissions: Array.isArray(rawData.permissionCodes)
+            ? rawData.permissionCodes
+            : prev.permissions,
           user: { ...prev.user, ...rawData },
         }));
       }

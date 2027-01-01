@@ -2,8 +2,15 @@ import type { ApiResponse } from '@/types/app.types';
 
 export type AuthLoginResponse = {
   accessToken: string;
+  refreshToken?: string;
+  tokenType?: string;
+  expiresIn?: number;
   user: UserDetail;
   permissionCodes?: string[];
+};
+
+export type AuthLogoutRequest = {
+  refreshToken: string;
 };
 
 export type AuthRegisterRequest = {

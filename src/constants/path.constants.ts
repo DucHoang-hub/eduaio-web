@@ -1,6 +1,6 @@
 export const ROLE_DEFAULT_PATH: Record<string, string> = {
-  ADMIN: '/',
+  ADMIN: '/teacher/home',
   TEACHER: '/teacher/home',
-  STUDENT: '/student/home',
-  PARENT: '/parent/home',
+  STUDENT: '/student/activity',
+  PARENT: '/parent/monthly-report',
 };

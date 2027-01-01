@@ -12,6 +12,7 @@ const TEACHER_MONTHLY_REPORT_SCREEN: RouteItemDef = {
       import('../screens/TeacherMonthlyReportScreen/TeacherMonthlyReportScreen')
   ),
   auth: true,
+  roles: ['ADMIN', 'TEACHER'],
 };
 
 const PARENT_MONTHLY_REPORT_SCREEN: RouteItemDef = {
@@ -22,6 +23,7 @@ const PARENT_MONTHLY_REPORT_SCREEN: RouteItemDef = {
       import('../screens/ParentMonthlyReportScreen/ParentMonthlyReportScreen')
   ),
   auth: true,
+  roles: ['ADMIN', 'TEACHER', 'PARENT'],
 };
 
 export const MONTHLY_REPORT_ROUTES = [
