@@ -1,4 +1,5 @@
 import { AUTH_ROUTES } from '@/features/auth';
+import { MONTHLY_REPORT_ROUTES } from '@/features/monthly-report';
 import { PARENT_ROUTES } from '@/features/parents';
 import { STUDENT_ROUTES } from '@/features/students';
 import { TEACHER_ROUTES } from '@/features/teachers';
@@ -10,4 +11,5 @@ export const LIST_ROUTES = [
   ...STUDENT_ROUTES,
   ...PARENT_ROUTES,
   ...WORKSPACE_ROUTES,
+  ...MONTHLY_REPORT_ROUTES,
 ];

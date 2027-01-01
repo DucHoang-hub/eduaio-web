@@ -37,12 +37,19 @@ import type {
   UpdateScheduleRequest,
 } from '../types/teacher.types';
 
+const getUserCacheId = (
+  user: { id?: number | string; userId?: number | string } | null
+) => user?.id ?? user?.userId ?? null;
+
 export const useGetStudentList = (
   params: QuerySearchStudent,
   options?: QueryHookOptions<ListResult<Student>>
 ) => {
+  const user = useAuthStore(state => state.user);
+  const userId = getUserCacheId(user);
+
   return useQuery({
-    queryKey: ['getStudentListApi', params],
+    queryKey: ['getStudentListApi', userId, params],
     queryFn: async () => {
       const res = await getStudentListApi(params);
       return toListResult(res.data);
@@ -255,8 +262,11 @@ export const useGetClassStudents = (
   params?: QueryClassStudents,
   options?: QueryHookOptions<ListResult<Student>>
 ) => {
+  const user = useAuthStore(state => state.user);
+  const userId = getUserCacheId(user);
+
   return useQuery({
-    queryKey: ['getClassStudentsApi', params],
+    queryKey: ['getClassStudentsApi', userId, params],
     queryFn: async () => {
       const res = await getClassStudentsApi(params);
       return toListResult(res.data);
@@ -275,6 +285,7 @@ export const usePostClassStudent = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getStudentListApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
     },
   });
@@ -290,6 +301,7 @@ export const useImportClassStudents = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getStudentListApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassDetailApi'] });
     },

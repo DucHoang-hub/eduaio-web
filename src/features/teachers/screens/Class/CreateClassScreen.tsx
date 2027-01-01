@@ -17,7 +17,11 @@ import AppPage from '@/components/AppPage/AppPage';
 import { FormAction, useForm, useWatch } from '@/components/Form';
 import { useAuthStore } from '@/features/auth';
 import TeacherClassCard from '@/features/teachers/components/TeacherClassCard';
-import { CLASS_TYPE } from '@/features/teachers/constants/teacher.constants';
+import {
+  CLASS_FORMAT_TYPE,
+  CLASS_TYPE,
+  SEMESTER,
+} from '@/features/teachers/constants/teacher.constants';
 import {
   formatGradeLevel,
   formatSemester,
@@ -30,11 +34,12 @@ import AiTutor from '../../components/AiTutor';
 import ClassInfo from '../../components/ClassInfo';
 import StudentAccess from '../../components/StudentAccess';
 import { TeacherPaths } from '../../constants';
+import { useGetClassYears } from '../../services/teacher.services';
 import type { CreateClassPayload } from '../../types/teacher.types';
 
 const { Text } = Typography;
 
-const getErrorMessage = (error: any): string => {
+const getErrorMessage = (error: any, isTutor = false): string => {
   if (!error) return 'Tạo lớp học thất bại, vui lòng thử lại!';
 
   // FastAPI detail array (HTTP 422 validation errors)
@@ -45,14 +50,15 @@ const getErrorMessage = (error: any): string => {
       ? firstErr.loc[firstErr.loc.length - 1]
       : '';
     const fieldMap: Record<string, string> = {
-      class_name: 'Tên lớp học',
+      class_name: isTutor ? 'Tên học sinh' : 'Tên lớp học',
       class_code: 'Mã lớp học',
       room: 'Phòng học',
       school_level: 'Cấp học',
       grade_level: 'Khối lớp',
       academic_year: 'Niên khóa',
       semester: 'Học kỳ',
-      organization_type: 'Hình thức tổ chức',
+      organization_type: isTutor ? 'Hình thức học' : 'Hình thức tổ chức',
+      teaching_location: 'Địa điểm dạy',
       description: 'Mô tả lớp học',
     };
     const translatedField = fieldMap[fieldName] || fieldName;
@@ -89,16 +95,19 @@ const CreateClassScreen = () => {
   const semesterValue = useWatch('semester', form);
   const academicYearValue = useWatch('academicYear', form);
   const gradeLevelValue = useWatch('gradeLevel', form);
+  const organizationTypeValue = useWatch('organizationType', form);
   const roomValue = useWatch('room', form);
   const teachingLocationValue = useWatch('teachingLocation', form);
   const teachingLocationTypeValue = useWatch('teachingLocationType', form);
   const locationAddressValue = useWatch('locationAddress', form);
   const enableAiTutor = useWatch('enableAiTutor', form);
+  const isTutor = classTypeValue === CLASS_TYPE.TUTOR;
   const [selectedAiFeatures, setSelectedAiFeatures] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const user = useAuthStore(state => state.user);
   const { addClass, selectClass } = useTeacherClassStore();
+  const { data: academicYears } = useGetClassYears();
 
   useEffect(() => {
     form.setFieldsValue({
@@ -122,8 +131,14 @@ const CreateClassScreen = () => {
   const handleFinish = async (values: any) => {
     const formattedSemester = formatSemester(values.semester);
     const formattedGrade = formatGradeLevel(values.gradeLevel);
-    const isTutorClass =
-      (values.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
+    const resolvedClassType =
+      values.classType || form.getFieldValue('classType') || CLASS_TYPE.SCHOOL;
+    const isTutorClass = resolvedClassType === CLASS_TYPE.TUTOR;
+    const isTutorOnline =
+      isTutorClass && values.organizationType === CLASS_FORMAT_TYPE.ONLINE;
+    const currentYear = new Date().getFullYear();
+    const defaultAcademicYear =
+      academicYears?.[0]?.value || `${currentYear}-${currentYear + 1}`;
 
     const classCode =
       (values.classCode || '').trim() ||
@@ -131,7 +146,7 @@ const CreateClassScreen = () => {
         ? `TUTOR-${Date.now().toString().slice(-6)}`
         : `CLS-${Date.now().toString().slice(-6)}`);
 
-    const uploadedItem = values.studentListFile?.[0];
+    const uploadedItem = isTutorClass ? undefined : values.studentListFile?.[0];
     const studentListRawFile: File | undefined =
       uploadedItem?.originFileObj instanceof File
         ? uploadedItem.originFileObj
@@ -141,15 +156,19 @@ const CreateClassScreen = () => {
 
     const payload: CreateClassPayload = {
       ...values,
-      classType: values.classType || CLASS_TYPE.SCHOOL,
+      classType: resolvedClassType,
       classCode,
-      semester: formattedSemester,
+      semester: isTutorClass
+        ? formatSemester(SEMESTER.FULL_YEAR)
+        : formattedSemester,
+      academicYear: isTutorClass ? defaultAcademicYear : values.academicYear,
       gradeLevel: formattedGrade,
-      organizationType: isTutorClass
-        ? 'OFFLINE'
-        : values.organizationType || 'OFFLINE',
+      organizationType: values.organizationType || CLASS_FORMAT_TYPE.OFFLINE,
       room: isTutorClass ? undefined : values.room,
-      teachingLocation: values.teachingLocation || values.locationAddress,
+      teachingLocation:
+        isTutorClass && !isTutorOnline ? values.teachingLocation : undefined,
+      locationAddress:
+        isTutorClass && !isTutorOnline ? values.teachingLocation : undefined,
       aiFeatures: selectedAiFeatures,
       studentListFile: [],
     };
@@ -179,15 +198,20 @@ const CreateClassScreen = () => {
         classType: resData?.classType || values.classType || CLASS_TYPE.SCHOOL,
         className: resData?.className || values.className,
         classCode: resData?.classCode || (isTutorClass ? '' : classCode),
-        semester: formattedSemester,
-        academicYear: values.academicYear,
+        semester: isTutorClass ? undefined : formattedSemester,
+        academicYear: isTutorClass ? undefined : values.academicYear,
         gradeLevel: formattedGrade,
         schoolLevel: values.schoolLevel,
-        room: values.room,
-        organizationType: isTutorClass ? undefined : values.organizationType,
-        teachingLocation: values.teachingLocation,
+        room: isTutorClass ? undefined : values.room,
+        organizationType:
+          resData?.organizationType ||
+          values.organizationType ||
+          CLASS_FORMAT_TYPE.OFFLINE,
+        teachingLocation:
+          isTutorClass && !isTutorOnline ? values.teachingLocation : undefined,
         teachingLocationType: values.teachingLocationType,
-        locationAddress: values.teachingLocation || values.locationAddress,
+        locationAddress:
+          isTutorClass && !isTutorOnline ? values.teachingLocation : undefined,
         description: values.description,
         teacherName: resData?.teacherName || user?.fullName,
         targetStudents: values.targetStudents || (isTutorClass ? 5 : 45),
@@ -209,7 +233,7 @@ const CreateClassScreen = () => {
         navigate(TeacherPaths.HOME);
       }, 400);
     } catch (err: any) {
-      const errMsg = getErrorMessage(err);
+      const errMsg = getErrorMessage(err, isTutorClass);
       messageApi.error(errMsg);
     } finally {
       setIsSubmitting(false);
@@ -243,7 +267,9 @@ const CreateClassScreen = () => {
               selectedFeatures={selectedAiFeatures}
               onToggleFeature={handleToggleAiFeature}
             />
-            <StudentAccess form={form} onCopyCode={handleCopyCode} />
+            {!isTutor && (
+              <StudentAccess form={form} onCopyCode={handleCopyCode} />
+            )}
 
             <div className="rounded-xl border border-slate-200 bg-white p-6">
               <div className="flex items-center justify-between gap-4">
@@ -288,13 +314,20 @@ const CreateClassScreen = () => {
                 className: classNameValue,
                 classCode:
                   classTypeValue === CLASS_TYPE.TUTOR ? '' : classCodeValue,
-                semester: semesterValue,
-                academicYear: academicYearValue,
+                semester: isTutor ? '' : semesterValue,
+                academicYear: isTutor ? '' : academicYearValue,
                 gradeLevel: gradeLevelValue,
+                organizationType: organizationTypeValue,
                 room: roomValue,
-                teachingLocation: teachingLocationValue,
+                teachingLocation:
+                  isTutor && organizationTypeValue === CLASS_FORMAT_TYPE.ONLINE
+                    ? undefined
+                    : teachingLocationValue,
                 teachingLocationType: teachingLocationTypeValue,
-                locationAddress: teachingLocationValue || locationAddressValue,
+                locationAddress:
+                  isTutor && organizationTypeValue === CLASS_FORMAT_TYPE.ONLINE
+                    ? undefined
+                    : teachingLocationValue || locationAddressValue,
                 teacherName: teacherName,
                 targetStudents: 0,
                 currentStudents: 0,
@@ -304,6 +337,10 @@ const CreateClassScreen = () => {
               }}
               onDelete={() => {
                 form.resetFields();
+                form.setFieldsValue({
+                  classType: CLASS_TYPE.SCHOOL,
+                  enableAiTutor: false,
+                });
                 setSelectedAiFeatures([]);
                 messageApi.info('Đã xóa thông tin xem trước và làm mới form!');
               }}

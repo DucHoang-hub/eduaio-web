@@ -23,6 +23,8 @@ import {
   MAX_LENGTH_200,
   SCHOOL_LEVEL_OPTIONS,
   SEMESTER_OPTIONS,
+  TEACHING_LOCATION_TYPE,
+  TUTOR_FORMAT_TYPE_OPTIONS,
 } from '../constants/teacher.constants';
 import {
   formatGradeLevel,
@@ -65,6 +67,19 @@ const getDetailFormValues = (
     inferredSchoolLevel ??
     normalizedSchoolLevel;
 
+  const isCurrentTutor =
+    (initForm.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
+  const normalizedOrgType = getOptionValue(
+    initForm.organizationType,
+    CLASS_FORMAT_TYPE_OPTIONS
+  );
+  const resolvedOrgType = isCurrentTutor
+    ? normalizedOrgType === CLASS_FORMAT_TYPE.ONLINE ||
+      initForm.teachingLocationType === TEACHING_LOCATION_TYPE.ONLINE
+      ? CLASS_FORMAT_TYPE.ONLINE
+      : CLASS_FORMAT_TYPE.OFFLINE
+    : normalizedOrgType;
+
   return {
     ...initForm,
     classType: initForm.classType || CLASS_TYPE.SCHOOL,
@@ -74,12 +89,13 @@ const getDetailFormValues = (
     ),
     schoolLevel,
     gradeLevel,
-    organizationType: getOptionValue(
-      initForm.organizationType,
-      CLASS_FORMAT_TYPE_OPTIONS
-    ),
+    organizationType: resolvedOrgType,
     teachingLocation:
-      initForm.teachingLocation || initForm.locationAddress || initForm.room,
+      isCurrentTutor && resolvedOrgType === CLASS_FORMAT_TYPE.ONLINE
+        ? undefined
+        : initForm.teachingLocation ||
+          initForm.locationAddress ||
+          initForm.room,
     teachingLocationType: initForm.teachingLocationType,
     locationAddress: initForm.locationAddress,
   };
@@ -124,15 +140,60 @@ const ClassInfo: FC<ClassInfoProps> = ({
   const isTutor = classType === CLASS_TYPE.TUTOR;
 
   const handleClassTypeChange = (val: any) => {
-    form.setFieldsValue({ classType: String(val) });
+    const newType = String(val);
+    if (newType === CLASS_TYPE.TUTOR) {
+      const currentOrgType = form.getFieldValue('organizationType');
+      form.setFieldsValue({
+        classType: newType,
+        classCode: undefined,
+        semester: undefined,
+        academicYear: undefined,
+        room: undefined,
+        organizationType:
+          currentOrgType === CLASS_FORMAT_TYPE.HYBRID
+            ? undefined
+            : currentOrgType,
+      });
+    } else {
+      form.setFieldsValue({
+        classType: newType,
+        teachingLocation: undefined,
+      });
+    }
+    form.setFields([
+      { name: 'classCode', errors: [] },
+      { name: 'semester', errors: [] },
+      { name: 'academicYear', errors: [] },
+      { name: 'room', errors: [] },
+      { name: 'organizationType', errors: [] },
+      { name: 'teachingLocation', errors: [] },
+    ]);
   };
-  const organizationType = useWatch('organizationType', form);
+
+  const handleOrganizationTypeChange = (val: string) => {
+    if (isTutor && val === CLASS_FORMAT_TYPE.ONLINE) {
+      form.setFields([
+        { name: 'teachingLocation', value: undefined, errors: [] },
+      ]);
+    }
+    if (!isTutor && val === CLASS_FORMAT_TYPE.ONLINE) {
+      form.setFields([{ name: 'room', value: undefined, errors: [] }]);
+    }
+  };
+
+  const watchedOrganizationType = useWatch('organizationType', form);
+  const organizationType =
+    watchedOrganizationType ??
+    (isDetail ? formInitialValues.organizationType : undefined);
   const schoolLevel = useWatch('schoolLevel', form);
   const { data: academicYears, isLoading: isYearsLoading } = useGetClassYears();
 
   const shouldShowRoom =
-    organizationType === CLASS_FORMAT_TYPE.OFFLINE ||
-    organizationType === CLASS_FORMAT_TYPE.HYBRID;
+    !isTutor &&
+    (organizationType === CLASS_FORMAT_TYPE.OFFLINE ||
+      organizationType === CLASS_FORMAT_TYPE.HYBRID);
+  const shouldShowTutorLocation =
+    isTutor && organizationType === CLASS_FORMAT_TYPE.OFFLINE;
 
   const gradeLevelOptions = getGradeLevelOptions(schoolLevel).map(option => ({
     ...option,
@@ -204,12 +265,14 @@ const ClassInfo: FC<ClassInfoProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <FormField name="className" label="Tên lớp học" showRequiredMark>
+        <FormField
+          name="className"
+          label={isTutor ? 'Tên học sinh' : 'Tên lớp học'}
+          showRequiredMark
+        >
           <InputField
             placeholder={
-              isTutor
-                ? 'VD: Kèm Toán 12 - Em Nam'
-                : 'VD: Toán học Giải tích - 12A1'
+              isTutor ? 'VD: Nguyễn Văn Nam' : 'VD: Toán học Giải tích - 12A1'
             }
             size="large"
           />
@@ -221,22 +284,26 @@ const ClassInfo: FC<ClassInfoProps> = ({
           </FormField>
         )}
 
-        <FormField name="semester" label="Học kỳ" showRequiredMark>
-          <SelectField
-            options={SEMESTER_OPTIONS}
-            size="large"
-            placeholder="Chọn học kỳ"
-          />
-        </FormField>
+        {!isTutor && (
+          <>
+            <FormField name="semester" label="Học kỳ" showRequiredMark>
+              <SelectField
+                options={SEMESTER_OPTIONS}
+                size="large"
+                placeholder="Chọn học kỳ"
+              />
+            </FormField>
 
-        <FormField name="academicYear" label="Niên khóa" showRequiredMark>
-          <SelectField
-            options={academicYears}
-            size="large"
-            placeholder="Chọn niên khóa"
-            loading={isYearsLoading}
-          />
-        </FormField>
+            <FormField name="academicYear" label="Niên khóa" showRequiredMark>
+              <SelectField
+                options={academicYears}
+                size="large"
+                placeholder="Chọn niên khóa"
+                loading={isYearsLoading}
+              />
+            </FormField>
+          </>
+        )}
 
         <FormField name="schoolLevel" label="Cấp" showRequiredMark>
           <SelectField
@@ -256,38 +323,38 @@ const ClassInfo: FC<ClassInfoProps> = ({
           />
         </FormField>
 
-        {/* Trường thông tin dành cho Lớp trường học */}
-        {!isTutor && (
-          <>
-            <FormField
-              name="organizationType"
-              label="Hình thức tổ chức"
-              showRequiredMark
-            >
-              <SelectField
-                options={CLASS_FORMAT_TYPE_OPTIONS}
-                size="large"
-                placeholder="Chọn hình thức"
-              />
+        {/* Hình thức học / tổ chức */}
+        <FormField
+          name="organizationType"
+          label={isTutor ? 'Hình thức học' : 'Hình thức tổ chức'}
+          showRequiredMark
+        >
+          <SelectField
+            options={
+              isTutor ? TUTOR_FORMAT_TYPE_OPTIONS : CLASS_FORMAT_TYPE_OPTIONS
+            }
+            size="large"
+            placeholder={isTutor ? 'Chọn hình thức học' : 'Chọn hình thức'}
+            onChange={handleOrganizationTypeChange}
+          />
+        </FormField>
+
+        {!isTutor &&
+          (shouldShowRoom || (isDetail && Boolean(initForm?.room))) && (
+            <FormField name="room" label="Phòng học" showRequiredMark>
+              <InputField placeholder="VD: Phòng B.204" size="large" />
             </FormField>
+          )}
 
-            {(shouldShowRoom || (isDetail && Boolean(initForm?.room))) && (
-              <FormField name="room" label="Phòng học" showRequiredMark>
-                <InputField placeholder="VD: Phòng B.204" size="large" />
-              </FormField>
-            )}
-          </>
-        )}
-
-        {/* Trường thông tin dành cho Lớp gia sư */}
-        {isTutor && (
+        {shouldShowTutorLocation && (
           <FormField
             name="teachingLocation"
             label="Địa điểm dạy"
             showRequiredMark
+            className="md:col-span-2"
           >
             <InputField
-              placeholder="VD: Số 123 Đường Cầu Giấy, Hà Nội hoặc Online qua Zoom/Meet"
+              placeholder="VD: Số 123 Đường Cầu Giấy, Hà Nội"
               size="large"
             />
           </FormField>

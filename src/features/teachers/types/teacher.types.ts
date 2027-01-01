@@ -26,8 +26,8 @@ export type CreateClassRequest = {
   classType?: 'SCHOOL' | 'TUTOR';
   className: string;
   classCode: string;
-  semester: string;
-  academicYear: string;
+  semester?: string;
+  academicYear?: string;
   gradeLevel: string;
   schoolLevel?: string;
   room?: string;
@@ -97,6 +97,7 @@ export type UpdateClassRequest = {
   organizationType?: string;
   room?: string;
   teachingLocation?: string;
+  locationAddress?: string;
   description?: string;
   targetStudents?: number;
 };

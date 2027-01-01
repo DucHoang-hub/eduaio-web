@@ -65,38 +65,43 @@ export const getWeekdayLabel = (dateStr: string): string => {
 };
 
 export const classCreateSchema = object({
-  classType: stringField.optional(),
+  classType: stringField.nullable().optional(),
   className: stringField.required(MESSAGE_ERROR.ERR0000002),
-  semester: stringField.required(MESSAGE_ERROR.ERR0000002),
-  academicYear: stringField.required(MESSAGE_ERROR.ERR0000002),
+  semester: stringField.when('classType', {
+    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+    then: schema => schema.nullable().optional(),
+    otherwise: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+  }),
+  academicYear: stringField.when('classType', {
+    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+    then: schema => schema.nullable().optional(),
+    otherwise: schema => schema.required(MESSAGE_ERROR.ERR0000002),
+  }),
   schoolLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
   gradeLevel: stringField.required(MESSAGE_ERROR.ERR0000002),
 
-  classCode: stringField.optional(),
+  classCode: stringField.nullable().optional(),
 
-  // Dành cho lớp trường học / trung tâm
-  organizationType: stringField.when('classType', {
-    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
-    then: schema => schema.optional(),
-    otherwise: schema => schema.required(MESSAGE_ERROR.ERR0000002),
-  }),
+  // Hình thức học / tổ chức
+  organizationType: stringField.required(MESSAGE_ERROR.ERR0000002),
   room: stringField.when(['classType', 'organizationType'], {
     is: (classType: unknown, orgType: unknown) =>
       classType !== CLASS_TYPE.TUTOR &&
       (orgType === CLASS_FORMAT_TYPE.OFFLINE ||
         orgType === CLASS_FORMAT_TYPE.HYBRID),
     then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
-    otherwise: schema => schema.optional(),
+    otherwise: schema => schema.nullable().optional(),
   }),
 
   // Dành cho lớp gia sư / dạy kèm
-  teachingLocation: stringField.when('classType', {
-    is: (value: unknown) => value === CLASS_TYPE.TUTOR,
+  teachingLocation: stringField.when(['classType', 'organizationType'], {
+    is: (classType: unknown, orgType: unknown) =>
+      classType === CLASS_TYPE.TUTOR && orgType === CLASS_FORMAT_TYPE.OFFLINE,
     then: schema => schema.required(MESSAGE_ERROR.ERR0000002),
-    otherwise: schema => schema.optional(),
+    otherwise: schema => schema.nullable().optional(),
   }),
-  teachingLocationType: stringField.optional(),
-  locationAddress: stringField.optional(),
+  teachingLocationType: stringField.nullable().optional(),
+  locationAddress: stringField.nullable().optional(),
 });
 
 export const scheduleSchema = object({

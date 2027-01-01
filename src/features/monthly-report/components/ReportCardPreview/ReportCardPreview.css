@@ -1,0 +1,260 @@
+.report-card-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-card-preview__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.report-card-preview__sheet {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.report-card-preview__banner {
+  background: linear-gradient(135deg, #1a365d 0%, #244b7f 100%);
+  color: #ffffff;
+  padding: 20px 24px;
+}
+
+.report-card-preview__banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.report-card-preview__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.report-card-preview__heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.3px;
+}
+
+.report-card-preview__body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.report-card-preview__info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.report-card-preview__info-item {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #0f172a;
+}
+
+.report-card-preview__info-label {
+  color: #64748b;
+  margin-right: 4px;
+}
+
+.report-card-preview__info-sub {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.report-card-preview__section-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-card-preview__reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-card-preview__review-item {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #1a365d;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.report-card-preview__review-item--geo {
+  border-left-color: #2563eb;
+}
+
+.report-card-preview__review-item--hw {
+  border-left-color: #16a34a;
+}
+
+.report-card-preview__review-item--hw-incomplete {
+  border-left-color: #d97706;
+}
+
+.report-card-preview__review-item--hw-not-done {
+  border-left-color: #dc2626;
+}
+
+.report-card-preview__review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.report-card-preview__review-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+.report-card-preview__payment {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.report-card-preview__qr-box {
+  width: 172px;
+  height: 172px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.report-card-preview__qr-empty {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  padding: 0 8px;
+  line-height: 1.45;
+}
+
+.report-card-preview__pay-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-card-preview__pay-heading {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #1a365d;
+  margin-bottom: 2px;
+}
+
+.report-card-preview__pay-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.report-card-preview__pay-label {
+  width: 82px;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.report-card-preview__pay-value {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.report-card-preview__pay-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.report-card-preview__pay-session {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.report-card-preview__copy-btn {
+  padding: 0 4px;
+  height: auto;
+  color: #475569;
+}
+
+.report-card-preview__footer {
+  text-align: center;
+  padding: 0 24px 18px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.report-card-preview__paid-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #15803d;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .report-card-preview__info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-card-preview__payment {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-card-preview__qr-box {
+    margin: 0 auto;
+  }
+}

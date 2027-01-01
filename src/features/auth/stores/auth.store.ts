@@ -60,6 +60,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       setAuth: user => {
         const { role, roles } = extractUserRoles(user.user);
+        queryClient.clear();
         set({
           user: user.user,
           accessToken: user.accessToken,

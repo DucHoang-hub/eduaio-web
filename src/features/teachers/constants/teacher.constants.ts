@@ -83,6 +83,17 @@ export const CLASS_FORMAT_TYPE_OPTIONS = [
   },
 ];
 
+export const TUTOR_FORMAT_TYPE_OPTIONS = [
+  {
+    label: 'Học trực tiếp (Offline)',
+    value: CLASS_FORMAT_TYPE.OFFLINE,
+  },
+  {
+    label: 'Học trực tuyến (Online)',
+    value: CLASS_FORMAT_TYPE.ONLINE,
+  },
+];
+
 export const SCHOOL_LEVEL = {
   PRIMARY: 'C1',
   SECONDARY: 'C2',

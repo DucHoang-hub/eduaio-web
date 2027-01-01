@@ -27,7 +27,10 @@ import {
   getGradeLevelOptions,
   MAX_LENGTH_200,
   SCHOOL_LEVEL_OPTIONS,
+  SEMESTER,
   SEMESTER_OPTIONS,
+  TEACHING_LOCATION_TYPE,
+  TUTOR_FORMAT_TYPE_OPTIONS,
 } from '../constants/teacher.constants';
 import {
   formatGradeLevel,
@@ -76,12 +79,14 @@ const EditClassModal: FC<EditClassModalProps> = ({
   const isTutor = classType === CLASS_TYPE.TUTOR;
 
   const schoolLevel = watchedSchoolLevel || currentClass.schoolLevel;
-  const organizationType = watchedOrgType || currentClass.organizationType;
+  const organizationType = watchedOrgType;
 
   const shouldShowRoom =
     !isTutor &&
     (organizationType === CLASS_FORMAT_TYPE.OFFLINE ||
       organizationType === CLASS_FORMAT_TYPE.HYBRID);
+  const shouldShowTutorLocation =
+    isTutor && organizationType === CLASS_FORMAT_TYPE.OFFLINE;
 
   const gradeLevelOptions = useMemo(
     () => getGradeLevelOptions(schoolLevel),
@@ -116,6 +121,19 @@ const EditClassModal: FC<EditClassModalProps> = ({
         inferredSchoolLevel ??
         normalizedSchoolLevel;
 
+      const isCurrentTutor =
+        (currentClass.classType || CLASS_TYPE.SCHOOL) === CLASS_TYPE.TUTOR;
+      const normalizedOrgType = getOptionValue(
+        currentClass.organizationType,
+        CLASS_FORMAT_TYPE_OPTIONS
+      );
+      const resolvedOrgType = isCurrentTutor
+        ? normalizedOrgType === CLASS_FORMAT_TYPE.ONLINE ||
+          currentClass.teachingLocationType === TEACHING_LOCATION_TYPE.ONLINE
+          ? CLASS_FORMAT_TYPE.ONLINE
+          : CLASS_FORMAT_TYPE.OFFLINE
+        : normalizedOrgType;
+
       form.setFieldsValue({
         className: currentClass.className,
         classCode: currentClass.classCode,
@@ -129,15 +147,14 @@ const EditClassModal: FC<EditClassModalProps> = ({
         academicYear: currentClass.academicYear,
         schoolLevel: resolvedSchoolLevel,
         gradeLevel: gradeRaw,
-        organizationType: getOptionValue(
-          currentClass.organizationType,
-          CLASS_FORMAT_TYPE_OPTIONS
-        ),
+        organizationType: resolvedOrgType,
         room: currentClass.room,
         teachingLocation:
-          currentClass.teachingLocation ||
-          currentClass.locationAddress ||
-          currentClass.room,
+          isCurrentTutor && resolvedOrgType === CLASS_FORMAT_TYPE.ONLINE
+            ? undefined
+            : currentClass.teachingLocation ||
+              currentClass.locationAddress ||
+              currentClass.room,
         description: currentClass.description,
       });
     }
@@ -149,17 +166,52 @@ const EditClassModal: FC<EditClassModalProps> = ({
 
   const handleClassTypeChange = (val: string | number) => {
     const newType = String(val);
-    form.setFieldValue('classType', newType);
     if (newType === CLASS_TYPE.TUTOR) {
-      if (!form.getFieldValue('teachingLocation')) {
-        form.setFieldValue(
-          'teachingLocation',
-          currentClass.teachingLocation ||
-            currentClass.locationAddress ||
-            currentClass.room ||
-            ''
-        );
-      }
+      const currentOrgType = form.getFieldValue('organizationType');
+      const nextOrgType =
+        currentOrgType === CLASS_FORMAT_TYPE.HYBRID
+          ? undefined
+          : currentOrgType;
+      form.setFieldsValue({
+        classType: newType,
+        classCode: undefined,
+        semester: undefined,
+        academicYear: undefined,
+        room: undefined,
+        organizationType: nextOrgType,
+        teachingLocation:
+          nextOrgType === CLASS_FORMAT_TYPE.OFFLINE
+            ? form.getFieldValue('teachingLocation') ||
+              currentClass.teachingLocation ||
+              currentClass.locationAddress ||
+              currentClass.room ||
+              ''
+            : undefined,
+      });
+    } else {
+      form.setFieldsValue({
+        classType: newType,
+        teachingLocation: undefined,
+      });
+    }
+    form.setFields([
+      { name: 'classCode', errors: [] },
+      { name: 'semester', errors: [] },
+      { name: 'academicYear', errors: [] },
+      { name: 'room', errors: [] },
+      { name: 'organizationType', errors: [] },
+      { name: 'teachingLocation', errors: [] },
+    ]);
+  };
+
+  const handleOrganizationTypeChange = (val: string) => {
+    if (isTutor && val === CLASS_FORMAT_TYPE.ONLINE) {
+      form.setFields([
+        { name: 'teachingLocation', value: undefined, errors: [] },
+      ]);
+    }
+    if (!isTutor && val === CLASS_FORMAT_TYPE.ONLINE) {
+      form.setFields([{ name: 'room', value: undefined, errors: [] }]);
     }
   };
 
@@ -177,23 +229,34 @@ const EditClassModal: FC<EditClassModalProps> = ({
 
       const isSubmittingTutor =
         (values.classType || classType) === CLASS_TYPE.TUTOR;
+      const isSubmittingTutorOnline =
+        isSubmittingTutor &&
+        values.organizationType === CLASS_FORMAT_TYPE.ONLINE;
+      const currentYear = new Date().getFullYear();
+      const defaultAcademicYear =
+        academicYears?.[0]?.value || `${currentYear}-${currentYear + 1}`;
 
       const updatePayload = {
         className: values.className,
         classType: (values.classType ||
           classType) as TeacherClassItem['classType'],
         classCode: isSubmittingTutor ? '' : values.classCode,
-        semester: formattedSemester,
-        academicYear: values.academicYear || currentClass.academicYear,
+        semester: isSubmittingTutor ? '' : formattedSemester,
+        academicYear: isSubmittingTutor
+          ? ''
+          : values.academicYear || currentClass.academicYear,
         schoolLevel: values.schoolLevel,
         gradeLevel: formattedGrade,
-        organizationType: isSubmittingTutor
-          ? undefined
-          : values.organizationType,
+        organizationType: values.organizationType,
         room: isSubmittingTutor ? undefined : values.room,
-        teachingLocation: isSubmittingTutor
-          ? values.teachingLocation
-          : undefined,
+        teachingLocation:
+          isSubmittingTutor && !isSubmittingTutorOnline
+            ? values.teachingLocation
+            : undefined,
+        locationAddress:
+          isSubmittingTutor && !isSubmittingTutorOnline
+            ? values.teachingLocation
+            : undefined,
         description: values.description,
       };
 
@@ -201,6 +264,12 @@ const EditClassModal: FC<EditClassModalProps> = ({
         await updateClassMutation({
           id: currentClass.id,
           ...updatePayload,
+          semester: isSubmittingTutor
+            ? currentClass.semester || formatSemester(SEMESTER.FULL_YEAR)
+            : formattedSemester,
+          academicYear: isSubmittingTutor
+            ? currentClass.academicYear || defaultAcademicYear
+            : values.academicYear || currentClass.academicYear,
         });
       } catch {
         // Backend mock hoặc local fallback
@@ -290,11 +359,15 @@ const EditClassModal: FC<EditClassModalProps> = ({
 
           {/* Grid các trường hiện có trong thông tin lớp học */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormField name="className" label="Tên lớp học" showRequiredMark>
+            <FormField
+              name="className"
+              label={isTutor ? 'Tên học sinh' : 'Tên lớp học'}
+              showRequiredMark
+            >
               <InputField
                 placeholder={
                   isTutor
-                    ? 'VD: Kèm Toán 12 - Em Nam'
+                    ? 'VD: Nguyễn Văn Nam'
                     : 'VD: Toán học Giải tích - 12A1'
                 }
                 size="large"
@@ -307,34 +380,38 @@ const EditClassModal: FC<EditClassModalProps> = ({
               </FormField>
             )}
 
-            <FormField name="semester" label="Học kỳ" showRequiredMark>
-              <SelectField
-                options={SEMESTER_OPTIONS}
-                size="large"
-                placeholder="Chọn học kỳ"
-              />
-            </FormField>
+            {!isTutor && (
+              <>
+                <FormField name="semester" label="Học kỳ" showRequiredMark>
+                  <SelectField
+                    options={SEMESTER_OPTIONS}
+                    size="large"
+                    placeholder="Chọn học kỳ"
+                  />
+                </FormField>
 
-            <FormField
-              name="academicYear"
-              label={
-                <span className="flex items-center gap-1.5">
-                  <span>Niên khóa</span>
-                  <Tooltip title="Niên khóa cố định theo năm học của lớp, không thể thay đổi">
-                    <LockOutlined className="text-amber-500 text-xs" />
-                  </Tooltip>
-                </span>
-              }
-              showRequiredMark
-            >
-              <SelectField
-                disabled
-                options={academicYears}
-                size="large"
-                placeholder="Chọn niên khóa"
-                loading={isYearsLoading}
-              />
-            </FormField>
+                <FormField
+                  name="academicYear"
+                  label={
+                    <span className="flex items-center gap-1.5">
+                      <span>Niên khóa</span>
+                      <Tooltip title="Niên khóa cố định theo năm học của lớp, không thể thay đổi">
+                        <LockOutlined className="text-amber-500 text-xs" />
+                      </Tooltip>
+                    </span>
+                  }
+                  showRequiredMark
+                >
+                  <SelectField
+                    disabled
+                    options={academicYears}
+                    size="large"
+                    placeholder="Chọn niên khóa"
+                    loading={isYearsLoading}
+                  />
+                </FormField>
+              </>
+            )}
 
             <FormField name="schoolLevel" label="Cấp" showRequiredMark>
               <SelectField
@@ -354,30 +431,31 @@ const EditClassModal: FC<EditClassModalProps> = ({
               />
             </FormField>
 
-            {/* Trường thông tin dành cho Lớp trường học */}
-            {!isTutor && (
-              <>
-                <FormField
-                  name="organizationType"
-                  label="Hình thức tổ chức"
-                  showRequiredMark
-                >
-                  <SelectField
-                    options={CLASS_FORMAT_TYPE_OPTIONS}
-                    size="large"
-                    placeholder="Chọn hình thức"
-                  />
-                </FormField>
+            {/* Hình thức học / tổ chức */}
+            <FormField
+              name="organizationType"
+              label={isTutor ? 'Hình thức học' : 'Hình thức tổ chức'}
+              showRequiredMark
+            >
+              <SelectField
+                options={
+                  isTutor
+                    ? TUTOR_FORMAT_TYPE_OPTIONS
+                    : CLASS_FORMAT_TYPE_OPTIONS
+                }
+                size="large"
+                placeholder={isTutor ? 'Chọn hình thức học' : 'Chọn hình thức'}
+                onChange={handleOrganizationTypeChange}
+              />
+            </FormField>
 
-                {(shouldShowRoom || Boolean(currentClass?.room)) && (
-                  <FormField name="room" label="Phòng học" showRequiredMark>
-                    <InputField placeholder="VD: Phòng B.204" size="large" />
-                  </FormField>
-                )}
-              </>
+            {!isTutor && shouldShowRoom && (
+              <FormField name="room" label="Phòng học" showRequiredMark>
+                <InputField placeholder="VD: Phòng B.204" size="large" />
+              </FormField>
             )}
 
-            {isTutor && (
+            {shouldShowTutorLocation && (
               <FormField
                 name="teachingLocation"
                 label="Địa điểm dạy"
@@ -385,7 +463,7 @@ const EditClassModal: FC<EditClassModalProps> = ({
                 className="md:col-span-2"
               >
                 <InputField
-                  placeholder="VD: Số 123 Đường Cầu Giấy, Hà Nội hoặc Online qua Zoom/Meet"
+                  placeholder="VD: Số 123 Đường Cầu Giấy, Hà Nội"
                   size="large"
                 />
               </FormField>
