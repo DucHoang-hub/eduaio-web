@@ -1,14 +1,12 @@
-import './BankQrConfigModal.css';
-
 import { Checkbox, Input, Modal, Select } from 'antd';
 import { type FC, useState } from 'react';
 
-import { VIETQR_BANKS } from '../../constants/monthlyReport.constants';
-import { bankAccountSchema } from '../../schemas/monthlyReport.schemas';
-import type { BankAccountInfo } from '../../types/monthlyReport.types';
-import { sanitizeAsciiUpper } from '../../utils/vietQr.utils';
+import { VIETQR_BANKS } from '../constants/mr.const';
+import { bankAccountSchema } from '../schemas/mr.schemas';
+import type { BankAccountInfo } from '../types/mr.types';
+import { sanitizeAsciiUpper } from '../utils/qr.utils';
 
-type BankQrConfigModalProps = {
+type BankModalProps = {
   open: boolean;
   initialAccount: BankAccountInfo;
   saving?: boolean;
@@ -25,7 +23,7 @@ const BANK_OPTIONS = VIETQR_BANKS.map(bank => ({
   searchText: `${bank.shortName} ${bank.code} ${bank.name}`.toLowerCase(),
 }));
 
-const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
+const BankModal: FC<BankModalProps> = ({
   open,
   initialAccount,
   saving = false,
@@ -137,4 +135,4 @@ const BankQrConfigModal: FC<BankQrConfigModalProps> = ({
   );
 };
 
-export default BankQrConfigModal;
+export default BankModal;

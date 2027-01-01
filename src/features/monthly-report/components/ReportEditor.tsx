@@ -1,8 +1,6 @@
-import './ReportEditorForm.css';
-
 import { ReloadOutlined, SaveOutlined, SendOutlined } from '@ant-design/icons';
-import { Input, InputNumber, Segmented, Select } from 'antd';
-import { type FC } from 'react';
+import { Input, InputNumber, Select } from 'antd';
+import { type FC, useMemo } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
@@ -13,27 +11,39 @@ import {
   DEFAULT_SESSION_FEE,
   GEOMETRY_SUGGESTIONS,
   HOMEWORK_STATUS_META,
-  HOMEWORK_STATUS_OPTIONS,
   REPORT_STATUS_META,
   VIETQR_BANKS,
-} from '../../constants/monthlyReport.constants';
+} from '../constants/mr.const';
+import {
+  countAttendedSessions,
+  formatSessionItemText,
+  groupSessionsByHomework,
+} from '../helpers/mr.helpers';
 import type {
+  AttendanceStatus,
   HomeworkStatus,
   MonthlyReport,
-} from '../../types/monthlyReport.types';
-import {
-  buildTransferNote,
-  sanitizeAsciiUpper,
-} from '../../utils/vietQr.utils';
-import SuggestionTagPicker from '../SuggestionTagPicker/SuggestionTagPicker';
+  SessionRecord,
+} from '../types/mr.types';
+import { buildTransferNote, sanitizeAsciiUpper } from '../utils/qr.utils';
+import SessionCal from './SessionCal';
+import TagPicker from './TagPicker';
 
-type ReportEditorFormProps = {
+type ReportEditorProps = {
   report: MonthlyReport;
   saving?: boolean;
   sending?: boolean;
+  savingSession?: boolean;
   onChange: (nextReport: MonthlyReport) => void;
   onSaveDraft: () => void;
   onSend: () => void;
+  onUpsertSession?: (
+    date: string,
+    att: AttendanceStatus,
+    hw: HomeworkStatus,
+    note?: string
+  ) => Promise<void> | void;
+  onDeleteSession?: (session: SessionRecord) => Promise<void> | void;
 };
 
 const BANK_SELECT_OPTIONS = VIETQR_BANKS.map(bank => ({
@@ -43,16 +53,37 @@ const BANK_SELECT_OPTIONS = VIETQR_BANKS.map(bank => ({
   searchText: `${bank.shortName} ${bank.code} ${bank.name}`.toLowerCase(),
 }));
 
-const ReportEditorForm: FC<ReportEditorFormProps> = ({
+const HW_GROUP_ORDER: HomeworkStatus[] = ['COMPLETE', 'INCOMPLETE', 'NOT_DONE'];
+
+const ReportEditor: FC<ReportEditorProps> = ({
   report,
   saving = false,
   sending = false,
+  savingSession = false,
   onChange,
   onSaveDraft,
   onSend,
+  onUpsertSession,
+  onDeleteSession,
 }) => {
   const statusMeta = REPORT_STATUS_META[report.status];
   const isPaid = report.status === 'PAID';
+  const isTutor = report.classType === 'TUTOR';
+  const sessionFee = report.sessionFee ?? DEFAULT_SESSION_FEE;
+  const sessions = useMemo(
+    () => report.homeworkSessions ?? [],
+    [report.homeworkSessions]
+  );
+
+  const groupedHomework = useMemo(
+    () => groupSessionsByHomework(sessions),
+    [sessions]
+  );
+
+  const syncedSessionsCount = useMemo(
+    () => countAttendedSessions(sessions),
+    [sessions]
+  );
 
   const updateField = <K extends keyof MonthlyReport>(
     key: K,
@@ -64,35 +95,15 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
     });
   };
 
-  const handleHomeworkStatusChange = (nextStatus: HomeworkStatus) => {
-    const currentNote = report.homeworkNote.trim();
-    const isDefaultNote = HOMEWORK_STATUS_OPTIONS.some(
-      opt => opt.defaultNote === currentNote
-    );
-
-    const nextNote =
-      !currentNote || isDefaultNote
-        ? HOMEWORK_STATUS_META[nextStatus].defaultNote
-        : report.homeworkNote;
-
+  const handleSessionFeeChange = (value: number | null) => {
+    const nextFee = Math.max(0, Math.round(value ?? 0));
+    const count =
+      sessions.length > 0 ? syncedSessionsCount : report.sessionsCount;
     onChange({
       ...report,
-      homeworkStatus: nextStatus,
-      homeworkNote: nextNote,
-    });
-  };
-
-  const handleSessionsChange = (value: number | null) => {
-    const nextSessions = Math.max(0, Math.round(value ?? 0));
-    const wasAutoCalculated =
-      report.tuitionAmount === report.sessionsCount * DEFAULT_SESSION_FEE;
-
-    onChange({
-      ...report,
-      sessionsCount: nextSessions,
-      tuitionAmount: wasAutoCalculated
-        ? nextSessions * DEFAULT_SESSION_FEE
-        : report.tuitionAmount,
+      sessionFee: nextFee,
+      sessionsCount: count,
+      tuitionAmount: count * nextFee,
     });
   };
 
@@ -132,7 +143,9 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
             <span>
               Học sinh: <strong>{report.studentName}</strong>
             </span>
-            <AppTag size="small">Mã HS: {report.studentCode}</AppTag>
+            {!isTutor && report.studentCode && (
+              <AppTag size="small">Mã HS: {report.studentCode}</AppTag>
+            )}
             <AppTag size="small" color="geekblue">
               {report.className}
             </AppTag>
@@ -181,7 +194,7 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
             Nhận xét tình hình học tập
           </h3>
 
-          <SuggestionTagPicker
+          <TagPicker
             title="1) Phần Đại số"
             placeholder="Nhập nhận xét phần Đại số của học sinh..."
             suggestions={ALGEBRA_SUGGESTIONS}
@@ -196,7 +209,7 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
             }
           />
 
-          <SuggestionTagPicker
+          <TagPicker
             title="2) Phần Hình học"
             placeholder="Nhập nhận xét phần Hình học của học sinh..."
             suggestions={GEOMETRY_SUGGESTIONS}
@@ -212,34 +225,50 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
           />
 
           <div className="report-editor-form__field">
-            <span className="report-editor-form__label font-semibold text-slate-900">
-              3) Bài tập về nhà
-            </span>
+            <div className="report-editor-form__label-row">
+              <span className="report-editor-form__label font-semibold text-slate-900">
+                3) Bài tập về nhà theo từng buổi
+              </span>
+              <span className="text-xs text-slate-500">
+                Tự động đồng bộ từ lịch học bên dưới
+              </span>
+            </div>
 
-            <Segmented<HomeworkStatus>
-              block
-              value={report.homeworkStatus}
-              onChange={handleHomeworkStatusChange}
-              options={HOMEWORK_STATUS_OPTIONS.map(option => ({
-                value: option.value,
-                label: (
-                  <span className="report-editor-form__hw-label">
+            <div className="report-editor-form__hw-groups">
+              {HW_GROUP_ORDER.map(status => {
+                const meta = HOMEWORK_STATUS_META[status];
+                const items = groupedHomework[status];
+                return (
+                  <div
+                    key={status}
+                    className="report-editor-form__hw-group"
+                    style={{
+                      backgroundColor: meta.badgeBg,
+                      borderColor: meta.badgeBorder,
+                    }}
+                  >
                     <span
-                      className="report-editor-form__hw-dot"
-                      style={{ backgroundColor: option.badgeText }}
-                    />
-                    {option.label}
-                  </span>
-                ),
-              }))}
-            />
+                      className="report-editor-form__hw-group-title"
+                      style={{ color: meta.badgeText }}
+                    >
+                      {meta.groupLabel} ({items.length} buổi):
+                    </span>
+                    <span className="report-editor-form__hw-group-dates">
+                      {items.length > 0
+                        ? items.map(formatSessionItemText).join(', ')
+                        : '—'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
 
             <Input.TextArea
               value={report.homeworkNote}
               onChange={event =>
                 updateField('homeworkNote', event.target.value)
               }
-              placeholder="Ghi chú thêm về bài tập về nhà (không bắt buộc)..."
+              placeholder="Ghi chú thêm về BTVN (không bắt buộc)..."
               autoSize={{ minRows: 2, maxRows: 3 }}
               maxLength={300}
             />
@@ -251,16 +280,40 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
             Thông tin học phí &amp; QR chuyển khoản (VietQR)
           </h3>
 
-          <div className="report-editor-form__grid-2">
+          <SessionCal
+            month={report.month}
+            sessions={sessions}
+            interactive
+            saving={savingSession}
+            onUpsertSession={onUpsertSession}
+            onDeleteSession={onDeleteSession}
+          />
+
+          <div className="report-editor-form__grid-3">
             <div className="report-editor-form__field">
-              <label className="report-editor-form__label">Số buổi học</label>
+              <label className="report-editor-form__label">
+                Số buổi học (từ lịch)
+              </label>
+              <div className="report-editor-form__readonly-stat">
+                <strong>{report.sessionsCount} buổi</strong>
+                <span>Đã đồng bộ</span>
+              </div>
+            </div>
+
+            <div className="report-editor-form__field">
+              <label className="report-editor-form__label">
+                Đơn giá / buổi (VNĐ)
+              </label>
               <InputNumber
                 className="w-full"
                 min={0}
-                max={60}
-                value={report.sessionsCount}
-                onChange={handleSessionsChange}
-                suffix="buổi"
+                step={10000}
+                value={sessionFee}
+                onChange={handleSessionFeeChange}
+                formatter={value =>
+                  `${value ?? ''}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+                }
+                parser={value => Number((value ?? '').replace(/\./g, ''))}
               />
             </div>
 
@@ -390,4 +443,4 @@ const ReportEditorForm: FC<ReportEditorFormProps> = ({
   );
 };
 
-export default ReportEditorForm;
+export default ReportEditor;

@@ -1,10 +1,11 @@
 import type {
   BankAccountInfo,
   HomeworkStatus,
+  PaymentMethod,
   ReportStatus,
   ReviewSuggestionItem,
   VietQrBankOption,
-} from '../types/monthlyReport.types';
+} from '../types/mr.types';
 
 export const VIETQR_BANKS: VietQrBankOption[] = [
   {
@@ -108,47 +109,53 @@ export const GEOMETRY_SUGGESTIONS: ReviewSuggestionItem[] = [
 export interface HomeworkStatusMeta {
   value: HomeworkStatus;
   label: string;
+  shortLabel: string;
+  groupLabel: string;
   badgeLabel: string;
+  legendLabel: string;
   tagColor: 'success' | 'warning' | 'error';
   badgeBg: string;
   badgeText: string;
   badgeBorder: string;
-  defaultNote: string;
 }
 
 export const HOMEWORK_STATUS_META: Record<HomeworkStatus, HomeworkStatusMeta> =
   {
     COMPLETE: {
       value: 'COMPLETE',
-      label: 'Làm đủ',
-      badgeLabel: 'Hoàn thành đầy đủ',
+      label: 'Hoàn thành',
+      shortLabel: 'Đủ',
+      groupLabel: 'Làm đủ',
+      badgeLabel: 'Hoàn thành',
+      legendLabel: 'Xanh: Đủ BTVN',
       tagColor: 'success',
-      badgeBg: '#ecfdf3',
-      badgeText: '#067647',
-      badgeBorder: '#abefc6',
-      defaultNote: 'Hoàn thành đầy đủ bài tập về nhà và chuẩn bị bài mới tốt.',
+      badgeBg: '#dcfce7',
+      badgeBorder: '#16a34a',
+      badgeText: '#15803d',
     },
     INCOMPLETE: {
       value: 'INCOMPLETE',
       label: 'Làm thiếu',
-      badgeLabel: 'Hoàn thành chưa đủ',
+      shortLabel: 'Thiếu',
+      groupLabel: 'Làm thiếu',
+      badgeLabel: 'Làm thiếu',
+      legendLabel: 'Vàng: Làm thiếu',
       tagColor: 'warning',
-      badgeBg: '#fffaeb',
-      badgeText: '#b54708',
-      badgeBorder: '#fedf89',
-      defaultNote:
-        'Còn thiếu một số bài tập về nhà, cần hoàn thiện đầy đủ hơn trong tháng tới.',
+      badgeBg: '#fef9c3',
+      badgeBorder: '#ca8a04',
+      badgeText: '#a16207',
     },
     NOT_DONE: {
       value: 'NOT_DONE',
       label: 'Chưa làm',
-      badgeLabel: 'Chưa hoàn thành BTVN',
+      shortLabel: 'Chưa làm',
+      groupLabel: 'Chưa làm',
+      badgeLabel: 'Chưa làm',
+      legendLabel: 'Đỏ: Chưa làm',
       tagColor: 'error',
-      badgeBg: '#fef3f2',
-      badgeText: '#b42318',
-      badgeBorder: '#fecdca',
-      defaultNote:
-        'Chưa làm bài tập về nhà đúng hạn, kính mong phụ huynh nhắc nhở thêm.',
+      badgeBg: '#fee2e2',
+      badgeBorder: '#dc2626',
+      badgeText: '#b91c1c',
     },
   };
 
@@ -186,14 +193,57 @@ export const REPORT_STATUS_META: Record<ReportStatus, ReportStatusMeta> = {
   },
 };
 
-export const MONTH_OPTIONS = [
-  { value: '2026-12', label: 'Tháng 12 / 2026' },
-  { value: '2026-11', label: 'Tháng 11 / 2026' },
-  { value: '2026-10', label: 'Tháng 10 / 2026' },
-  { value: '2026-09', label: 'Tháng 09 / 2026' },
-];
+export const PAYMENT_METHOD_META: Record<
+  PaymentMethod,
+  { value: PaymentMethod; label: string; shortLabel: string }
+> = {
+  TRANSFER: {
+    value: 'TRANSFER',
+    label: 'Chuyển khoản VietQR',
+    shortLabel: 'Chuyển khoản',
+  },
+  CASH: {
+    value: 'CASH',
+    label: 'Tiền mặt',
+    shortLabel: 'Tiền mặt',
+  },
+};
 
-export const DEFAULT_MONTH = '2026-12';
+const toMonthValue = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+};
+
+const toMonthLabel = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `Tháng ${month} / ${year}`;
+};
+
+const buildDynamicMonthOptions = (
+  monthsBack = 4,
+  monthsAhead = 2
+): Array<{ value: string; label: string }> => {
+  const now = new Date();
+  const options: Array<{ value: string; label: string }> = [];
+
+  for (let offset = monthsAhead; offset >= -monthsBack; offset -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    options.push({
+      value: toMonthValue(d),
+      label: toMonthLabel(d),
+    });
+  }
+
+  return options;
+};
+
+export const MONTH_OPTIONS = buildDynamicMonthOptions(4, 2);
+
+export const DEFAULT_MONTH = toMonthValue(new Date());
+
+export const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 export const EMPTY_BANK_ACCOUNT: BankAccountInfo = {
   bankBin: '',

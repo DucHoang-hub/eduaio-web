@@ -3,16 +3,23 @@ import type { AxiosResponse } from 'axios';
 import { instanceApi } from '@/api/base-api';
 import type { ApiResponse } from '@/types/app.types';
 
-import { MonthlyReportEndpoints } from '../constants/monthlyReport.endpoints';
+import {
+  DailyFeedbackEndpoints,
+  MonthlyReportEndpoints,
+} from '../constants/mr.endpoints';
 import type {
   BankAccountInfo,
+  DailyFeedbackRecord,
+  DeleteDailyFeedbackParams,
+  GetDailyFeedbacksParams,
   GetMonthlyReportsParams,
   MarkMonthlyReportPaidRequest,
   MonthlyReport,
   SendMonthlyReportsRequest,
   UpdateBankConfigRequest,
+  UpsertDailyFeedbackPayload,
   UpsertMonthlyReportPayload,
-} from '../types/monthlyReport.types';
+} from '../types/mr.types';
 
 export const getMonthlyReportsApi = (
   params?: GetMonthlyReportsParams
@@ -54,4 +61,38 @@ export const updateBankConfigApi = (
   payload: UpdateBankConfigRequest
 ): Promise<AxiosResponse<ApiResponse<BankAccountInfo> | BankAccountInfo>> => {
   return instanceApi.put(MonthlyReportEndpoints.BANK_CONFIG, payload);
+};
+
+// Self-contained daily-feedback endpoints
+export const getDailyFeedbacksApi = ({
+  classId,
+  month,
+  sessionDate,
+  studentId,
+}: GetDailyFeedbacksParams): Promise<
+  AxiosResponse<ApiResponse<DailyFeedbackRecord[]> | DailyFeedbackRecord[]>
+> => {
+  return instanceApi.get(DailyFeedbackEndpoints.BY_CLASS(classId), {
+    params: {
+      month: month || undefined,
+      sessionDate: sessionDate || undefined,
+      studentId: studentId || undefined,
+    },
+  });
+};
+
+export const upsertDailyFeedbackApi = ({
+  classId,
+  ...body
+}: UpsertDailyFeedbackPayload): Promise<
+  AxiosResponse<ApiResponse<DailyFeedbackRecord> | DailyFeedbackRecord>
+> => {
+  return instanceApi.post(DailyFeedbackEndpoints.BY_CLASS(classId), body);
+};
+
+export const deleteDailyFeedbackApi = ({
+  classId,
+  feedbackId,
+}: DeleteDailyFeedbackParams): Promise<AxiosResponse<ApiResponse<unknown>>> => {
+  return instanceApi.delete(DailyFeedbackEndpoints.BY_ID(classId, feedbackId));
 };

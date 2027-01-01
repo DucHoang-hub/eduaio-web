@@ -1,5 +1,3 @@
-import './TeacherMonthlyReportScreen.css';
-
 import {
   BankOutlined,
   CheckCircleOutlined,
@@ -39,10 +37,11 @@ import {
 import { cn } from '@/utils/cn';
 
 import {
-  BankQrConfigModal,
-  ReportCardPreview,
-  ReportEditorForm,
-} from '../../components';
+  BankModal,
+  PayModal,
+  ReportEditor,
+  ReportPreview,
+} from '../components';
 import {
   DEFAULT_MONTH,
   DEFAULT_SESSION_FEE,
@@ -51,30 +50,54 @@ import {
   MONTH_OPTIONS,
   MonthlyReportPaths,
   REPORT_STATUS_META,
-} from '../../constants';
-import { getMonthlyReportApiErrorMessage } from '../../helpers/monthlyReport.helpers';
-import { monthlyReportSchema } from '../../schemas/monthlyReport.schemas';
+} from '../constants';
 import {
+  countAttendedSessions,
+  derivePrimaryHomeworkStatus,
+  getMonthlyReportApiErrorMessage,
+  groupSessionsByHomework,
+  mapDailyFeedbackToSession,
+} from '../helpers/mr.helpers';
+import { monthlyReportSchema } from '../schemas/mr.schemas';
+import {
+  fetchDailyFeedbacksList,
+  useDeleteDailyFeedback,
   useDeleteMonthlyReport,
   useGetBankConfig,
   useGetMonthlyReports,
   useMarkMonthlyReportPaid,
   useSendMonthlyReports,
   useUpdateBankConfig,
+  useUpsertDailyFeedback,
   useUpsertMonthlyReport,
-} from '../../services/monthlyReport.services';
+} from '../services/mr.services';
 import type {
+  AttendanceStatus,
   BankAccountInfo,
+  HomeworkStatus,
+  MarkMonthlyReportPaidRequest,
   MonthlyReport,
   MonthlyReportStats,
-} from '../../types/monthlyReport.types';
-import { buildTransferNote, formatVnd } from '../../utils/vietQr.utils';
+  SessionRecord,
+} from '../types/mr.types';
+import { buildTransferNote, formatVnd } from '../utils/qr.utils';
 
 type ViewMode = 'editor' | 'list';
 
-const TeacherMonthlyReportScreen = () => {
+type StudentWithOptionalFee = {
+  studentId: string;
+  idStudent?: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  sessionFee?: number | null;
+};
+
+const TeacherReport = () => {
   const navigate = useNavigate();
   const currentUser = useAuthStore(state => state.user);
+  const loggedInTeacherName =
+    currentUser?.fullName?.trim() || currentUser?.username?.trim() || '';
 
   const { data: apiClasses = [], isLoading: isLoadingClasses } =
     useGetClasses();
@@ -88,6 +111,9 @@ const TeacherMonthlyReportScreen = () => {
   >({});
   const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
   const [bankModalOpen, setBankModalOpen] = useState<boolean>(false);
+  const [payModalReport, setPayModalReport] = useState<MonthlyReport | null>(
+    null
+  );
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
   const classOptions = useMemo(() => {
@@ -107,11 +133,13 @@ const TeacherMonthlyReportScreen = () => {
     return classOptions[0]?.value ?? '';
   }, [selectedClassIdState, classOptions]);
 
-  const currentClassName = useMemo(() => {
-    return (
-      classOptions.find(item => item.value === selectedClassId)?.label ?? ''
-    );
-  }, [classOptions, selectedClassId]);
+  const currentClass = useMemo(
+    () => apiClasses.find(item => String(item.id) === selectedClassId) ?? null,
+    [apiClasses, selectedClassId]
+  );
+
+  const currentClassName = currentClass?.className ?? '';
+  const isTutorClass = currentClass?.classType === 'TUTOR';
 
   const {
     data: reports = [],
@@ -138,7 +166,7 @@ const TeacherMonthlyReportScreen = () => {
     );
 
   const classStudents = useMemo(
-    () => classStudentsResult?.data ?? [],
+    () => (classStudentsResult?.data ?? []) as StudentWithOptionalFee[],
     [classStudentsResult]
   );
 
@@ -150,6 +178,8 @@ const TeacherMonthlyReportScreen = () => {
   const sendMutation = useSendMonthlyReports();
   const markPaidMutation = useMarkMonthlyReportPaid();
   const updateBankConfigMutation = useUpdateBankConfig();
+  const upsertFeedbackMutation = useUpsertDailyFeedback();
+  const deleteFeedbackMutation = useDeleteDailyFeedback();
 
   const stats = useMemo<MonthlyReportStats>(() => {
     return reports.reduce(
@@ -173,11 +203,23 @@ const TeacherMonthlyReportScreen = () => {
 
   const activeReport = useMemo<MonthlyReport | null>(() => {
     if (!resolvedActiveId) return null;
-    if (draftOverrides[resolvedActiveId]) {
-      return draftOverrides[resolvedActiveId];
-    }
-    return reports.find(item => item.id === resolvedActiveId) ?? null;
-  }, [resolvedActiveId, draftOverrides, reports]);
+    const base =
+      draftOverrides[resolvedActiveId] ??
+      reports.find(item => item.id === resolvedActiveId) ??
+      null;
+    if (!base) return null;
+    return {
+      ...base,
+      classType: base.classType ?? currentClass?.classType,
+      teacherName: base.teacherName?.trim() || loggedInTeacherName,
+    };
+  }, [
+    resolvedActiveId,
+    draftOverrides,
+    reports,
+    currentClass?.classType,
+    loggedInTeacherName,
+  ]);
 
   const handleDraftChange = (nextReport: MonthlyReport) => {
     setDraftOverrides(prev => ({
@@ -211,13 +253,18 @@ const TeacherMonthlyReportScreen = () => {
 
   const handleSaveDraft = async () => {
     if (!activeReport) return;
-    const isValid = await validateReport(activeReport);
+    const payloadReport: MonthlyReport = {
+      ...activeReport,
+      teacherName: activeReport.teacherName.trim() || loggedInTeacherName,
+      classType: activeReport.classType ?? currentClass?.classType,
+    };
+    const isValid = await validateReport(payloadReport);
     if (!isValid) return;
 
     try {
       const saved = await upsertMutation.mutateAsync({
-        ...activeReport,
-        id: activeReport.id,
+        ...payloadReport,
+        id: payloadReport.id,
       });
       clearOverride(saved.id);
       setActiveReportId(saved.id);
@@ -236,20 +283,25 @@ const TeacherMonthlyReportScreen = () => {
 
   const handleSendActiveReport = async () => {
     if (!activeReport) return;
-    const isValid = await validateReport(activeReport);
+    const payloadReport: MonthlyReport = {
+      ...activeReport,
+      teacherName: activeReport.teacherName.trim() || loggedInTeacherName,
+      classType: activeReport.classType ?? currentClass?.classType,
+    };
+    const isValid = await validateReport(payloadReport);
     if (!isValid) return;
 
     try {
       const saved = await upsertMutation.mutateAsync({
-        ...activeReport,
-        id: activeReport.id,
-        status: activeReport.status === 'PAID' ? 'PAID' : 'SENT',
-        sentAt: activeReport.sentAt ?? new Date().toISOString(),
+        ...payloadReport,
+        id: payloadReport.id,
+        status: payloadReport.status === 'PAID' ? 'PAID' : 'SENT',
+        sentAt: payloadReport.sentAt ?? new Date().toISOString(),
       });
       clearOverride(saved.id);
       setActiveReportId(saved.id);
 
-      if (activeReport.status === 'PAID') {
+      if (payloadReport.status === 'PAID') {
         AppMessage.success(`Đã cập nhật phiếu của ${saved.studentName}`);
       } else {
         AppMessage.success(
@@ -266,6 +318,106 @@ const TeacherMonthlyReportScreen = () => {
     }
   };
 
+  const handleUpsertSessionFromReport = async (
+    date: string,
+    attendanceStatus: AttendanceStatus,
+    homeworkStatus: HomeworkStatus,
+    note?: string
+  ) => {
+    if (!activeReport) return;
+    const numericClassId = Number(activeReport.classId);
+    const studentKey = activeReport.studentCode || activeReport.studentId;
+
+    try {
+      let persistedId: number | undefined;
+      if (Number.isFinite(numericClassId) && numericClassId > 0) {
+        const saved = await upsertFeedbackMutation.mutateAsync({
+          classId: numericClassId,
+          studentId: studentKey,
+          studentName: activeReport.studentName,
+          sessionDate: date,
+          attendanceStatus,
+          homeworkStatus,
+          note,
+        });
+        persistedId = saved.id;
+      }
+
+      const nextRecord: SessionRecord = {
+        id: persistedId,
+        date,
+        attendanceStatus,
+        homeworkStatus,
+        note,
+      };
+
+      const filtered = (activeReport.homeworkSessions ?? []).filter(
+        item => item.date !== date
+      );
+      const nextSessions = [...filtered, nextRecord].sort((a, b) =>
+        a.date.localeCompare(b.date)
+      );
+      const nextCount = countAttendedSessions(nextSessions);
+      const fee = activeReport.sessionFee ?? DEFAULT_SESSION_FEE;
+
+      handleDraftChange({
+        ...activeReport,
+        homeworkSessions: nextSessions,
+        sessionsCount: nextCount,
+        sessionFee: fee,
+        tuitionAmount: nextCount * fee,
+        homeworkStatus: derivePrimaryHomeworkStatus(nextSessions),
+      });
+
+      AppMessage.success(`Đã cập nhật buổi học ngày ${date}`);
+    } catch (error) {
+      AppMessage.error(
+        getMonthlyReportApiErrorMessage(
+          error,
+          'Không thể lưu buổi học vào lịch. Vui lòng thử lại!'
+        )
+      );
+    }
+  };
+
+  const handleDeleteSessionFromReport = async (session: SessionRecord) => {
+    if (!activeReport) return;
+    const numericClassId = Number(activeReport.classId);
+
+    try {
+      if (session.id && Number.isFinite(numericClassId) && numericClassId > 0) {
+        await deleteFeedbackMutation.mutateAsync({
+          classId: numericClassId,
+          feedbackId: session.id,
+        });
+      }
+
+      const nextSessions = (activeReport.homeworkSessions ?? []).filter(
+        item => item.date !== session.date
+      );
+      const nextCount = countAttendedSessions(nextSessions);
+      const fee = activeReport.sessionFee ?? DEFAULT_SESSION_FEE;
+
+      handleDraftChange({
+        ...activeReport,
+        homeworkSessions: nextSessions,
+        sessionsCount: nextCount,
+        sessionFee: fee,
+        tuitionAmount: nextCount * fee,
+        homeworkStatus: derivePrimaryHomeworkStatus(nextSessions),
+      });
+
+      AppMessage.success(`Đã bỏ buổi học ngày ${session.date}`);
+    } catch (error) {
+      AppMessage.error(
+        getMonthlyReportApiErrorMessage(
+          error,
+          'Không thể xóa buổi học. Vui lòng thử lại!'
+        )
+      );
+    }
+  };
+
   const handleGenerateClassReports = async () => {
     if (!selectedClassId || isGenerating) return;
     if (classStudents.length === 0) {
@@ -274,7 +426,6 @@ const TeacherMonthlyReportScreen = () => {
     }
 
     const existingCodes = new Set(reports.map(r => r.studentCode));
-    const teacherName = currentUser?.fullName || currentUser?.username || '';
     const studentsToCreate = classStudents.filter(
       student => !existingCodes.has(student.studentId)
     );
@@ -292,27 +443,63 @@ const TeacherMonthlyReportScreen = () => {
     let lastError: unknown = null;
 
     try {
+      // Fetch daily feedbacks for the class & month once to hydrate all drafts
+      const numericClassId = Number(selectedClassId);
+      let monthlyFeedbacks: Awaited<
+        ReturnType<typeof fetchDailyFeedbacksList>
+      > = [];
+      if (Number.isFinite(numericClassId) && numericClassId > 0) {
+        try {
+          monthlyFeedbacks = await fetchDailyFeedbacksList({
+            classId: numericClassId,
+            month: selectedMonth,
+          });
+        } catch {
+          monthlyFeedbacks = [];
+        }
+      }
+
       for (const student of studentsToCreate) {
         try {
+          const studentIdentifiers = new Set(
+            [student.studentId, student.idStudent]
+              .filter(Boolean)
+              .map(val => String(val))
+          );
+
+          const homeworkSessions = monthlyFeedbacks
+            .filter(fb => studentIdentifiers.has(String(fb.studentId)))
+            .map(mapDailyFeedbackToSession)
+            .sort((a, b) => a.date.localeCompare(b.date));
+
+          const attendedCount = countAttendedSessions(homeworkSessions);
+          const studentSessionFee =
+            typeof student.sessionFee === 'number' && student.sessionFee > 0
+              ? student.sessionFee
+              : DEFAULT_SESSION_FEE;
+
           const saved = await upsertMutation.mutateAsync({
             month: selectedMonth,
             classId: selectedClassId,
             className: currentClassName,
+            classType: currentClass?.classType,
             studentId: student.idStudent || student.studentId,
             studentCode: student.studentId,
             studentName: student.name,
             parentName: `Phụ huynh em ${student.name}`,
             parentPhone: student.phone ?? '',
             parentEmail: student.email || undefined,
-            teacherName,
+            teacherName: loggedInTeacherName,
             algebraTags: [],
             algebraComment: '',
             geometryTags: [],
             geometryComment: '',
-            homeworkStatus: 'COMPLETE',
-            homeworkNote: HOMEWORK_STATUS_META.COMPLETE.defaultNote,
-            sessionsCount: 0,
-            tuitionAmount: 0 * DEFAULT_SESSION_FEE,
+            homeworkStatus: derivePrimaryHomeworkStatus(homeworkSessions),
+            homeworkNote: '',
+            homeworkSessions,
+            sessionsCount: attendedCount,
+            sessionFee: studentSessionFee,
+            tuitionAmount: attendedCount * studentSessionFee,
             transferNote: buildTransferNote(selectedMonth, student.name),
             bankAccount: { ...defaultBankAccount },
             status: 'DRAFT',
@@ -388,17 +575,20 @@ const TeacherMonthlyReportScreen = () => {
     }
   };
 
-  const handleMarkPaidRow = async (record: MonthlyReport) => {
+  const handleConfirmPaid = async (payload: MarkMonthlyReportPaidRequest) => {
+    const studentName = payModalReport?.studentName ?? '';
     try {
-      await markPaidMutation.mutateAsync(record.id);
+      await markPaidMutation.mutateAsync(payload);
+      clearOverride(payload.id);
+      setPayModalReport(null);
       AppMessage.success(
-        `Đã xác nhận em ${record.studentName} đã đóng học phí`
+        `Đã đối soát và xác nhận em ${studentName} đã đóng học phí`
       );
     } catch (error) {
       AppMessage.error(
         getMonthlyReportApiErrorMessage(
           error,
-          'Không thể cập nhật trạng thái đóng học phí!'
+          'Không thể xác nhận đối soát học phí!'
         )
       );
     }
@@ -464,16 +654,21 @@ const TeacherMonthlyReportScreen = () => {
     {
       title: 'Học sinh',
       key: 'student',
-      render: (_, record) => (
-        <div>
-          <div className="font-semibold text-slate-900">
-            {record.studentName}
+      render: (_, record) => {
+        const hideCode = isTutorClass || record.classType === 'TUTOR';
+        return (
+          <div>
+            <div className="font-semibold text-slate-900">
+              {record.studentName}
+            </div>
+            {!hideCode && record.studentCode && (
+              <div className="text-xs text-slate-500">
+                Mã HS: {record.studentCode}
+              </div>
+            )}
           </div>
-          <div className="text-xs text-slate-500">
-            Mã HS: {record.studentCode}
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       title: 'Phụ huynh',
@@ -489,11 +684,31 @@ const TeacherMonthlyReportScreen = () => {
     },
     {
       title: 'BTVN',
-      dataIndex: 'homeworkStatus',
       key: 'homeworkStatus',
-      render: (status: MonthlyReport['homeworkStatus']) => {
-        const meta = HOMEWORK_STATUS_META[status];
-        return <AppTag color={meta.tagColor}>{meta.label}</AppTag>;
+      render: (_, record) => {
+        const sessions = record.homeworkSessions ?? [];
+        if (sessions.length === 0) {
+          const meta = HOMEWORK_STATUS_META[record.homeworkStatus];
+          return <AppTag color={meta.tagColor}>{meta.label}</AppTag>;
+        }
+        const grouped = groupSessionsByHomework(sessions);
+        return (
+          <Space size={4} wrap>
+            <AppTag color="success" size="small">
+              Đủ: {grouped.COMPLETE.length}
+            </AppTag>
+            {grouped.INCOMPLETE.length > 0 && (
+              <AppTag color="warning" size="small">
+                Thiếu: {grouped.INCOMPLETE.length}
+              </AppTag>
+            )}
+            {grouped.NOT_DONE.length > 0 && (
+              <AppTag color="error" size="small">
+                Chưa: {grouped.NOT_DONE.length}
+              </AppTag>
+            )}
+          </Space>
+        );
       },
     },
     {
@@ -552,10 +767,9 @@ const TeacherMonthlyReportScreen = () => {
             <AppButton
               size="small"
               icon={<CheckCircleOutlined />}
-              loading={markPaidMutation.isPending}
-              onClick={() => handleMarkPaidRow(record)}
+              onClick={() => setPayModalReport(record)}
             >
-              Đã đóng
+              Đối chiếu &amp; Đã đóng
             </AppButton>
           )}
 
@@ -685,7 +899,7 @@ const TeacherMonthlyReportScreen = () => {
               <Alert
                 type="error"
                 showIcon
-                message="Không thể tải danh sách báo cáo cuối tháng"
+                title="Không thể tải danh sách báo cáo cuối tháng"
                 description={getMonthlyReportApiErrorMessage(
                   reportsError,
                   'Vui lòng kiểm tra kết nối máy chủ và thử lại.'
@@ -734,6 +948,8 @@ const TeacherMonthlyReportScreen = () => {
                   {reports.map(report => {
                     const isActive = report.id === resolvedActiveId;
                     const statusMeta = REPORT_STATUS_META[report.status];
+                    const hideCode =
+                      isTutorClass || report.classType === 'TUTOR';
                     return (
                       <button
                         key={report.id}
@@ -749,7 +965,12 @@ const TeacherMonthlyReportScreen = () => {
                           className="teacher-monthly-report__status-dot"
                           style={{ backgroundColor: statusMeta.dotColor }}
                         />
-                        <span>{report.studentName}</span>
+                        <span>
+                          {report.studentName}
+                          {!hideCode && report.studentCode
+                            ? ` (${report.studentCode})`
+                            : ''}
+                        </span>
                       </button>
                     );
                   })}
@@ -757,21 +978,38 @@ const TeacherMonthlyReportScreen = () => {
 
                 {activeReport && (
                   <div className="teacher-monthly-report__split">
-                    <ReportEditorForm
+                    <ReportEditor
                       report={activeReport}
                       saving={upsertMutation.isPending}
                       sending={
                         upsertMutation.isPending || sendMutation.isPending
                       }
+                      savingSession={
+                        upsertFeedbackMutation.isPending ||
+                        deleteFeedbackMutation.isPending
+                      }
                       onChange={handleDraftChange}
                       onSaveDraft={handleSaveDraft}
                       onSend={handleSendActiveReport}
+                      onUpsertSession={handleUpsertSessionFromReport}
+                      onDeleteSession={handleDeleteSessionFromReport}
                     />
 
                     <div className="teacher-monthly-report__preview-col">
-                      <ReportCardPreview
+                      <ReportPreview
                         report={activeReport}
                         showExportActions
+                        extraActions={
+                          activeReport.status === 'SENT' ? (
+                            <AppButton
+                              type="primary"
+                              icon={<CheckCircleOutlined />}
+                              onClick={() => setPayModalReport(activeReport)}
+                            >
+                              Đối chiếu &amp; Đã đóng
+                            </AppButton>
+                          ) : undefined
+                        }
                       />
                     </div>
                   </div>
@@ -850,7 +1088,7 @@ const TeacherMonthlyReportScreen = () => {
         )}
       </div>
 
-      <BankQrConfigModal
+      <BankModal
         key={bankModalOpen ? 'bank-modal-open' : 'bank-modal-closed'}
         open={bankModalOpen}
         initialAccount={defaultBankAccount}
@@ -858,8 +1096,17 @@ const TeacherMonthlyReportScreen = () => {
         onCancel={() => setBankModalOpen(false)}
         onSave={handleSaveDefaultBank}
       />
+
+      <PayModal
+        key={payModalReport ? `pay-${payModalReport.id}` : 'pay-closed'}
+        open={Boolean(payModalReport)}
+        report={payModalReport}
+        saving={markPaidMutation.isPending}
+        onCancel={() => setPayModalReport(null)}
+        onConfirm={handleConfirmPaid}
+      />
     </AppPage>
   );
 };
 
-export default TeacherMonthlyReportScreen;
+export default TeacherReport;

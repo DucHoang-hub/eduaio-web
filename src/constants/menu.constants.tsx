@@ -13,7 +13,7 @@ import {
 import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
-import { MonthlyReportPaths } from '@/features/monthly-report/constants/monthlyReport.paths';
+import { MonthlyReportPaths } from '@/features/monthly-report/constants/mr.paths';
 import { ActivityPaths as ParentActivityPaths } from '@/features/parents/constants';
 import { ActivityPaths as StudentActivityPaths } from '@/features/students/constants';
 import { TeacherPaths } from '@/features/teachers/constants';

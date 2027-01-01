@@ -7,10 +7,7 @@ import { MonthlyReportPaths } from '../constants';
 const TEACHER_MONTHLY_REPORT_SCREEN: RouteItemDef = {
   id: 'TEACHER_MONTHLY_REPORT',
   path: MonthlyReportPaths.TEACHER_REPORT,
-  Component: lazy(
-    () =>
-      import('../screens/TeacherMonthlyReportScreen/TeacherMonthlyReportScreen')
-  ),
+  Component: lazy(() => import('../screens/TeacherReport')),
   auth: true,
   roles: ['ADMIN', 'TEACHER'],
 };
@@ -18,10 +15,7 @@ const TEACHER_MONTHLY_REPORT_SCREEN: RouteItemDef = {
 const PARENT_MONTHLY_REPORT_SCREEN: RouteItemDef = {
   id: 'PARENT_MONTHLY_REPORT',
   path: MonthlyReportPaths.PARENT_REPORT,
-  Component: lazy(
-    () =>
-      import('../screens/ParentMonthlyReportScreen/ParentMonthlyReportScreen')
-  ),
+  Component: lazy(() => import('../screens/ParentReport')),
   auth: true,
   roles: ['ADMIN', 'TEACHER', 'PARENT'],
 };

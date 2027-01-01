@@ -3,25 +3,34 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryHookOptions } from '@/types/app.types';
 
 import {
+  deleteDailyFeedbackApi,
   deleteMonthlyReportApi,
   getBankConfigApi,
+  getDailyFeedbacksApi,
   getMonthlyReportsApi,
   markMonthlyReportPaidApi,
   sendMonthlyReportsApi,
   updateBankConfigApi,
+  upsertDailyFeedbackApi,
   upsertMonthlyReportApi,
-} from '../api/monthlyReport.api';
-import { EMPTY_BANK_ACCOUNT } from '../constants/monthlyReport.constants';
-import { useMonthlyReportStore } from '../stores/monthlyReport.store';
+} from '../api/mr.api';
+import { DEFAULT_SESSION_FEE, EMPTY_BANK_ACCOUNT } from '../constants/mr.const';
+import { normalizeSessionRecords } from '../helpers/mr.helpers';
+import { useMonthlyReportStore } from '../stores/mr.store';
 import type {
   BankAccountInfo,
+  DailyFeedbackRecord,
+  DeleteDailyFeedbackParams,
+  GetDailyFeedbacksParams,
   GetMonthlyReportsParams,
+  MarkMonthlyReportPaidRequest,
   MonthlyReport,
   UpdateBankConfigRequest,
+  UpsertDailyFeedbackPayload,
   UpsertMonthlyReportPayload,
-} from '../types/monthlyReport.types';
+} from '../types/mr.types';
 
-const unwrapData = <T>(payload: unknown): T | null => {
+export const unwrapMonthlyReportData = <T>(payload: unknown): T | null => {
   if (!payload || typeof payload !== 'object') return null;
   const record = payload as Record<string, unknown>;
   if ('data' in record && record.data !== undefined) {
@@ -39,18 +48,54 @@ const normalizeBankAccount = (
   accountName: raw?.accountName ?? '',
 });
 
-const normalizeReport = (raw: MonthlyReport): MonthlyReport => ({
-  ...raw,
-  id: String(raw.id),
-  classId: String(raw.classId),
-  studentId: String(raw.studentId ?? ''),
-  algebraTags: Array.isArray(raw.algebraTags) ? raw.algebraTags : [],
-  algebraComment: raw.algebraComment ?? '',
-  geometryTags: Array.isArray(raw.geometryTags) ? raw.geometryTags : [],
-  geometryComment: raw.geometryComment ?? '',
-  homeworkNote: raw.homeworkNote ?? '',
-  bankAccount: normalizeBankAccount(raw.bankAccount),
-});
+const normalizeReport = (raw: MonthlyReport): MonthlyReport => {
+  const homeworkSessions = normalizeSessionRecords(raw.homeworkSessions);
+  const rawSessionFee = Number(raw.sessionFee);
+  const sessionFee =
+    Number.isFinite(rawSessionFee) && rawSessionFee > 0
+      ? rawSessionFee
+      : DEFAULT_SESSION_FEE;
+
+  return {
+    ...raw,
+    id: String(raw.id),
+    classId: String(raw.classId),
+    classType:
+      raw.classType === 'TUTOR' || raw.classType === 'SCHOOL'
+        ? raw.classType
+        : undefined,
+    studentId: String(raw.studentId ?? ''),
+    algebraTags: Array.isArray(raw.algebraTags) ? raw.algebraTags : [],
+    algebraComment: raw.algebraComment ?? '',
+    geometryTags: Array.isArray(raw.geometryTags) ? raw.geometryTags : [],
+    geometryComment: raw.geometryComment ?? '',
+    homeworkStatus: raw.homeworkStatus ?? 'COMPLETE',
+    homeworkNote: raw.homeworkNote ?? '',
+    homeworkSessions,
+    sessionsCount: Number.isFinite(Number(raw.sessionsCount))
+      ? Number(raw.sessionsCount)
+      : 0,
+    sessionFee,
+    tuitionAmount: Number.isFinite(Number(raw.tuitionAmount))
+      ? Number(raw.tuitionAmount)
+      : 0,
+    paidAmount:
+      raw.paidAmount !== undefined && raw.paidAmount !== null
+        ? Number(raw.paidAmount)
+        : undefined,
+    paymentMethod:
+      raw.paymentMethod === 'CASH' || raw.paymentMethod === 'TRANSFER'
+        ? raw.paymentMethod
+        : undefined,
+    transactionRef: raw.transactionRef ?? undefined,
+    paymentNote: raw.paymentNote ?? undefined,
+    verifiedBy:
+      raw.verifiedBy !== undefined && raw.verifiedBy !== null
+        ? Number(raw.verifiedBy)
+        : undefined,
+    bankAccount: normalizeBankAccount(raw.bankAccount),
+  };
+};
 
 export const useGetMonthlyReports = (
   params?: GetMonthlyReportsParams,
@@ -60,9 +105,9 @@ export const useGetMonthlyReports = (
     queryKey: ['getMonthlyReportsApi', params ?? null],
     queryFn: async () => {
       const res = await getMonthlyReportsApi(params);
-      const raw = unwrapData<MonthlyReport[] | { list?: MonthlyReport[] }>(
-        res.data
-      );
+      const raw = unwrapMonthlyReportData<
+        MonthlyReport[] | { list?: MonthlyReport[] }
+      >(res.data);
       const list = Array.isArray(raw)
         ? raw
         : Array.isArray(raw?.list)
@@ -85,7 +130,7 @@ export const useUpsertMonthlyReport = () => {
       payload: UpsertMonthlyReportPayload
     ): Promise<MonthlyReport> => {
       const res = await upsertMonthlyReportApi(payload);
-      const data = unwrapData<MonthlyReport>(res.data);
+      const data = unwrapMonthlyReportData<MonthlyReport>(res.data);
       if (!data?.id) {
         throw new Error('Phản hồi lưu phiếu báo cáo không hợp lệ.');
       }
@@ -122,7 +167,7 @@ export const useSendMonthlyReports = () => {
     mutationKey: ['sendMonthlyReportsApi'],
     mutationFn: async (ids: string[]): Promise<MonthlyReport[]> => {
       const res = await sendMonthlyReportsApi({ ids });
-      const raw = unwrapData<MonthlyReport[]>(res.data);
+      const raw = unwrapMonthlyReportData<MonthlyReport[]>(res.data);
       const list = Array.isArray(raw) ? raw.map(normalizeReport) : [];
       list.forEach(item => {
         useMonthlyReportStore.getState().upsertReport(item);
@@ -140,9 +185,11 @@ export const useMarkMonthlyReportPaid = () => {
 
   return useMutation({
     mutationKey: ['markMonthlyReportPaidApi'],
-    mutationFn: async (id: string): Promise<MonthlyReport> => {
-      const res = await markMonthlyReportPaidApi({ id });
-      const data = unwrapData<MonthlyReport>(res.data);
+    mutationFn: async (
+      payload: MarkMonthlyReportPaidRequest
+    ): Promise<MonthlyReport> => {
+      const res = await markMonthlyReportPaidApi(payload);
+      const data = unwrapMonthlyReportData<MonthlyReport>(res.data);
       if (!data?.id) {
         throw new Error('Phản hồi xác nhận thanh toán không hợp lệ.');
       }
@@ -163,7 +210,7 @@ export const useGetBankConfig = (
     queryKey: ['getBankConfigApi'],
     queryFn: async () => {
       const res = await getBankConfigApi();
-      const data = unwrapData<BankAccountInfo>(res.data);
+      const data = unwrapMonthlyReportData<BankAccountInfo>(res.data);
       const normalized = data
         ? normalizeBankAccount(data)
         : { ...EMPTY_BANK_ACCOUNT };
@@ -183,13 +230,63 @@ export const useUpdateBankConfig = () => {
       payload: UpdateBankConfigRequest
     ): Promise<BankAccountInfo> => {
       const res = await updateBankConfigApi(payload);
-      const data = unwrapData<BankAccountInfo>(res.data);
+      const data = unwrapMonthlyReportData<BankAccountInfo>(res.data);
       const normalized = normalizeBankAccount(data ?? payload);
       useMonthlyReportStore.getState().setDefaultBankAccount(normalized);
       return normalized;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['getBankConfigApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
+    },
+  });
+};
+
+export const fetchDailyFeedbacksList = async (
+  params: GetDailyFeedbacksParams
+): Promise<DailyFeedbackRecord[]> => {
+  const res = await getDailyFeedbacksApi(params);
+  const raw = unwrapMonthlyReportData<DailyFeedbackRecord[]>(res.data);
+  return Array.isArray(raw) ? raw : [];
+};
+
+export const useUpsertDailyFeedback = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['upsertDailyFeedbackApi'],
+    mutationFn: async (
+      payload: UpsertDailyFeedbackPayload
+    ): Promise<DailyFeedbackRecord> => {
+      const res = await upsertDailyFeedbackApi(payload);
+      const data = unwrapMonthlyReportData<DailyFeedbackRecord>(res.data);
+      if (!data?.id) {
+        throw new Error('Phản hồi lưu buổi học không hợp lệ.');
+      }
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['getDailyFeedbackCalendarApi'],
+      });
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
+    },
+  });
+};
+
+export const useDeleteDailyFeedback = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['deleteDailyFeedbackApi'],
+    mutationFn: async (params: DeleteDailyFeedbackParams) => {
+      await deleteDailyFeedbackApi(params);
+      return params;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['getDailyFeedbackCalendarApi'],
+      });
       queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
     },
   });

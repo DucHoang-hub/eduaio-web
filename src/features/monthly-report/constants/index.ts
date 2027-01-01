@@ -1,3 +1,3 @@
-export * from './monthlyReport.constants';
-export * from './monthlyReport.endpoints';
-export * from './monthlyReport.paths';
+export * from './mr.const';
+export * from './mr.endpoints';
+export * from './mr.paths';

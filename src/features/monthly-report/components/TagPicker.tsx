@@ -1,12 +1,10 @@
-import './SuggestionTagPicker.css';
-
 import { CheckOutlined } from '@ant-design/icons';
 import { Input, Tag } from 'antd';
 import { type FC } from 'react';
 
-import type { ReviewSuggestionItem } from '../../types/monthlyReport.types';
+import type { ReviewSuggestionItem } from '../types/mr.types';
 
-type SuggestionTagPickerProps = {
+type TagPickerProps = {
   title: string;
   placeholder: string;
   suggestions: ReviewSuggestionItem[];
@@ -16,7 +14,7 @@ type SuggestionTagPickerProps = {
   disabled?: boolean;
 };
 
-const SuggestionTagPicker: FC<SuggestionTagPickerProps> = ({
+const TagPicker: FC<TagPickerProps> = ({
   title,
   placeholder,
   suggestions,
@@ -87,4 +85,4 @@ const SuggestionTagPicker: FC<SuggestionTagPickerProps> = ({
   );
 };
 
-export default SuggestionTagPicker;
+export default TagPicker;

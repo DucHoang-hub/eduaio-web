@@ -1,7 +1,5 @@
-import './ParentMonthlyReportScreen.css';
-
 import { ArrowLeftOutlined, CheckCircleOutlined } from '@ant-design/icons';
-import { Alert, Empty, Popconfirm, Segmented, Select, Spin } from 'antd';
+import { Alert, Empty, Segmented, Select, Spin } from 'antd';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -13,22 +11,26 @@ import AppTag from '@/components/AppTag/AppTag';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { cn } from '@/utils/cn';
 
-import { ReportCardPreview } from '../../components';
+import { PayModal, ReportPreview } from '../components';
 import {
   HOMEWORK_STATUS_META,
   MonthlyReportPaths,
   REPORT_STATUS_META,
-} from '../../constants';
-import { getMonthlyReportApiErrorMessage } from '../../helpers/monthlyReport.helpers';
+} from '../constants';
+import {
+  getMonthlyReportApiErrorMessage,
+  groupSessionsByHomework,
+} from '../helpers/mr.helpers';
 import {
   useGetMonthlyReports,
   useMarkMonthlyReportPaid,
-} from '../../services/monthlyReport.services';
-import { formatMonthLabel, formatVnd } from '../../utils/vietQr.utils';
+} from '../services/mr.services';
+import type { MarkMonthlyReportPaidRequest } from '../types/mr.types';
+import { formatMonthLabel, formatVnd } from '../utils/qr.utils';
 
 type PaymentFilter = 'ALL' | 'SENT' | 'PAID';
 
-const ParentMonthlyReportScreen = () => {
+const ParentReport = () => {
   const navigate = useNavigate();
   const role = useAuthStore(state => state.role);
   const {
@@ -43,6 +45,7 @@ const ParentMonthlyReportScreen = () => {
   const [selectedStudentCode, setSelectedStudentCode] = useState<string>('ALL');
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('ALL');
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [payModalOpen, setPayModalOpen] = useState<boolean>(false);
 
   const visibleReports = useMemo(() => {
     return reports
@@ -54,15 +57,24 @@ const ParentMonthlyReportScreen = () => {
   }, [reports]);
 
   const studentOptions = useMemo(() => {
-    const map = new Map<string, string>();
+    const map = new Map<string, { name: string; isTutorOnly: boolean }>();
     visibleReports.forEach(report => {
-      map.set(report.studentCode, report.studentName);
+      const existing = map.get(report.studentCode);
+      if (existing) {
+        existing.isTutorOnly =
+          existing.isTutorOnly && report.classType === 'TUTOR';
+      } else {
+        map.set(report.studentCode, {
+          name: report.studentName,
+          isTutorOnly: report.classType === 'TUTOR',
+        });
+      }
     });
     return [
       { value: 'ALL', label: 'Tất cả học sinh' },
-      ...Array.from(map.entries()).map(([code, name]) => ({
+      ...Array.from(map.entries()).map(([code, info]) => ({
         value: code,
-        label: `${name} (${code})`,
+        label: info.isTutorOnly ? info.name : `${info.name} (${code})`,
       })),
     ];
   }, [visibleReports]);
@@ -92,10 +104,11 @@ const ParentMonthlyReportScreen = () => {
     return filteredReports[0] ?? null;
   }, [selectedReportId, filteredReports]);
 
-  const handleConfirmPaid = async () => {
+  const handleConfirmPaid = async (payload: MarkMonthlyReportPaidRequest) => {
     if (!activeReport) return;
     try {
-      await markPaidMutation.mutateAsync(activeReport.id);
+      await markPaidMutation.mutateAsync(payload);
+      setPayModalOpen(false);
       AppMessage.success(
         `Đã xác nhận thanh toán học phí tháng ${formatMonthLabel(activeReport.month)} cho em ${activeReport.studentName}`
       );
@@ -152,7 +165,7 @@ const ParentMonthlyReportScreen = () => {
           <Alert
             type="error"
             showIcon
-            message="Không thể tải danh sách báo cáo học tập"
+            title="Không thể tải danh sách báo cáo học tập"
             description={getMonthlyReportApiErrorMessage(
               error,
               'Vui lòng kiểm tra kết nối máy chủ và thử lại.'
@@ -182,6 +195,12 @@ const ParentMonthlyReportScreen = () => {
                 const isActive = report.id === activeReport?.id;
                 const statusMeta = REPORT_STATUS_META[report.status];
                 const hwMeta = HOMEWORK_STATUS_META[report.homeworkStatus];
+                const sessions = report.homeworkSessions ?? [];
+                const grouped = groupSessionsByHomework(sessions);
+                const hwLabel =
+                  sessions.length > 0
+                    ? `BTVN: ${grouped.COMPLETE.length} đủ${grouped.INCOMPLETE.length > 0 ? ` / ${grouped.INCOMPLETE.length} thiếu` : ''}${grouped.NOT_DONE.length > 0 ? ` / ${grouped.NOT_DONE.length} chưa` : ''}`
+                    : `BTVN: ${hwMeta.label}`;
 
                 return (
                   <button
@@ -215,7 +234,7 @@ const ParentMonthlyReportScreen = () => {
 
                     <div className="parent-monthly-report__item-bottom">
                       <AppTag color={hwMeta.tagColor} size="small">
-                        BTVN: {hwMeta.label}
+                        {hwLabel}
                       </AppTag>
                       <span className="parent-monthly-report__item-amount">
                         {formatVnd(report.tuitionAmount)}
@@ -227,27 +246,19 @@ const ParentMonthlyReportScreen = () => {
             </div>
 
             {activeReport && (
-              <ReportCardPreview
+              <ReportPreview
                 report={activeReport}
                 title={`Phiếu tháng ${formatMonthLabel(activeReport.month)}`}
                 showExportActions
                 extraActions={
                   activeReport.status === 'SENT' ? (
-                    <Popconfirm
-                      title="Xác nhận đã chuyển khoản?"
-                      description="Trạng thái phiếu sẽ chuyển sang Đã đóng học phí để giáo viên đối soát."
-                      okText="Xác nhận"
-                      cancelText="Hủy"
-                      onConfirm={handleConfirmPaid}
+                    <AppButton
+                      type="primary"
+                      icon={<CheckCircleOutlined />}
+                      onClick={() => setPayModalOpen(true)}
                     >
-                      <AppButton
-                        type="primary"
-                        icon={<CheckCircleOutlined />}
-                        loading={markPaidMutation.isPending}
-                      >
-                        Xác nhận đã chuyển khoản
-                      </AppButton>
-                    </Popconfirm>
+                      Xác nhận đã chuyển khoản
+                    </AppButton>
                   ) : (
                     <AppTag color="success" icon={<CheckCircleOutlined />}>
                       Đã hoàn thành học phí
@@ -259,8 +270,23 @@ const ParentMonthlyReportScreen = () => {
           </div>
         )}
       </div>
+
+      <PayModal
+        key={
+          payModalOpen && activeReport
+            ? `parent-pay-${activeReport.id}`
+            : 'parent-pay-closed'
+        }
+        open={payModalOpen && Boolean(activeReport)}
+        report={activeReport}
+        title="Xác nhận đã thanh toán học phí"
+        confirmText="Xác nhận đã chuyển khoản"
+        saving={markPaidMutation.isPending}
+        onCancel={() => setPayModalOpen(false)}
+        onConfirm={handleConfirmPaid}
+      />
     </AppPage>
   );
 };
 
-export default ParentMonthlyReportScreen;
+export default ParentReport;

@@ -1,11 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { EMPTY_BANK_ACCOUNT } from '../constants/monthlyReport.constants';
-import type {
-  BankAccountInfo,
-  MonthlyReport,
-} from '../types/monthlyReport.types';
+import { EMPTY_BANK_ACCOUNT } from '../constants/mr.const';
+import type { BankAccountInfo, MonthlyReport } from '../types/mr.types';
 
 interface MonthlyReportState {
   reports: MonthlyReport[];

@@ -1,6 +1,20 @@
 export type HomeworkStatus = 'COMPLETE' | 'INCOMPLETE' | 'NOT_DONE';
 
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT';
+
+export type PaymentMethod = 'TRANSFER' | 'CASH';
+
+export type ClassType = 'SCHOOL' | 'TUTOR';
+
 export type ReportStatus = 'DRAFT' | 'SENT' | 'PAID';
+
+export interface SessionRecord {
+  id?: number;
+  date: string; // 'YYYY-MM-DD'
+  attendanceStatus: AttendanceStatus;
+  homeworkStatus: HomeworkStatus;
+  note?: string;
+}
 
 export interface VietQrBankOption {
   code: string;
@@ -25,6 +39,7 @@ export interface ReviewSuggestionItem {
 export interface MonthlyReportClassOption {
   id: string;
   name: string;
+  classType?: ClassType;
 }
 
 export interface MonthlyReport {
@@ -32,6 +47,7 @@ export interface MonthlyReport {
   month: string; // 'YYYY-MM'
   classId: string;
   className: string;
+  classType?: ClassType;
   studentId: string;
   studentCode: string;
   studentName: string;
@@ -45,13 +61,20 @@ export interface MonthlyReport {
   geometryComment: string;
   homeworkStatus: HomeworkStatus;
   homeworkNote: string;
+  homeworkSessions: SessionRecord[];
   sessionsCount: number;
+  sessionFee?: number;
   tuitionAmount: number;
   transferNote: string;
   bankAccount: BankAccountInfo;
   status: ReportStatus;
   sentAt?: string;
   paidAt?: string;
+  paidAmount?: number;
+  paymentMethod?: PaymentMethod;
+  transactionRef?: string;
+  paymentNote?: string;
+  verifiedBy?: number;
   updatedAt: string;
 }
 
@@ -74,6 +97,11 @@ export interface SendMonthlyReportsRequest {
 
 export interface MarkMonthlyReportPaidRequest {
   id: string;
+  paidAmount: number;
+  paymentMethod: PaymentMethod;
+  transactionRef?: string;
+  paymentNote?: string;
+  paidAt?: string;
 }
 
 export type UpdateBankConfigRequest = BankAccountInfo;
@@ -83,4 +111,41 @@ export interface MonthlyReportStats {
   draft: number;
   sent: number;
   paid: number;
+}
+
+// Self-contained daily-feedback types to avoid cross-feature dependencies
+export interface DailyFeedbackRecord {
+  id: number;
+  classId: number;
+  scheduleId?: number | null;
+  studentId: string;
+  studentName?: string | null;
+  sessionDate: string;
+  attendanceStatus: AttendanceStatus;
+  homeworkStatus: HomeworkStatus;
+  note?: string | null;
+  algebraNote?: string | null;
+  geometryNote?: string | null;
+}
+
+export interface GetDailyFeedbacksParams {
+  classId: string | number;
+  month?: string;
+  sessionDate?: string;
+  studentId?: string;
+}
+
+export interface UpsertDailyFeedbackPayload {
+  classId: string | number;
+  studentId: string;
+  studentName?: string;
+  sessionDate: string;
+  attendanceStatus: AttendanceStatus;
+  homeworkStatus: HomeworkStatus;
+  note?: string;
+}
+
+export interface DeleteDailyFeedbackParams {
+  classId: string | number;
+  feedbackId: number;
 }
