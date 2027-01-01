@@ -5,6 +5,6 @@ export const initSearchStudentValues: QuerySearchStudent = {
   perPage: 20,
   filterName: '',
   filterPhone: '',
-  filterIdStudent: '',
   filterStudentId: '',
+  filterClass: '',
 };

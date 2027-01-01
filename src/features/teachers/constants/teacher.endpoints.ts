@@ -1,6 +1,6 @@
 export const TeacherEndpoints = {
   GET_CLASS_YEARS: '/academic-years',
-  GET_LIST: '/operation/teacher/search',
+  GET_LIST: '/classes/students',
   POST_CLASS: '/classes',
 
   // 1. Nhóm Lớp học

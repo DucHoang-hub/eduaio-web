@@ -22,7 +22,6 @@ import type { QuerySearchStudent, Student } from '../../types/teacher.types';
 type StudentSearchField = 'name' | 'phone' | 'studentId' | 'class';
 
 type StudentListScreenProps = {
-  autoLoad?: boolean;
   showAttendance?: boolean;
   titlePage?: string;
   hideTitle?: boolean;
@@ -32,7 +31,6 @@ type StudentListScreenProps = {
 };
 
 const StudentListScreen = ({
-  autoLoad = false,
   showAttendance = false,
   titlePage = 'QUẢN LÝ DANH SÁCH HỌC SINH',
   hideTitle = false,
@@ -40,30 +38,43 @@ const StudentListScreen = ({
   hiddenSearchFields = [],
   classId,
 }: StudentListScreenProps) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
   const [querySearch, setQuerySearch] = useQueryState<QuerySearchStudent>({
-    initValue: structuredClone(initSearchStudentValues),
+    initValue: initSearchStudentValues,
   });
 
-  const hasQueryInUrl = searchParams.toString().length > 0;
-  const shouldLoad = autoLoad || hasQueryInUrl;
+  const currentPage = Number(querySearch.page) || 1;
+  const currentPerPage = Number(querySearch.perPage) || 20;
+  const filterName = querySearch.filterName?.trim() || undefined;
+  const filterPhone = querySearch.filterPhone?.trim() || undefined;
+  const filterStudentId = querySearch.filterStudentId?.trim() || undefined;
+  const filterClass = querySearch.filterClass?.trim() || undefined;
 
   const { data: globalData, isFetching: isFetchingGlobal } = useGetStudentList(
-    querySearch,
     {
-      enabled: shouldLoad && !classId,
+      page: currentPage,
+      perPage: currentPerPage,
+      filterName: filterName ?? '',
+      filterPhone: filterPhone ?? '',
+      filterStudentId: filterStudentId ?? '',
+      filterClass: filterClass ?? '',
+    },
+    {
+      enabled: !classId,
     }
   );
 
   const { data: classData, isFetching: isFetchingClass } = useGetClassStudents(
     {
       classId,
-      page: querySearch.page,
-      perPage: querySearch.perPage,
-      search: querySearch.filterName || querySearch.filterStudentId,
+      page: currentPage,
+      perPage: currentPerPage,
+      filterName,
+      filterPhone,
+      filterStudentId,
     },
     {
-      enabled: shouldLoad && Boolean(classId),
+      enabled: Boolean(classId),
     }
   );
 
@@ -75,7 +86,7 @@ const StudentListScreen = ({
       title: 'Stt',
       key: 'stt',
       render: (_: unknown, __: unknown, index: number) =>
-        getTableIndex(index, querySearch.page, querySearch.perPage),
+        getTableIndex(index, currentPage, currentPerPage),
     },
     {
       title: 'Mã học sinh',
@@ -156,7 +167,8 @@ const StudentListScreen = ({
     },
   ];
 
-  const handleSearch = (values: QuerySearchStudent) => setQuerySearch(values);
+  const handleSearch = (values: QuerySearchStudent) =>
+    setQuerySearch({ ...values, page: 1 });
 
   const pagination = useAntdPagination({
     metadata: data?.metadata,
@@ -180,11 +192,9 @@ const StudentListScreen = ({
           </FormField>
         )}
 
-        {!hiddenSearchFields.includes('phone') && (
-          <FormField name="filterPhone" label="Số điện thoại">
-            <InputField placeholder="Nhập số điện thoại" />
-          </FormField>
-        )}
+        <FormField name="filterPhone" label="Số điện thoại">
+          <InputField placeholder="Nhập số điện thoại" />
+        </FormField>
 
         {!hiddenSearchFields.includes('studentId') && (
           <FormField name="filterStudentId" label="Mã học sinh">
@@ -201,14 +211,14 @@ const StudentListScreen = ({
     </AppSearchFilter>
   );
 
-  const tableContent = shouldLoad && (
+  const tableContent = (
     <AppTable
       className="mt-5"
       loading={isFetching}
       header={
         <AppHeaderTable
           title="Danh sách học sinh"
-          resultSearch={`${data?.metadata.total ?? 0} bản ghi`}
+          resultSearch={`${data?.metadata?.total ?? 0} bản ghi`}
         />
       }
       rowKey={record => record.studentId}

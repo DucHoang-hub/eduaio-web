@@ -23,10 +23,39 @@ import type {
   UpdateScheduleRequest,
 } from '../types/teacher.types';
 
+const buildStudentQueryString = (
+  params?: Partial<QueryClassStudents>
+): string => {
+  if (!params) return '';
+
+  const searchParams = new URLSearchParams();
+  const appendValue = (key: string, value?: string | number) => {
+    if (value === undefined || value === null) return;
+    const text = String(value).trim();
+    if (text) {
+      searchParams.set(key, text);
+    }
+  };
+
+  // Preserve camelCase aliases expected by FastAPI student endpoints
+  appendValue('page', params.page);
+  appendValue('perPage', params.perPage);
+  appendValue('search', params.search);
+  appendValue('filterName', params.filterName);
+  appendValue('filterPhone', params.filterPhone);
+  appendValue('filterStudentId', params.filterStudentId);
+  appendValue('filterClass', params.filterClass);
+
+  const query = searchParams.toString();
+  return query ? `?${query}` : '';
+};
+
 export const getStudentListApi = (
   params: QuerySearchStudent
 ): Promise<AxiosResponse<StudentListResponse>> => {
-  return instanceApi.get(TeacherEndpoints.GET_LIST, { params });
+  return instanceApi.get(
+    `${TeacherEndpoints.GET_LIST}${buildStudentQueryString(params)}`
+  );
 };
 
 export const getClassYearsApi = (): Promise<
@@ -126,13 +155,15 @@ export const deleteScheduleApi = (
 export const getClassStudentsApi = (
   params?: QueryClassStudents
 ): Promise<AxiosResponse<StudentListResponse>> => {
+  const queryString = buildStudentQueryString(params);
   if (params?.classId) {
     return instanceApi.get(
-      `${TeacherEndpoints.GET_CLASSES}/${params.classId}/students`,
-      { params }
+      `${TeacherEndpoints.GET_CLASSES}/${params.classId}/students${queryString}`
     );
   }
-  return instanceApi.get(TeacherEndpoints.GET_CLASS_STUDENTS, { params });
+  return instanceApi.get(
+    `${TeacherEndpoints.GET_CLASS_STUDENTS}${queryString}`
+  );
 };
 
 export const postClassStudentApi = (

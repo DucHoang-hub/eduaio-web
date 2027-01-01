@@ -1,14 +1,20 @@
 import {
+  AppstoreOutlined,
   AuditOutlined,
   BookOutlined,
+  CalendarOutlined,
   DesktopOutlined,
   FileTextOutlined,
   MessageOutlined,
+  ProjectOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Link } from 'react-router';
 
 import { TeacherPaths } from '@/features/teachers/constants';
+import { WORKSPACE_MODE } from '@/features/workspace/constants/workspace.constants';
+import { WorkspacePaths } from '@/features/workspace/constants/workspace.paths';
+import type { WorkspaceMode } from '@/features/workspace/types/workspace.types';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -40,7 +46,6 @@ export const MENU_APP: MenuItem[] = [
     icon: <FileTextOutlined />,
     label: <Link to={TeacherPaths.MATERIAL}>Tài liệu & Bài tập</Link>,
   },
-
   {
     key: TeacherPaths.CHATBOT,
     icon: <MessageOutlined />,
@@ -52,3 +57,87 @@ export const MENU_APP: MenuItem[] = [
     label: <Link to={TeacherPaths.GRADE}>Theo dõi điểm</Link>,
   },
 ];
+
+export const MENU_WORKSPACE_CLEAN: MenuItem[] = [
+  {
+    key: WorkspacePaths.BOARD,
+    icon: <ProjectOutlined />,
+    label: <Link to={WorkspacePaths.BOARD}>Kanban cơ bản</Link>,
+  },
+  {
+    key: WorkspacePaths.CALENDAR,
+    icon: <CalendarOutlined />,
+    label: <Link to={WorkspacePaths.CALENDAR}>Lịch trình</Link>,
+  },
+];
+
+export const MENU_WORKSPACE_EDU: MenuItem[] = [
+  {
+    key: TeacherPaths.HOME,
+    icon: <DesktopOutlined />,
+    label: <Link to={TeacherPaths.HOME}>Trang chủ</Link>,
+  },
+  {
+    key: '/workspace',
+    icon: <AppstoreOutlined />,
+    label: 'Công việc & Lịch',
+    children: [
+      {
+        key: WorkspacePaths.BOARD,
+        label: <Link to={WorkspacePaths.BOARD}>Bảng Kanban</Link>,
+      },
+      {
+        key: WorkspacePaths.CALENDAR,
+        label: <Link to={WorkspacePaths.CALENDAR}>Lịch trình</Link>,
+      },
+    ],
+  },
+  {
+    key: '/class',
+    icon: <BookOutlined />,
+    label: 'Quản lý lớp học',
+    children: [
+      {
+        key: TeacherPaths.CLASS,
+        label: <Link to={TeacherPaths.CLASS}>Thông tin lớp học</Link>,
+      },
+      {
+        key: TeacherPaths.LIST_STUDENT_CLASS,
+        label: (
+          <Link to={TeacherPaths.LIST_STUDENT_CLASS}>Danh sách học sinh</Link>
+        ),
+      },
+    ],
+  },
+  {
+    key: TeacherPaths.MATERIAL,
+    icon: <FileTextOutlined />,
+    label: <Link to={TeacherPaths.MATERIAL}>Tài liệu & Giáo án</Link>,
+  },
+  {
+    key: TeacherPaths.GRADE,
+    icon: <AuditOutlined />,
+    label: <Link to={TeacherPaths.GRADE}>Tiến độ & Điểm số</Link>,
+  },
+  {
+    key: TeacherPaths.CHATBOT,
+    icon: <MessageOutlined />,
+    label: <Link to={TeacherPaths.CHATBOT}>Trợ lý AI / Chatbot</Link>,
+  },
+];
+
+export const getWorkspaceMenuByMode = (mode: WorkspaceMode): MenuItem[] => {
+  return mode === WORKSPACE_MODE.CLEAN
+    ? MENU_WORKSPACE_CLEAN
+    : MENU_WORKSPACE_EDU;
+};
+
+export const getDefaultOpenKeysByPathname = (pathname: string): string[] => {
+  if (pathname.startsWith('/workspace')) {
+    return ['/workspace'];
+  }
+  if (pathname.startsWith('/teacher/class')) {
+    return ['/class'];
+  }
+  return ['/class'];
+};
