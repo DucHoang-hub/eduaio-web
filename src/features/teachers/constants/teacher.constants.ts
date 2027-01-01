@@ -163,3 +163,20 @@ export const STUDENT_GENDER_OPTIONS = [
     value: STUDENT_GENDER.OTHER,
   },
 ];
+
+export const STUDENT_COLOR_PALETTE = [
+  '#2563eb',
+  '#16a34a',
+  '#dc2626',
+  '#9333ea',
+  '#ea580c',
+  '#0891b2',
+  '#ca8a04',
+  '#db2777',
+  '#4f46e5',
+  '#0d9488',
+  '#65a30d',
+  '#be123c',
+] as const;
+
+export const DEFAULT_SESSION_FEE = 150000;

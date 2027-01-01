@@ -19,9 +19,10 @@ import AddStudentModal from './AddStudentModal';
 
 export type ClassStudentsProps = {
   classId?: string;
+  classType?: 'SCHOOL' | 'TUTOR';
 };
 
-const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
+const ClassStudents: FC<ClassStudentsProps> = ({ classId, classType }) => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [messageApi, contextHolder] = message.useMessage();
   const { mutate: importClassStudents, isPending: isImporting } =
@@ -86,6 +87,7 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
         </div>
         <StudentListScreen
           classId={classId}
+          classType={classType}
           showAttendance
           hideTitle
           embedded
@@ -105,6 +107,7 @@ const ClassStudents: FC<ClassStudentsProps> = ({ classId }) => {
       <AddStudentModal
         open={isAddModalOpen}
         classId={classId}
+        classType={classType}
         onCancel={() => setIsAddModalOpen(false)}
       />
     </>

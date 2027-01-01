@@ -1,5 +1,6 @@
 import { UserAddOutlined } from '@ant-design/icons';
-import { type FC, useEffect } from 'react';
+import { InputNumber } from 'antd';
+import { type FC, useEffect, useMemo } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppMessage from '@/components/AppMessage/AppMessage';
@@ -12,16 +13,26 @@ import {
   useForm,
 } from '@/components/Form';
 
-import { STUDENT_GENDER_OPTIONS } from '../constants/teacher.constants';
+import {
+  CLASS_TYPE,
+  DEFAULT_SESSION_FEE,
+  STUDENT_GENDER_OPTIONS,
+} from '../constants/teacher.constants';
 import { getStudentApiErrorMessage } from '../helpers/teacher.helpers';
-import { addStudentSchema } from '../schemas/teacher.schemas';
+import { createAddStudentSchema } from '../schemas/teacher.schemas';
 import { usePostClassStudent } from '../services/teacher.services';
 import type { AddStudentFormValues } from '../types/teacher.types';
-import { convertRequestCreateClassStudent } from '../utils/teachers.utils';
+import {
+  convertRequestCreateClassStudent,
+  vndInputFormatter,
+  vndInputParser,
+} from '../utils/teachers.utils';
+import StudentColorPicker from './StudentColorPicker';
 
 export type AddStudentModalProps = {
   open: boolean;
   classId?: string;
+  classType?: 'SCHOOL' | 'TUTOR';
   onCancel: () => void;
   onSuccess?: () => void;
 };
@@ -29,15 +40,19 @@ export type AddStudentModalProps = {
 const AddStudentModal: FC<AddStudentModalProps> = ({
   open,
   classId,
+  classType,
   onCancel,
   onSuccess,
 }) => {
   const [form] = useForm();
+  const isTutor = classType === CLASS_TYPE.TUTOR;
+  const schema = useMemo(() => createAddStudentSchema(isTutor), [isTutor]);
   const { mutate: postClassStudentMutation, isPending } = usePostClassStudent();
 
   useEffect(() => {
     if (open) {
       form.resetFields();
+      form.setFieldsValue({ sessionFee: DEFAULT_SESSION_FEE, color: null });
     }
   }, [open, form]);
 
@@ -56,7 +71,7 @@ const AddStudentModal: FC<AddStudentModalProps> = ({
       return;
     }
 
-    const payload = convertRequestCreateClassStudent(classId, values);
+    const payload = convertRequestCreateClassStudent(classId, values, isTutor);
 
     postClassStudentMutation(payload, {
       onSuccess: () => {
@@ -96,22 +111,27 @@ const AddStudentModal: FC<AddStudentModalProps> = ({
     >
       <AppForm
         form={form}
-        schema={addStudentSchema}
+        schema={schema}
         layout="vertical"
         className="pt-2"
+        initialValues={{ sessionFee: DEFAULT_SESSION_FEE, color: null }}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <FormField name="name" label="Tên học sinh" showRequiredMark>
             <InputField placeholder="VD: Nguyễn Văn An" size="large" />
           </FormField>
 
-          <FormField name="studentId" label="Mã học sinh" showRequiredMark>
-            <InputField placeholder="VD: HS-2026001" size="large" />
-          </FormField>
+          {!isTutor && (
+            <FormField name="studentId" label="Mã học sinh" showRequiredMark>
+              <InputField placeholder="VD: HS-2026001" size="large" />
+            </FormField>
+          )}
 
-          <FormField name="idStudent" label="Mã sinh viên">
-            <InputField placeholder="VD: SV-2026001" size="large" />
-          </FormField>
+          {!isTutor && (
+            <FormField name="idStudent" label="Mã sinh viên">
+              <InputField placeholder="VD: SV-2026001" size="large" />
+            </FormField>
+          )}
 
           <FormField name="gender" label="Giới tính">
             <SelectField
@@ -128,6 +148,33 @@ const AddStudentModal: FC<AddStudentModalProps> = ({
 
           <FormField name="email" label="Email">
             <InputField placeholder="VD: hocsinh@truong.edu.vn" size="large" />
+          </FormField>
+
+          <FormField
+            name="sessionFee"
+            label={
+              isTutor
+                ? 'Học phí / buổi (VNĐ)'
+                : 'Học phí / buổi (VNĐ, tùy chọn)'
+            }
+          >
+            <InputNumber
+              className="w-full!"
+              size="large"
+              min={0}
+              step={10000}
+              placeholder="VD: 150.000"
+              formatter={vndInputFormatter}
+              parser={vndInputParser}
+            />
+          </FormField>
+
+          <FormField
+            name="color"
+            label="Màu trên lịch"
+            className="md:col-span-2"
+          >
+            <StudentColorPicker />
           </FormField>
         </div>
       </AppForm>

@@ -69,6 +69,7 @@ const ClassScreen = () => {
           <ClassStudents
             key={currentClass?.id}
             classId={currentClass?.id ? String(currentClass.id) : undefined}
+            classType={currentClass?.classType}
           />
         ),
       },

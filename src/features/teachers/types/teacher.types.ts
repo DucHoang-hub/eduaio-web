@@ -68,6 +68,8 @@ export type Student = {
   idStudent: string;
   gender: string;
   attendanceStatus?: AttendanceStatus;
+  sessionFee?: number | null;
+  color?: string | null;
 };
 
 export type ClassStudent = {
@@ -141,22 +143,39 @@ export type QueryClassStudents = {
 };
 
 export type AddStudentFormValues = {
-  studentId: string;
+  studentId?: string;
   name: string;
   idStudent?: string;
   phone?: string;
   email?: string;
   gender?: string;
+  sessionFee?: number | null;
+  color?: string | null;
 };
 
 export type CreateClassStudentRequest = {
   classId?: string;
-  studentId: string;
+  studentId?: string;
   name: string;
   idStudent?: string;
   phone?: string;
   email?: string;
   gender?: string;
+  sessionFee?: number | null;
+  color?: string | null;
+};
+
+export type UpdateClassStudentRequest = {
+  classId: string | number;
+  studentId: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  idStudent?: string;
+  gender?: string;
+  attendanceStatus?: AttendanceStatus | string;
+  sessionFee?: number | null;
+  color?: string | null;
 };
 
 export type ImportClassStudentsRequest = {

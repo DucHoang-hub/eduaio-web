@@ -20,6 +20,7 @@ import type {
   Student,
   StudentListResponse,
   UpdateClassRequest,
+  UpdateClassStudentRequest,
   UpdateScheduleRequest,
 } from '../types/teacher.types';
 
@@ -177,6 +178,16 @@ export const postClassStudentApi = (
     );
   }
   return instanceApi.post(TeacherEndpoints.POST_CLASS_STUDENT, payload);
+};
+
+export const updateClassStudentApi = (
+  payload: UpdateClassStudentRequest
+): Promise<AxiosResponse<ApiResponse<Student>>> => {
+  const { classId, studentId, ...data } = payload;
+  return instanceApi.put(
+    `${TeacherEndpoints.GET_CLASSES}/${classId}/students/${encodeURIComponent(studentId)}`,
+    data
+  );
 };
 
 export const importClassStudentsApi = (

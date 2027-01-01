@@ -19,6 +19,7 @@ import {
   postScheduleApi,
   putScheduleApi,
   updateClassApi,
+  updateClassStudentApi,
 } from '../api/teacher.api';
 import type { TeacherClassItem } from '../stores/teacherClass.store';
 import type {
@@ -34,6 +35,7 @@ import type {
   ScheduleItemDto,
   Student,
   UpdateClassRequest,
+  UpdateClassStudentRequest,
   UpdateScheduleRequest,
 } from '../types/teacher.types';
 
@@ -288,6 +290,25 @@ export const usePostClassStudent = () => {
       queryClient.invalidateQueries({ queryKey: ['getStudentListApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassesApi'] });
       queryClient.invalidateQueries({ queryKey: ['getClassDetailApi'] });
+    },
+  });
+};
+
+export const useUpdateClassStudent = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['updateClassStudentApi'],
+    mutationFn: async (payload: UpdateClassStudentRequest) => {
+      const res = await updateClassStudentApi(payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getClassStudentsApi'] });
+      queryClient.invalidateQueries({ queryKey: ['getStudentListApi'] });
+      queryClient.invalidateQueries({
+        queryKey: ['getDailyFeedbackCalendarApi'],
+      });
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
     },
   });
 };
