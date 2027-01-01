@@ -1,5 +1,3 @@
-import './AppHeader.css';
-
 import {
   AppstoreOutlined,
   BellOutlined,

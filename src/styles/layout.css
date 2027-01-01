@@ -1,3 +1,26 @@
+/* Workspace Layout */
+.workspace-layout--clean {
+  background-color: #ffffff;
+}
+
+.workspace-layout--edu {
+  background-color: #f7fafc;
+}
+
+.workspace-sidebar-quick-notify {
+  font-weight: 500;
+}
+
+/* AppHeader */
+.app-header {
+  backdrop-filter: blur(8px);
+}
+
+.app-header__board-badge {
+  max-width: 220px;
+}
+
+/* AppSidebarMenu */
 .app-sidebar-menu {
   display: flex;
   flex-direction: column;

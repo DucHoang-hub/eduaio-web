@@ -1,3 +1,4 @@
+/* TeacherClassCard */
 .teacher-class-card.ant-card {
   overflow: hidden;
 }
@@ -30,4 +31,13 @@
 
 .teacher-class-card-ai-icon--disabled {
   color: #94a3b8;
+}
+
+/* StudentColorPicker & StudentListScreen hooks */
+.teacher-color-swatch {
+  flex-shrink: 0;
+}
+
+.teacher-student-color-dot {
+  flex-shrink: 0;
 }

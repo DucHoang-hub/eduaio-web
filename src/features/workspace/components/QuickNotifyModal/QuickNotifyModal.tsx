@@ -1,5 +1,3 @@
-import './QuickNotifyModal.css';
-
 import { SendOutlined } from '@ant-design/icons';
 import { type FC, useEffect, useMemo } from 'react';
 

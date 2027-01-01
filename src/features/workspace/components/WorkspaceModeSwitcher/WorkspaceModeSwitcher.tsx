@@ -1,5 +1,3 @@
-import './WorkspaceModeSwitcher.css';
-
 import { AppstoreOutlined, ReadOutlined } from '@ant-design/icons';
 import { Segmented, Tooltip } from 'antd';
 import { type FC } from 'react';

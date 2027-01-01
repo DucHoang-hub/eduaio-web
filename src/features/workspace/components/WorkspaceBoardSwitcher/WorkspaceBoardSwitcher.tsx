@@ -1,5 +1,3 @@
-import './WorkspaceBoardSwitcher.css';
-
 import { AppstoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { Popover, Select, Tooltip } from 'antd';
 import { type FC } from 'react';

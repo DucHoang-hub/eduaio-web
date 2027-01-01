@@ -1,5 +1,3 @@
-import './CreateBoardModal.css';
-
 import { PlusOutlined } from '@ant-design/icons';
 import { type FC, useEffect } from 'react';
 

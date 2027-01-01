@@ -1,0 +1,1042 @@
+/* BankModal */
+.bank-qr-config-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.bank-qr-config-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bank-qr-config-modal__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+/* TagPicker */
+.suggestion-tag-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.suggestion-tag-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.suggestion-tag-picker__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.suggestion-tag-picker__hint {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.suggestion-tag-picker__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestion-tag-picker__chip {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: all 0.2s ease;
+}
+
+.suggestion-tag-picker__chip:hover {
+  border-color: #1a365d;
+  color: #1a365d;
+}
+
+.suggestion-tag-picker__chip.ant-tag-checkable-checked {
+  background-color: #1a365d;
+  border-color: #1a365d;
+  color: #ffffff;
+}
+
+/* SessionCal */
+.session-cal {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session-cal--compact {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  padding: 10px;
+  gap: 6px;
+}
+
+.session-cal--interactive .session-cal__head {
+  align-items: baseline;
+}
+
+.session-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.session-cal__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.session-cal--compact .session-cal__title {
+  font-size: 11px;
+  margin: 0 auto;
+}
+
+.session-cal__hint {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.session-cal__weekdays,
+.session-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.session-cal__weekday {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  padding: 2px 0;
+}
+
+.session-cal--compact .session-cal__weekday {
+  font-size: 10px;
+}
+
+.session-cal__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.session-cal__cell--empty {
+  visibility: hidden;
+}
+
+.session-cal--compact .session-cal__cell {
+  min-height: 26px;
+}
+
+.session-cal__day {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+
+.session-cal--compact .session-cal__day {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.session-cal__day--clickable {
+  cursor: pointer;
+}
+
+.session-cal__day--clickable:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.session-cal__day--attended {
+  font-weight: 700;
+}
+
+.session-cal__day--absent {
+  border-style: dashed;
+  border-color: #94a3b8;
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
+.session-cal__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 11px;
+  color: #475569;
+}
+
+.session-cal--compact .session-cal__legend {
+  gap: 6px 8px;
+  font-size: 10px;
+  padding-top: 5px;
+}
+
+.session-cal__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.session-cal__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1.5px solid;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.session-cal__dot--absent {
+  border-style: dashed;
+  border-color: #94a3b8;
+  background-color: #f8fafc;
+}
+
+.session-cal__popover {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-cal__popover-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.session-cal__popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.session-cal__popover-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.session-cal__hw-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.session-cal__popover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.session-cal__popover-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* PayModal */
+.pay-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.pay-modal__summary {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pay-modal__summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.pay-modal__summary-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pay-modal__summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.pay-modal__summary-label {
+  color: #64748b;
+  margin-right: 4px;
+}
+
+.pay-modal__summary-amount {
+  color: #1a365d;
+  font-size: 13px;
+}
+
+.pay-modal__summary-ref {
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.pay-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pay-modal__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pay-modal__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+/* ReportEditor */
+.report-editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.report-editor-form__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-editor-form__info-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-editor-form__student-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.report-editor-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.report-editor-form__section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-editor-form__grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-editor-form__grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-editor-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-editor-form__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.report-editor-form__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.report-editor-form__hw-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-editor-form__hw-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+
+.report-editor-form__hw-group-title {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.report-editor-form__hw-group-dates {
+  color: #1e293b;
+  flex: 1;
+  min-width: 140px;
+}
+
+.report-editor-form__readonly-stat {
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.report-editor-form__readonly-stat span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.report-editor-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ReportPreview */
+.report-card-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-card-preview__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.report-card-preview__sheet {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.report-card-preview__banner {
+  background: linear-gradient(135deg, #1a365d 0%, #244b7f 100%);
+  color: #ffffff;
+  padding: 18px 22px;
+}
+
+.report-card-preview__banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.report-card-preview__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.report-card-preview__heading {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.25px;
+}
+
+.report-card-preview__banner-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  background-color: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.report-card-preview__banner-meta-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+}
+
+.report-card-preview__banner-meta-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.report-card-preview__banner-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.report-card-preview__banner-sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.report-card-preview__body {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-card-preview__section-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-card-preview__reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-card-preview__review-item {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #1a365d;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.report-card-preview__review-item--geo {
+  border-left-color: #2563eb;
+}
+
+.report-card-preview__review-item--hw {
+  border-left-color: #16a34a;
+}
+
+.report-card-preview__review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.report-card-preview__review-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+.report-card-preview__hw-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-card-preview__hw-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 12px;
+}
+
+.report-card-preview__hw-row-label {
+  white-space: nowrap;
+}
+
+.report-card-preview__hw-row-dates {
+  color: #1e293b;
+  flex: 1;
+  min-width: 120px;
+}
+
+.report-card-preview__hw-extra {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.report-card-preview__payment-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.9fr);
+  gap: 14px;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 14px;
+  align-items: start;
+}
+
+.report-card-preview__payment {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.report-card-preview__qr-box {
+  width: 152px;
+  height: 152px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.report-card-preview__qr-empty {
+  text-align: center;
+  font-size: 11px;
+  color: #64748b;
+  padding: 0 6px;
+  line-height: 1.4;
+}
+
+.report-card-preview__pay-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.report-card-preview__pay-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #1a365d;
+  margin-bottom: 2px;
+}
+
+.report-card-preview__pay-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.report-card-preview__pay-label {
+  width: 70px;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.report-card-preview__pay-value {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.report-card-preview__pay-amount {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.report-card-preview__pay-session {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.report-card-preview__copy-btn {
+  padding: 0 4px;
+  height: auto;
+  color: #475569;
+}
+
+.report-card-preview__paid-badge {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: #dcfce7;
+  border: 1px solid #16a34a;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.report-card-preview__cal-col {
+  min-width: 0;
+}
+
+.report-card-preview__footer {
+  text-align: center;
+  padding: 0 22px 16px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* TeacherReport & ParentReport */
+.teacher-monthly-report,
+.parent-monthly-report {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.teacher-monthly-report__toolbar,
+.parent-monthly-report__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.teacher-monthly-report__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.teacher-monthly-report__student-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.teacher-monthly-report__student-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.teacher-monthly-report__student-pill:hover {
+  border-color: #1a365d;
+  color: #1a365d;
+}
+
+.teacher-monthly-report__student-pill--active {
+  background-color: #1a365d;
+  border-color: #1a365d;
+  color: #ffffff;
+}
+
+.teacher-monthly-report__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.teacher-monthly-report__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.teacher-monthly-report__preview-col {
+  position: sticky;
+  top: 84px;
+}
+
+.teacher-monthly-report__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.teacher-monthly-report__stat-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.teacher-monthly-report__stat-label {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.teacher-monthly-report__stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.teacher-monthly-report__stat-value--draft {
+  color: #475569;
+}
+
+.teacher-monthly-report__stat-value--sent {
+  color: #1d4ed8;
+}
+
+.teacher-monthly-report__stat-value--paid {
+  color: #15803d;
+}
+
+.teacher-monthly-report__table-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.parent-monthly-report__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.55fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.parent-monthly-report__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.parent-monthly-report__item {
+  width: 100%;
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.parent-monthly-report__item:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.parent-monthly-report__item--active {
+  border-color: #1a365d;
+  background-color: #f8fafc;
+  box-shadow: 0 4px 12px rgba(26, 54, 93, 0.08);
+}
+
+.parent-monthly-report__item-top,
+.parent-monthly-report__item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.parent-monthly-report__item-bottom {
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.parent-monthly-report__item-month {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.parent-monthly-report__item-student {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.parent-monthly-report__item-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.parent-monthly-report__item-amount {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Responsive */
+@media (max-width: 1600px) {
+  .teacher-monthly-report__preview-col .report-card-preview__payment-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1280px) {
+  .teacher-monthly-report__split {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-monthly-report__preview-col {
+    position: static;
+  }
+}
+
+@media (max-width: 1024px) {
+  .parent-monthly-report__grid,
+  .report-card-preview__payment-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .teacher-monthly-report__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .report-editor-form__grid-2,
+  .report-editor-form__grid-3,
+  .report-card-preview__banner-meta,
+  .pay-modal__summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-card-preview__payment {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-card-preview__qr-box {
+    margin: 0 auto;
+  }
+}

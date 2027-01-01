@@ -1,5 +1,3 @@
-import './AppSidebarMenu.css';
-
 import { DoubleLeftOutlined, DoubleRightOutlined } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Menu } from 'antd';

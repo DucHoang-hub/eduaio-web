@@ -1,0 +1,205 @@
+/* CreateBoardModal */
+.create-board-modal-body {
+  padding-top: 8px;
+}
+
+/* QuickNotifyModal */
+.quick-notify-modal-body {
+  padding-top: 8px;
+}
+
+/* WorkspaceBoardSwitcher */
+.workspace-board-switcher {
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 10px;
+}
+
+.workspace-board-switcher--clean {
+  background-color: #f8fafc;
+}
+
+/* WorkspaceModeSwitcher */
+.workspace-mode-switcher {
+  background-color: #f1f5f9;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.workspace-mode-switcher .ant-segmented-item-selected {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+  font-weight: 600;
+}
+
+/* WorkspaceOnboardingModal */
+.onboarding-role-card {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  background-color: #ffffff;
+  padding: 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.onboarding-role-card:hover {
+  border-color: #93c5fd;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgb(26 54 93 / 0.16);
+}
+
+.onboarding-role-card--active {
+  border-color: #1a365d;
+  background-color: #f8fbff;
+  box-shadow: 0 10px 24px -10px rgb(26 54 93 / 0.28);
+}
+
+.onboarding-preview-bar {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  padding: 12px 14px;
+}
+
+/* WorkspaceBoardScreen */
+.workspace-kanban-column {
+  min-height: 280px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  padding: 14px;
+}
+
+.workspace-kanban-placeholder {
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  background-color: #ffffff;
+  padding: 14px;
+}
+
+/* WorkspaceCalendarScreen */
+.workspace-calendar-card .ant-picker-calendar-full .ant-picker-panel {
+  border-top: 1px solid #f1f5f9;
+}
+
+.cal-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.cal-legend-card .ant-card-body {
+  padding: 12px 16px;
+}
+
+.cal-student-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cal-student-chip:hover {
+  border-color: #94a3b8;
+  background-color: #f8fafc;
+}
+
+.cal-student-chip--active {
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.cal-student-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.cal-student-chip-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px dashed #cbd5e1;
+  background-color: transparent;
+  color: #64748b;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cal-student-chip-clear:hover {
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.cal-event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cal-event-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+.cal-event-pill--absent {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
+.cal-event-pill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.cal-hw-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.cal-hw-dot--absent {
+  background-color: transparent;
+  border: 1.5px dashed #94a3b8;
+}
+
+.cal-modal-student-row {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+}

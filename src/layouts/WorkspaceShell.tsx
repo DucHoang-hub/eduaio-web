@@ -1,5 +1,3 @@
-import './workspaceLayout.css';
-
 import { NotificationOutlined } from '@ant-design/icons';
 import { Tooltip } from 'antd';
 import { type FC, useState } from 'react';

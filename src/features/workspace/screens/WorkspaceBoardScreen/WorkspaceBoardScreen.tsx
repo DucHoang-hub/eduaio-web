@@ -1,5 +1,3 @@
-import './WorkspaceBoardScreen.css';
-
 import {
   AppstoreOutlined,
   CalendarOutlined,

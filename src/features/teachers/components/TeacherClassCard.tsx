@@ -1,5 +1,3 @@
-import './TeacherClassCard.css';
-
 import {
   ArrowRightOutlined,
   ClockCircleOutlined,

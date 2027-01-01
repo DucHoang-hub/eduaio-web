@@ -1,5 +1,3 @@
-import './WorkspaceOnboardingModal.css';
-
 import { CheckCircleFilled, SlidersOutlined } from '@ant-design/icons';
 import { Segmented } from 'antd';
 import { type FC, useState } from 'react';

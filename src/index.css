@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import './styles/layout.css';
+@import './styles/workspace.css';
+@import './styles/report.css';
+@import './styles/teachers.css';
 
 @theme {
   --color-primary: #24ff16;
