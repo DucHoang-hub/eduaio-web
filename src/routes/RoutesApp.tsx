@@ -16,10 +16,21 @@ import type { RouteItemDef } from '@/types/routes.types';
 
 const NotFound = lazy(() => import('@/components/NotFound/NotFound'));
 
+const AuthLoadingFallback = () => (
+  <div className="flex min-h-screen w-full items-center justify-center">
+    <Spin size="large" />
+  </div>
+);
+
 const RootRedirect = () => {
   const accessToken = useAuthStore(state => state.accessToken);
+  const authInitialized = useAuthStore(state => state.authInitialized);
   const role = useAuthStore(state => state.role);
   const user = useAuthStore(state => state.user);
+
+  if (!authInitialized) {
+    return <AuthLoadingFallback />;
+  }
 
   if (!accessToken) {
     return <Navigate to={AuthPaths.LOGIN} replace />;
@@ -58,13 +69,14 @@ const createRoute = (route: RouteItemDef) => {
 };
 
 const RoutesApp = () => {
+  const authInitialized = useAuthStore(state => state.authInitialized);
   const guestRoutes = LIST_ROUTES.filter(route => !route.auth).map(createRoute);
 
   const protectedRoutes = LIST_ROUTES.filter(route => route.auth).map(
     createRoute
   );
 
-  return useRoutes([
+  const routes = useRoutes([
     {
       path: '/',
       element: <RootRedirect />,
@@ -90,6 +102,12 @@ const RoutesApp = () => {
       ),
     },
   ]);
+
+  if (!authInitialized) {
+    return <AuthLoadingFallback />;
+  }
+
+  return routes;
 };
 
 export default RoutesApp;

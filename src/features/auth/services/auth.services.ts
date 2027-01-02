@@ -38,12 +38,16 @@ export const usePostAuthRegister = () => {
 };
 
 export const usePostAuthLogout = () => {
+  const logout = useAuthStore(state => state.logout);
+
   return useMutation({
     mutationKey: ['postAuthLogoutApi'],
     mutationFn: async () => {
-      const refreshToken = useAuthStore.getState().refreshToken;
-      if (!refreshToken) return;
-      await postAuthLogoutApi({ refreshToken });
+      try {
+        await postAuthLogoutApi();
+      } finally {
+        logout();
+      }
     },
   });
 };
@@ -57,13 +61,14 @@ export const useGetByUser = (options?: QueryHookOptions<any>) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rawData = (res.data as any)?.data ?? res.data;
       if (rawData) {
-        useAuthStore.setState(prev => ({
-          role: rawData.role ?? prev.role,
-          permissions: Array.isArray(rawData.permissionCodes)
-            ? rawData.permissionCodes
-            : prev.permissions,
-          user: { ...prev.user, ...rawData },
-        }));
+        useAuthStore
+          .getState()
+          .setUser(
+            rawData,
+            Array.isArray(rawData.permissionCodes)
+              ? rawData.permissionCodes
+              : undefined
+          );
       }
       return rawData;
     },

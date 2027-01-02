@@ -10,7 +10,18 @@ export type AuthLoginResponse = {
 };
 
 export type AuthLogoutRequest = {
-  refreshToken: string;
+  refreshToken?: string;
+};
+
+export type AuthRefreshRequest = {
+  refreshToken?: string;
+};
+
+export type AuthRefreshResponse = {
+  accessToken: string;
+  refreshToken?: string;
+  tokenType?: string;
+  expiresIn?: number;
 };
 
 export type AuthRegisterRequest = {

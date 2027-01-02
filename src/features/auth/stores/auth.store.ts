@@ -1,12 +1,23 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { queryClient } from '@/api/queryClient';
 import { ROLE_DEFAULT_PATH } from '@/constants/path.constants';
 import type { AuthLoginResponse, UserDetail, UserRole } from '@/features/auth';
-import { isTokenExpired } from '@/utils/token.utils';
 
 export type Role = UserRole['code'];
+
+const LEGACY_AUTH_STORAGE_KEY = 'auth';
+
+const clearLegacyAuthStorage = (): void => {
+  try {
+    localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+};
+
+// Purge any legacy tokens previously persisted in localStorage
+clearLegacyAuthStorage();
 
 export const extractUserRoles = (
   user: UserDetail | null
@@ -45,79 +56,91 @@ type AuthState = {
   roles: Role[];
   permissions: string[];
   isAuthenticated: boolean;
+  authInitialized: boolean;
 
   setAuth: (user: AuthLoginResponse) => void;
+  setAccessToken: (accessToken: string | null) => void;
+  setUser: (user: UserDetail | null, permissions?: string[]) => void;
+  setAuthInitialized: (ready: boolean) => void;
   logout: () => void;
 };
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    set => ({
-      user: null,
-      accessToken: null,
-      refreshToken: null,
-      role: null,
-      roles: [],
-      permissions: [],
-      isAuthenticated: false,
-      setAuth: user => {
-        const { role, roles } = extractUserRoles(user.user);
-        queryClient.clear();
-        set({
-          user: user.user,
-          accessToken: user.accessToken,
-          refreshToken: user.refreshToken ?? null,
-          role,
-          roles,
-          permissions: user.permissionCodes ?? [],
-          isAuthenticated: true,
-        });
-      },
-      logout: () => {
-        set({
-          accessToken: null,
-          refreshToken: null,
+export const useAuthStore = create<AuthState>()(set => ({
+  user: null,
+  accessToken: null,
+  refreshToken: null,
+  role: null,
+  roles: [],
+  permissions: [],
+  isAuthenticated: false,
+  authInitialized: false,
+  setAuth: user => {
+    const { role, roles } = extractUserRoles(user.user);
+    queryClient.clear();
+    set({
+      user: user.user,
+      accessToken: user.accessToken,
+      refreshToken: user.refreshToken ?? null,
+      role,
+      roles,
+      permissions: user.permissionCodes ?? [],
+      isAuthenticated: true,
+      authInitialized: true,
+    });
+  },
+  setAccessToken: accessToken => {
+    set(prev => ({
+      accessToken,
+      isAuthenticated: accessToken ? prev.isAuthenticated : false,
+    }));
+  },
+  setUser: (user, permissions) => {
+    set(prev => {
+      if (!user) {
+        return {
           user: null,
           role: null,
           roles: [],
           permissions: [],
           isAuthenticated: false,
-        });
-        useAuthStore.persist.clearStorage();
-        queryClient.clear();
-        try {
-          localStorage.removeItem('teacher_classes_storage');
-          localStorage.removeItem('eduaio_workspace_storage');
-          localStorage.removeItem('eduaio_monthly_reports_storage');
-        } catch {
-          // ignore
-        }
-      },
-    }),
-    {
-      name: 'auth',
-      partialize: state => ({
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
-        user: state.user,
-        role: state.role,
-        roles: state.roles,
-        permissions: state.permissions,
-        isAuthenticated: state.isAuthenticated,
-      }),
-      onRehydrateStorage: () => state => {
-        if (state?.accessToken && isTokenExpired(state.accessToken)) {
-          state.logout();
-          return;
-        }
+        };
+      }
 
-        if (state && state.user && (!state.role || !state.roles?.length)) {
-          const { role, roles } = extractUserRoles(state.user);
-          state.role = role;
-          state.roles = roles;
-        }
-      },
-      storage: createJSONStorage(() => localStorage),
+      const mergedUser = prev.user ? { ...prev.user, ...user } : user;
+      const { role, roles } = extractUserRoles(mergedUser);
+
+      return {
+        user: mergedUser,
+        role: role ?? prev.role,
+        roles: roles.length > 0 ? roles : prev.roles,
+        permissions: Array.isArray(permissions)
+          ? permissions
+          : prev.permissions,
+        isAuthenticated: Boolean(prev.accessToken),
+      };
+    });
+  },
+  setAuthInitialized: ready => {
+    set({ authInitialized: ready });
+  },
+  logout: () => {
+    set({
+      accessToken: null,
+      refreshToken: null,
+      user: null,
+      role: null,
+      roles: [],
+      permissions: [],
+      isAuthenticated: false,
+    });
+    clearLegacyAuthStorage();
+    queryClient.clear();
+    try {
+      localStorage.removeItem('teacher_classes_storage');
+      localStorage.removeItem('eduaio_workspace_storage');
+      localStorage.removeItem('eduaio_monthly_reports_storage');
+    } catch {
+      // ignore
     }
-  )
-);
+  },
+}));

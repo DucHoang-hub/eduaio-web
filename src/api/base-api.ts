@@ -1,5 +1,6 @@
 import axios, {
   type AxiosError,
+  type AxiosRequestConfig,
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
@@ -15,17 +16,39 @@ const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
 );
 const COLD_START_RETRY_DELAYS = [3000, 5000, 8000];
 const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+const AUTH_ENDPOINT_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+];
 const COLD_START_ERROR_MESSAGE =
   'Máy chủ đang khởi động lại (có thể mất 20–30 giây). Vui lòng thử lại sau giây lát!';
 const LOCAL_API_ERROR_MESSAGE = `Không thể kết nối máy chủ Backend local (${BASE_API_URL}). Vui lòng khởi động server backend và thử lại!`;
+
+export type ApiRequestConfig = AxiosRequestConfig & {
+  custom?: { isFormData?: boolean };
+  _retryCount?: number;
+  _skipRetry?: boolean;
+  _skipAuthRefresh?: boolean;
+  _authRetried?: boolean;
+};
 
 type RetryableAxiosConfig = InternalAxiosRequestConfig & {
   custom?: { isFormData?: boolean };
   _retryCount?: number;
   _skipRetry?: boolean;
+  _skipAuthRefresh?: boolean;
+  _authRetried?: boolean;
 };
 
 let hasWarmedUp = false;
+let refreshPromise: Promise<string | null> | null = null;
+
+const isAuthEndpoint = (url?: string): boolean => {
+  if (!url) return false;
+  return AUTH_ENDPOINT_PATHS.some(path => url.includes(path));
+};
 
 export const warmUpBackendApi = (): void => {
   if (hasWarmedUp || IS_LOCAL_API) return;
@@ -38,6 +61,47 @@ export const warmUpBackendApi = (): void => {
     mode: 'no-cors',
     cache: 'no-store',
   }).catch(() => undefined);
+};
+
+export const refreshAccessToken = async (): Promise<string | null> => {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    try {
+      const refreshUrl = `${BASE_API_URL.replace(/\/+$/, '')}/auth/refresh`;
+      const res = await axios.post(
+        refreshUrl,
+        {},
+        {
+          withCredentials: true,
+          timeout: 60000,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+      const data = toCamel(res.data) as { accessToken?: string } | null;
+      const newToken =
+        typeof data?.accessToken === 'string' && data.accessToken.trim()
+          ? data.accessToken
+          : null;
+
+      if (!newToken) {
+        useAuthStore.getState().logout();
+        return null;
+      }
+
+      useAuthStore.getState().setAccessToken(newToken);
+      return newToken;
+    } catch {
+      useAuthStore.getState().logout();
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 };
 
 const delay = (ms: number): Promise<void> =>
@@ -53,7 +117,9 @@ export const instanceApi = axios.create({
 
 const requestInterceptor = (req: RetryableAxiosConfig) => {
   const token = useAuthStore.getState().accessToken;
-  const isRetry = Boolean(req._retryCount && req._retryCount > 0);
+  const isRetry =
+    Boolean(req._authRetried) ||
+    Boolean(req._retryCount && req._retryCount > 0);
   const isFormData =
     req.data instanceof FormData || Boolean(req?.custom?.isFormData);
   const headers = {
@@ -128,7 +194,25 @@ const errorInterceptor = async (error: AxiosError<ApiErrorResponse>) => {
     const { status, data } = error.response;
 
     if (status === STATUS_CODE.UNAUTHORIZED) {
-      useAuthStore.getState().logout();
+      const shouldSkipRefresh =
+        !config ||
+        Boolean(config._skipAuthRefresh) ||
+        isAuthEndpoint(config.url);
+
+      if (!shouldSkipRefresh && !config._authRetried) {
+        config._authRetried = true;
+        const newToken = await refreshAccessToken();
+
+        if (newToken) {
+          config.headers = {
+            ...config.headers,
+            Authorization: `Bearer ${newToken}`,
+          } as InternalAxiosRequestConfig['headers'];
+          return instanceApi(config);
+        }
+      } else if (!shouldSkipRefresh) {
+        useAuthStore.getState().logout();
+      }
     }
 
     const message = extractErrorMessage(data);

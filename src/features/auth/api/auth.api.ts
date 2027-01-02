@@ -1,6 +1,6 @@
 import type { AxiosResponse } from 'axios';
 
-import { instanceApi } from '@/api/base-api';
+import { type ApiRequestConfig, instanceApi } from '@/api/base-api';
 
 import { AuthEndpoints } from '../constants/auth.endpoints';
 import type {
@@ -10,6 +10,8 @@ import type {
 import type {
   AuthLoginResponse,
   AuthLogoutRequest,
+  AuthRefreshRequest,
+  AuthRefreshResponse,
   AuthRegisterResponse,
   ByUserResponse,
 } from '../types/auth.types';
@@ -17,13 +19,31 @@ import type {
 export const postAuthLoginApi = (
   payload: AuthLoginValues
 ): Promise<AxiosResponse<AuthLoginResponse>> => {
-  return instanceApi.post(AuthEndpoints.POST_LOGIN, payload);
+  return instanceApi.post(AuthEndpoints.POST_LOGIN, payload, {
+    withCredentials: true,
+  });
+};
+
+export const postAuthRefreshApi = (
+  payload: AuthRefreshRequest = {}
+): Promise<AxiosResponse<AuthRefreshResponse>> => {
+  const config: ApiRequestConfig = {
+    withCredentials: true,
+    _skipRetry: true,
+    _skipAuthRefresh: true,
+  };
+  return instanceApi.post(AuthEndpoints.POST_REFRESH, payload, config);
 };
 
 export const postAuthLogoutApi = (
-  payload: AuthLogoutRequest
+  payload: AuthLogoutRequest = {}
 ): Promise<AxiosResponse> => {
-  return instanceApi.post(AuthEndpoints.POST_LOGOUT, payload);
+  const config: ApiRequestConfig = {
+    withCredentials: true,
+    _skipRetry: true,
+    _skipAuthRefresh: true,
+  };
+  return instanceApi.post(AuthEndpoints.POST_LOGOUT, payload, config);
 };
 
 export const getByUserApi = (): Promise<AxiosResponse<ByUserResponse>> => {
@@ -33,5 +53,7 @@ export const getByUserApi = (): Promise<AxiosResponse<ByUserResponse>> => {
 export const postAuthRegisterApi = (
   payload: AuthRegisterValues & { role: string }
 ): Promise<AxiosResponse<AuthRegisterResponse>> => {
-  return instanceApi.post(AuthEndpoints.POST_REGISTER, payload);
+  return instanceApi.post(AuthEndpoints.POST_REGISTER, payload, {
+    withCredentials: true,
+  });
 };
