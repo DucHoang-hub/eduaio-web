@@ -27,8 +27,17 @@
 
 .suggestion-tag-picker__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.suggestion-tag-picker__header-right {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -91,15 +100,20 @@
   gap: 6px;
 }
 
-.session-cal--interactive .session-cal__head {
-  align-items: baseline;
-}
-
 .session-cal__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.session-cal__head--locked {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.session-cal__head--locked .session-cal__title {
+  margin-right: auto;
 }
 
 .session-cal__title {
@@ -113,9 +127,18 @@
   margin: 0 auto;
 }
 
-.session-cal__hint {
+.session-cal__lock-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   color: #64748b;
+}
+
+.session-cal__schedule-btn {
+  padding-inline: 0;
+  height: auto;
+  font-size: 12px;
 }
 
 .session-cal__weekdays,
@@ -174,15 +197,6 @@
   font-size: 11px;
 }
 
-.session-cal__day--clickable {
-  cursor: pointer;
-}
-
-.session-cal__day--clickable:hover {
-  background-color: #e2e8f0;
-  color: #0f172a;
-}
-
 .session-cal__day--attended {
   font-weight: 700;
 }
@@ -231,53 +245,6 @@
   border-style: dashed;
   border-color: #94a3b8;
   background-color: #f8fafc;
-}
-
-.session-cal__popover {
-  width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.session-cal__popover-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #1a365d;
-}
-
-.session-cal__popover-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.session-cal__popover-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #475569;
-}
-
-.session-cal__hw-opt {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-}
-
-.session-cal__popover-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 4px;
-  border-top: 1px solid #f1f5f9;
-}
-
-.session-cal__popover-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* PayModal */
@@ -354,6 +321,24 @@
   font-size: 13px;
   font-weight: 500;
   color: #334155;
+}
+
+.pay-modal__reject {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.pay-modal__reject-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
 }
 
 /* ReportEditor */
@@ -481,6 +466,52 @@
   color: #64748b;
 }
 
+.report-editor-form__bank-readonly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.report-editor-form__bank-readonly-info {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-editor-form__bank-readonly-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a365d;
+}
+
+.report-editor-form__bank-readonly-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.report-editor-form__bank-readonly-full {
+  grid-column: 1 / -1;
+}
+
+.report-editor-form__bank-readonly-label {
+  color: #64748b;
+  margin-right: 4px;
+}
+
 .report-editor-form__actions {
   display: flex;
   flex-wrap: wrap;
@@ -515,17 +546,30 @@
 }
 
 .report-card-preview__banner {
+  position: relative;
   background: linear-gradient(135deg, #1a365d 0%, #244b7f 100%);
   color: #ffffff;
   padding: 18px 22px;
 }
 
+.report-card-preview__status-badge {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+}
+
+.report-card-preview__status-badge .ant-tag {
+  margin-inline-end: 0;
+}
+
 .report-card-preview__banner-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   margin-bottom: 6px;
+  padding: 0 132px;
+  min-height: 24px;
 }
 
 .report-card-preview__brand {
@@ -539,6 +583,7 @@
 
 .report-card-preview__heading {
   margin: 0 0 12px;
+  text-align: center;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.35;
@@ -613,10 +658,6 @@
   border-left-color: #2563eb;
 }
 
-.report-card-preview__review-item--hw {
-  border-left-color: #16a34a;
-}
-
 .report-card-preview__review-head {
   display: flex;
   flex-wrap: wrap;
@@ -636,42 +677,9 @@
   white-space: pre-wrap;
 }
 
-.report-card-preview__hw-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.report-card-preview__hw-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  font-size: 12px;
-}
-
-.report-card-preview__hw-row-label {
-  white-space: nowrap;
-}
-
-.report-card-preview__hw-row-dates {
-  color: #1e293b;
-  flex: 1;
-  min-width: 120px;
-}
-
-.report-card-preview__hw-extra {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #475569;
-}
-
 .report-card-preview__payment-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.9fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(228px, 0.85fr);
   gap: 14px;
   background-color: #f1f5f9;
   border: 1px solid #cbd5e1;
@@ -688,8 +696,8 @@
 }
 
 .report-card-preview__qr-box {
-  width: 152px;
-  height: 152px;
+  width: 200px;
+  height: 200px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -707,6 +715,50 @@
   color: #64748b;
   padding: 0 6px;
   line-height: 1.4;
+}
+
+.report-card-preview__qr-locked {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  background-color: #dcfce7;
+  border: 1.5px solid #16a34a;
+  color: #15803d;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px;
+}
+
+.report-card-preview__qr-locked-icon {
+  font-size: 28px;
+}
+
+.report-card-preview__qr-locked-sub {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-card-preview__qr-stale {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: #fffbeb;
+  border: 1.5px dashed #d97706;
+  color: #b45309;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 14px;
 }
 
 .report-card-preview__pay-details {
@@ -764,6 +816,20 @@
   padding: 0 4px;
   height: auto;
   color: #475569;
+}
+
+.report-card-preview__pending-banner {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background-color: #fffbeb;
+  border: 1px solid #d97706;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .report-card-preview__paid-badge {
@@ -874,7 +940,7 @@
 
 .teacher-monthly-report__stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -905,6 +971,10 @@
 
 .teacher-monthly-report__stat-value--sent {
   color: #1d4ed8;
+}
+
+.teacher-monthly-report__stat-value--pending {
+  color: #d97706;
 }
 
 .teacher-monthly-report__stat-value--paid {
@@ -1015,15 +1085,32 @@
   .report-card-preview__payment-wrap {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 768px) {
   .teacher-monthly-report__stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
+  .teacher-monthly-report__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-editor-form__bank-readonly-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-card-preview__status-badge {
+    position: static;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .report-card-preview__banner-top {
+    padding: 0;
+  }
+
   .report-editor-form__grid-2,
   .report-editor-form__grid-3,
   .report-card-preview__banner-meta,

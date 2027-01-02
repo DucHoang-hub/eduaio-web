@@ -2,16 +2,10 @@ import { HOMEWORK_STATUS_META, WEEKDAY_LABELS } from '../constants/mr.const';
 import {
   buildCalendarMonthGrid,
   buildVerifiedPaymentSummary,
-  formatSessionItemText,
-  groupSessionsByHomework,
   isAttendedStatus,
   toIsoDateString,
 } from '../helpers/mr.helpers';
-import type {
-  HomeworkStatus,
-  MonthlyReport,
-  SessionRecord,
-} from '../types/mr.types';
+import type { MonthlyReport, SessionRecord } from '../types/mr.types';
 import {
   formatDateTimeVi,
   formatMonthLabel,
@@ -19,7 +13,7 @@ import {
   removeVietnameseDiacritics,
 } from './qr.utils';
 
-const CANVAS_WIDTH = 900;
+const CANVAS_WIDTH = 960;
 const CARD_PADDING = 40;
 const INNER_WIDTH = CANVAS_WIDTH - CARD_PADDING * 2;
 const FONT_FAMILY =
@@ -93,8 +87,6 @@ const wrapTextLines = (
   return lines;
 };
 
-const HW_ORDER: HomeworkStatus[] = ['COMPLETE', 'INCOMPLETE', 'NOT_DONE'];
-
 const formatStudentDisplay = (report: MonthlyReport): string => {
   if (report.classType === 'TUTOR' || !report.studentCode) {
     return report.studentName;
@@ -107,7 +99,6 @@ export const exportReportAsPng = (
   qrCanvas: HTMLCanvasElement | null
 ): boolean => {
   const monthLabel = formatMonthLabel(report.month);
-  const grouped = groupSessionsByHomework(report.homeworkSessions ?? []);
   const grid = buildCalendarMonthGrid(report.month);
   const sessionByDate = new Map<string, SessionRecord>();
   (report.homeworkSessions ?? []).forEach(s => {
@@ -118,7 +109,6 @@ export const exportReportAsPng = (
     report.algebraComment.trim() || 'Chưa có nhận xét cho phần Đại số.';
   const geometryText =
     report.geometryComment.trim() || 'Chưa có nhận xét cho phần Hình học.';
-  const homeworkNoteText = report.homeworkNote.trim();
 
   // Measure heights first
   const measureCanvas = document.createElement('canvas');
@@ -130,40 +120,16 @@ export const exportReportAsPng = (
   const algebraLines = wrapTextLines(measureCtx, algebraText, textMaxWidth);
   const geometryLines = wrapTextLines(measureCtx, geometryText, textMaxWidth);
 
-  measureCtx.font = `400 14px ${FONT_FAMILY}`;
-  const hwRowMaxWidth = INNER_WIDTH - 205;
-  const hwRows = HW_ORDER.map(status => {
-    const meta = HOMEWORK_STATUS_META[status];
-    const items = grouped[status];
-    const text =
-      items.length > 0 ? items.map(formatSessionItemText).join(', ') : '—';
-    const lines = wrapTextLines(measureCtx, text, hwRowMaxWidth);
-    const height = Math.max(36, 16 + lines.length * 20);
-    return { status, meta, count: items.length, lines, height };
-  });
-
-  const hwNoteLines = homeworkNoteText
-    ? wrapTextLines(
-        measureCtx,
-        `Ghi chú thêm: ${homeworkNoteText}`,
-        textMaxWidth
-      )
-    : [];
-
   const lineHeight = 25;
   const headerHeight = 166;
   const sectionTitleHeight = 40;
   const algebraBlockHeight = 52 + algebraLines.length * lineHeight;
   const geometryBlockHeight = 52 + geometryLines.length * lineHeight;
-  const hwRowsTotalHeight = hwRows.reduce((acc, r) => acc + r.height, 0) + 16;
-  const hwNoteHeight =
-    hwNoteLines.length > 0 ? 12 + hwNoteLines.length * 21 : 0;
-  const homeworkBlockHeight = 52 + hwRowsTotalHeight + hwNoteHeight;
 
   const calWeeksHeight = grid.weeks.length * 32;
   const calBlockHeight = 56 + 22 + calWeeksHeight + 28;
   const paidBadgeHeight = report.status === 'PAID' ? 38 : 0;
-  const paymentHeight = Math.max(230 + paidBadgeHeight, calBlockHeight + 36);
+  const paymentHeight = Math.max(236 + paidBadgeHeight, calBlockHeight + 36);
   const footerHeight = 60;
 
   const totalHeight =
@@ -173,8 +139,6 @@ export const exportReportAsPng = (
     algebraBlockHeight +
     12 +
     geometryBlockHeight +
-    12 +
-    homeworkBlockHeight +
     24 +
     paymentHeight +
     footerHeight;
@@ -197,17 +161,19 @@ export const exportReportAsPng = (
   ctx.fillStyle = '#1A365D';
   ctx.fillRect(0, 0, CANVAS_WIDTH, headerHeight);
 
+  ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
   ctx.font = `700 16px ${FONT_FAMILY}`;
-  ctx.fillText('EduAIO', CARD_PADDING, 34);
+  ctx.fillText('EduAIO', CANVAS_WIDTH / 2, 34);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `700 23px ${FONT_FAMILY}`;
   ctx.fillText(
     `PHIẾU BÁO CÁO HỌC TẬP & HỌC PHÍ - THÁNG ${monthLabel}`,
-    CARD_PADDING,
+    CANVAS_WIDTH / 2,
     68
   );
+  ctx.textAlign = 'left';
 
   // Divider inside banner
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
@@ -296,74 +262,7 @@ export const exportReportAsPng = (
     '#2563eb'
   );
 
-  // Per-session 3-group Homework block
-  drawRoundedRect(
-    ctx,
-    CARD_PADDING,
-    cursorY,
-    INNER_WIDTH,
-    homeworkBlockHeight,
-    10
-  );
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-
-  ctx.fillStyle = '#16a34a';
-  ctx.fillRect(CARD_PADDING, cursorY + 12, 4, homeworkBlockHeight - 24);
-
-  ctx.font = `700 16px ${FONT_FAMILY}`;
-  ctx.fillStyle = '#1A365D';
-  ctx.fillText(
-    'Bài tập về nhà theo từng buổi',
-    CARD_PADDING + 20,
-    cursorY + 30
-  );
-
-  let rowY = cursorY + 46;
-  hwRows.forEach(row => {
-    drawRoundedRect(
-      ctx,
-      CARD_PADDING + 18,
-      rowY,
-      INNER_WIDTH - 36,
-      row.height - 6,
-      8
-    );
-    ctx.fillStyle = row.meta.badgeBg;
-    ctx.fill();
-    ctx.strokeStyle = row.meta.badgeBorder;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.font = `700 14px ${FONT_FAMILY}`;
-    ctx.fillStyle = row.meta.badgeText;
-    ctx.fillText(
-      `${row.meta.groupLabel} (${row.count} buổi):`,
-      CARD_PADDING + 30,
-      rowY + 20
-    );
-
-    ctx.font = `400 14px ${FONT_FAMILY}`;
-    ctx.fillStyle = '#1e293b';
-    row.lines.forEach((line, idx) => {
-      ctx.fillText(line, CARD_PADDING + 182, rowY + 20 + idx * 20);
-    });
-
-    rowY += row.height;
-  });
-
-  if (hwNoteLines.length > 0) {
-    ctx.font = `400 14px ${FONT_FAMILY}`;
-    ctx.fillStyle = '#475569';
-    hwNoteLines.forEach((line, idx) => {
-      ctx.fillText(line, CARD_PADDING + 20, rowY + 16 + idx * 21);
-    });
-  }
-
-  cursorY += homeworkBlockHeight + 24;
+  cursorY += 12;
 
   // Payment, VietQR & Mini Calendar block
   drawRoundedRect(ctx, CARD_PADDING, cursorY, INNER_WIDTH, paymentHeight, 12);
@@ -373,33 +272,69 @@ export const exportReportAsPng = (
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  // Left: QR Box
+  // Left: QR Box (or locked green stamp on PAID reports)
   const qrBoxX = CARD_PADDING + 20;
   const qrBoxY = cursorY + 20;
-  const qrBoxSize = 152;
+  const qrBoxSize = 196;
 
-  drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 10);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  if (report.status === 'PAID') {
+    drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 10);
+    ctx.fillStyle = '#dcfce7';
+    ctx.fill();
+    ctx.strokeStyle = '#16a34a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-  if (qrCanvas) {
-    ctx.drawImage(qrCanvas, qrBoxX + 10, qrBoxY + 10, 132, 132);
-  } else {
-    ctx.font = `500 13px ${FONT_FAMILY}`;
-    ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
-    ctx.fillText('Chưa có mã QR', qrBoxX + qrBoxSize / 2, qrBoxY + 80);
+    ctx.fillStyle = '#15803d';
+    ctx.font = `700 16px ${FONT_FAMILY}`;
+    ctx.fillText(
+      'ĐÃ THANH TOÁN',
+      qrBoxX + qrBoxSize / 2,
+      qrBoxY + qrBoxSize / 2 - 6
+    );
+    ctx.font = `600 12px ${FONT_FAMILY}`;
+    ctx.fillText(
+      'MÃ QR ĐÃ KHÓA',
+      qrBoxX + qrBoxSize / 2,
+      qrBoxY + qrBoxSize / 2 + 16
+    );
     ctx.textAlign = 'left';
+  } else {
+    drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 10);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    if (qrCanvas) {
+      ctx.drawImage(qrCanvas, qrBoxX + 8, qrBoxY + 8, 180, 180);
+    } else {
+      ctx.font = `500 13px ${FONT_FAMILY}`;
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        'Chưa có mã QR',
+        qrBoxX + qrBoxSize / 2,
+        qrBoxY + qrBoxSize / 2 + 4
+      );
+      ctx.textAlign = 'left';
+    }
   }
 
+  // Right calendar geometry (calculated early so middle info column fits strictly)
+  const calWidth = 264;
+  const calX = CARD_PADDING + INNER_WIDTH - calWidth - 18;
+  const calY = cursorY + 18;
+  const calInnerHeight = paymentHeight - 36;
+
   // Middle: Payment Details
-  const infoX = qrBoxX + qrBoxSize + 20;
+  const infoX = qrBoxX + qrBoxSize + 22;
+  const infoMaxWidth = Math.max(120, calX - 18 - infoX);
   ctx.font = `700 14px ${FONT_FAMILY}`;
   ctx.fillStyle = '#1A365D';
-  ctx.fillText('THÔNG TIN HỌC PHÍ & VietQR', infoX, cursorY + 34);
+  ctx.fillText('THÔNG TIN HỌC PHÍ & VietQR', infoX, cursorY + 34, infoMaxWidth);
 
   const paymentRows: Array<{
     label: string;
@@ -427,7 +362,7 @@ export const exportReportAsPng = (
       ? `700 15px ${FONT_FAMILY}`
       : `600 13px ${FONT_FAMILY}`;
     ctx.fillStyle = row.highlight ? '#1A365D' : '#0f172a';
-    ctx.fillText(row.value, infoX + 78, rY);
+    ctx.fillText(row.value, infoX + 76, rY, Math.max(80, infoMaxWidth - 76));
   });
 
   if (report.status === 'PAID') {
@@ -446,7 +381,10 @@ export const exportReportAsPng = (
     const fullBadge = `${verifiedText}${paidAmtText}${paidAtText}`;
 
     ctx.font = `600 12px ${FONT_FAMILY}`;
-    const badgeW = Math.min(340, ctx.measureText(fullBadge).width + 20);
+    const badgeW = Math.min(
+      infoMaxWidth,
+      ctx.measureText(fullBadge).width + 20
+    );
     drawRoundedRect(ctx, infoX, badgeY, badgeW, 28, 6);
     ctx.fillStyle = '#dcfce7';
     ctx.fill();
@@ -455,14 +393,11 @@ export const exportReportAsPng = (
     ctx.stroke();
 
     ctx.fillStyle = '#15803d';
-    ctx.fillText(fullBadge, infoX + 10, badgeY + 18);
+    ctx.fillText(fullBadge, infoX + 10, badgeY + 18, badgeW - 20);
   }
 
   // Right: Mini 7-column monthly attendance & homework calendar
-  const calWidth = 248;
-  const calX = CARD_PADDING + INNER_WIDTH - calWidth - 18;
-  const calY = cursorY + 18;
-  drawRoundedRect(ctx, calX, calY, calWidth, paymentHeight - 36, 10);
+  drawRoundedRect(ctx, calX, calY, calWidth, calInnerHeight, 10);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.strokeStyle = '#cbd5e1';
@@ -529,15 +464,22 @@ export const exportReportAsPng = (
   });
 
   // Compact 3-tone legend inside calendar card
-  const legendY = calY + paymentHeight - 48;
+  const legendY = calY + calInnerHeight - 12;
   ctx.textAlign = 'left';
+  ctx.font = `500 11px ${FONT_FAMILY}`;
   const legendItems: Array<{ color: string; border: string; label: string }> = [
     { color: '#dcfce7', border: '#16a34a', label: 'Đủ' },
     { color: '#fef9c3', border: '#ca8a04', label: 'Thiếu' },
-    { color: '#fee2e2', border: '#dc2626', label: 'Chưa' },
+    { color: '#fee2e2', border: '#dc2626', label: 'Chưa làm' },
   ];
-  legendItems.forEach((item, idx) => {
-    const lx = calX + 16 + idx * 76;
+  const legendGap = 18;
+  const totalLegendWidth = legendItems.reduce(
+    (sum, item, idx) =>
+      sum + 14 + ctx.measureText(item.label).width + (idx > 0 ? legendGap : 0),
+    0
+  );
+  let lx = calX + (calWidth - totalLegendWidth) / 2;
+  legendItems.forEach(item => {
     ctx.beginPath();
     ctx.arc(lx + 5, legendY - 4, 5, 0, Math.PI * 2);
     ctx.fillStyle = item.color;
@@ -546,9 +488,9 @@ export const exportReportAsPng = (
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    ctx.font = `500 11px ${FONT_FAMILY}`;
     ctx.fillStyle = '#475569';
     ctx.fillText(item.label, lx + 14, legendY);
+    lx += 14 + ctx.measureText(item.label).width + legendGap;
   });
 
   cursorY += paymentHeight;
@@ -612,7 +554,7 @@ const renderCalendarHtmlTable = (
       </table>
       <div class="mini-cal__legend">
         <span><i style="background:#dcfce7;border-color:#16a34a;"></i> Đủ</span>
-        <span><i style="background:#fef9c3;border-color:#ca8a04;"></i> Thiếu</span>
+        <span><i style="background:#fef9c3;border-color:#ca8a04;"></i> Làm thiếu</span>
         <span><i style="background:#fee2e2;border-color:#dc2626;"></i> Chưa làm</span>
       </div>
     </div>
@@ -623,30 +565,21 @@ export const exportReportAsPdf = (
   report: MonthlyReport,
   qrCanvas: HTMLCanvasElement | null
 ): boolean => {
-  const printWindow = window.open('', '_blank', 'width=920,height=1020');
+  const printWindow = window.open('', '_blank', 'width=980,height=1020');
   if (!printWindow) {
     return false;
   }
 
   const monthLabel = formatMonthLabel(report.month);
-  const qrDataUrl = qrCanvas ? qrCanvas.toDataURL('image/png') : '';
-  const grouped = groupSessionsByHomework(report.homeworkSessions ?? []);
-  const hwRowsHtml = HW_ORDER.map(status => {
-    const meta = HOMEWORK_STATUS_META[status];
-    const items = grouped[status];
-    const text =
-      items.length > 0 ? items.map(formatSessionItemText).join(', ') : '—';
-    return `
-      <div class="hw-row" style="background:${meta.badgeBg};border-color:${meta.badgeBorder};">
-        <strong style="color:${meta.badgeText};">${escapeHtml(meta.groupLabel)} (${items.length} buổi):</strong>
-        <span>${escapeHtml(text)}</span>
-      </div>
-    `;
-  }).join('');
-
-  const hwNoteHtml = report.homeworkNote.trim()
-    ? `<p class="hw-extra">Ghi chú thêm: ${escapeHtml(report.homeworkNote.trim())}</p>`
-    : '';
+  const isPaid = report.status === 'PAID';
+  const qrDataUrl = !isPaid && qrCanvas ? qrCanvas.toDataURL('image/png') : '';
+  const qrBoxHtml = isPaid
+    ? `<div class="qr-box qr-box--locked"><div class="qr-locked-title">ĐÃ THANH TOÁN</div><div class="qr-locked-sub">MÃ QR ĐÃ KHÓA</div></div>`
+    : `<div class="qr-box">${
+        qrDataUrl
+          ? `<img src="${qrDataUrl}" alt="VietQR" />`
+          : '<span>Chưa có mã QR</span>'
+      }</div>`;
 
   const paidBadgeHtml =
     report.status === 'PAID'
@@ -677,7 +610,7 @@ export const exportReportAsPdf = (
         background: #f1f5f9;
       }
       .sheet {
-        max-width: 840px;
+        max-width: 900px;
         margin: 0 auto;
         background: #ffffff;
         border-radius: 12px;
@@ -694,11 +627,13 @@ export const exportReportAsPdf = (
         font-weight: 700;
         opacity: 0.9;
         margin-bottom: 4px;
+        text-align: center;
       }
       .title {
         font-size: 20px;
         font-weight: 700;
         margin: 0 0 14px;
+        text-align: center;
       }
       .banner-meta {
         display: grid;
@@ -730,7 +665,6 @@ export const exportReportAsPdf = (
         margin-bottom: 10px;
       }
       .comment-box--geo { border-left-color: #2563eb; }
-      .comment-box--hw { border-left-color: #16a34a; }
       .comment-title {
         font-weight: 700;
         color: #1A365D;
@@ -744,31 +678,10 @@ export const exportReportAsPdf = (
         color: #334155;
         white-space: pre-wrap;
       }
-      .hw-list {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .hw-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 6px;
-        border: 1px solid transparent;
-        font-size: 13px;
-        color: #1e293b;
-      }
-      .hw-extra {
-        margin: 8px 0 0;
-        font-size: 13px;
-        color: #475569;
-        white-space: pre-wrap;
-      }
       .payment {
         margin-top: 18px;
         display: grid;
-        grid-template-columns: 152px 1fr 228px;
+        grid-template-columns: 192px 1fr 248px;
         gap: 16px;
         align-items: start;
         background: #f1f5f9;
@@ -777,8 +690,8 @@ export const exportReportAsPdf = (
         padding: 16px;
       }
       .qr-box {
-        width: 152px;
-        height: 152px;
+        width: 192px;
+        height: 192px;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 8px;
@@ -791,6 +704,23 @@ export const exportReportAsPdf = (
         width: 100%;
         height: 100%;
         object-fit: contain;
+      }
+      .qr-box--locked {
+        flex-direction: column;
+        gap: 6px;
+        background: #dcfce7;
+        border: 2px solid #16a34a;
+        color: #15803d;
+        text-align: center;
+      }
+      .qr-locked-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      .qr-locked-sub {
+        font-size: 11px;
+        font-weight: 600;
       }
       .pay-heading {
         font-weight: 700;
@@ -877,10 +807,11 @@ export const exportReportAsPdf = (
       .mini-cal__legend {
         display: flex;
         justify-content: center;
-        gap: 10px;
+        gap: 8px;
         margin-top: 6px;
         font-size: 10px;
         color: #475569;
+        white-space: nowrap;
       }
       .mini-cal__legend i {
         display: inline-block;
@@ -935,16 +866,8 @@ export const exportReportAsPdf = (
           <p class="comment-text">${escapeHtml(report.geometryComment.trim() || 'Chưa có nhận xét.')}</p>
         </div>
 
-        <div class="comment-box comment-box--hw">
-          <div class="comment-title">Bài tập về nhà theo từng buổi</div>
-          <div class="hw-list">${hwRowsHtml}</div>
-          ${hwNoteHtml}
-        </div>
-
         <div class="payment">
-          <div class="qr-box">
-            ${qrDataUrl ? `<img src="${qrDataUrl}" alt="VietQR" />` : '<span>Chưa có mã QR</span>'}
-          </div>
+          ${qrBoxHtml}
           <div>
             <p class="pay-heading">THÔNG TIN CHUYỂN KHOẢN (VietQR)</p>
             <table class="pay-table">
@@ -961,20 +884,23 @@ export const exportReportAsPdf = (
       </div>
       <div class="footer">Cảm ơn Quý phụ huynh đã tin tưởng và đồng hành cùng con!</div>
     </div>
-    <script>
-      window.addEventListener('load', function () {
-        setTimeout(function () {
-          window.focus();
-          window.print();
-        }, 250);
-      });
-    </script>
   </body>
 </html>`;
 
   printWindow.document.open();
   printWindow.document.write(html);
   printWindow.document.close();
+
+  const triggerPrint = () => {
+    try {
+      printWindow.focus();
+      printWindow.print();
+    } catch {
+      // Ignore cross-origin/closed window edge cases
+    }
+  };
+  printWindow.addEventListener('load', () => setTimeout(triggerPrint, 250));
+  setTimeout(triggerPrint, 600);
 
   return true;
 };

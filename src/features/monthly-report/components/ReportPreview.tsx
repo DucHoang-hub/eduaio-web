@@ -1,11 +1,12 @@
 import {
-  BookOutlined,
   CheckCircleOutlined,
+  ClockCircleOutlined,
   CopyOutlined,
   DownloadOutlined,
   FilePdfOutlined,
   FunctionOutlined,
   GatewayOutlined,
+  LockOutlined,
   ReadOutlined,
 } from '@ant-design/icons';
 import { QRCode, Space, Tooltip } from 'antd';
@@ -15,19 +16,11 @@ import AppButton from '@/components/AppButton/AppButton';
 import AppMessage from '@/components/AppMessage/AppMessage';
 import AppTag from '@/components/AppTag/AppTag';
 
-import {
-  HOMEWORK_STATUS_META,
-  REPORT_STATUS_META,
-} from '../constants/mr.const';
-import {
-  buildVerifiedPaymentSummary,
-  formatSessionItemText,
-  groupSessionsByHomework,
-} from '../helpers/mr.helpers';
-import type { HomeworkStatus, MonthlyReport } from '../types/mr.types';
+import { REPORT_STATUS_META } from '../constants/mr.const';
+import { buildVerifiedPaymentSummary } from '../helpers/mr.helpers';
+import type { MonthlyReport } from '../types/mr.types';
 import { exportReportAsPdf, exportReportAsPng } from '../utils/export.utils';
 import {
-  buildVietQrPayload,
   formatDateTimeVi,
   formatMonthLabel,
   formatVnd,
@@ -36,15 +29,15 @@ import SessionCal from './SessionCal';
 
 type ReportPreviewProps = {
   report: MonthlyReport;
+  qrStale?: boolean;
   showExportActions?: boolean;
   extraActions?: ReactNode;
   title?: ReactNode;
 };
 
-const HW_GROUP_ORDER: HomeworkStatus[] = ['COMPLETE', 'INCOMPLETE', 'NOT_DONE'];
-
 const ReportPreview: FC<ReportPreviewProps> = ({
   report,
+  qrStale = false,
   showExportActions = true,
   extraActions,
   title = 'Xem trước phiếu gửi phụ huynh',
@@ -54,31 +47,14 @@ const ReportPreview: FC<ReportPreviewProps> = ({
   const statusMeta = REPORT_STATUS_META[report.status];
   const monthLabel = formatMonthLabel(report.month);
   const isTutor = report.classType === 'TUTOR';
+  const isPaid = report.status === 'PAID';
+  const isPendingVerify = report.status === 'PENDING_VERIFY';
   const sessions = useMemo(
     () => report.homeworkSessions ?? [],
     [report.homeworkSessions]
   );
 
-  const groupedHomework = useMemo(
-    () => groupSessionsByHomework(sessions),
-    [sessions]
-  );
-
-  const qrPayload = useMemo(
-    () =>
-      buildVietQrPayload({
-        bankBin: report.bankAccount.bankBin,
-        accountNumber: report.bankAccount.accountNumber,
-        amount: report.tuitionAmount,
-        description: report.transferNote,
-      }),
-    [
-      report.bankAccount.bankBin,
-      report.bankAccount.accountNumber,
-      report.tuitionAmount,
-      report.transferNote,
-    ]
-  );
+  const qrPayload = isPaid ? '' : (report.qrPayload ?? '');
 
   const getQrCanvas = (): HTMLCanvasElement | null => {
     return qrContainerRef.current?.querySelector('canvas') ?? null;
@@ -130,11 +106,16 @@ const ReportPreview: FC<ReportPreviewProps> = ({
               <>
                 <AppButton
                   icon={<DownloadOutlined />}
+                  disabled={qrStale && !isPaid}
                   onClick={handleDownloadPng}
                 >
                   Tải ảnh PNG (Zalo)
                 </AppButton>
-                <AppButton icon={<FilePdfOutlined />} onClick={handleExportPdf}>
+                <AppButton
+                  icon={<FilePdfOutlined />}
+                  disabled={qrStale && !isPaid}
+                  onClick={handleExportPdf}
+                >
                   In / Xuất PDF
                 </AppButton>
               </>
@@ -146,14 +127,17 @@ const ReportPreview: FC<ReportPreviewProps> = ({
 
       <div className="report-card-preview__sheet">
         <div className="report-card-preview__banner">
+          <div className="report-card-preview__status-badge">
+            <AppTag color={statusMeta.tagColor} shape="round">
+              {statusMeta.label}
+            </AppTag>
+          </div>
+
           <div className="report-card-preview__banner-top">
             <span className="report-card-preview__brand">
               <ReadOutlined />
               EduAIO
             </span>
-            <AppTag color={statusMeta.tagColor} shape="round">
-              {statusMeta.label}
-            </AppTag>
           </div>
 
           <h3 className="report-card-preview__heading">
@@ -229,64 +213,35 @@ const ReportPreview: FC<ReportPreviewProps> = ({
                     'Chưa có nhận xét cho phần Hình học.'}
                 </p>
               </div>
-
-              <div className="report-card-preview__review-item report-card-preview__review-item--hw">
-                <div className="report-card-preview__review-head">
-                  <BookOutlined />
-                  <span>Bài tập về nhà theo từng buổi</span>
-                </div>
-
-                <div className="report-card-preview__hw-groups">
-                  {HW_GROUP_ORDER.map(status => {
-                    const meta = HOMEWORK_STATUS_META[status];
-                    const items = groupedHomework[status];
-                    return (
-                      <div
-                        key={status}
-                        className="report-card-preview__hw-row"
-                        style={{
-                          backgroundColor: meta.badgeBg,
-                          borderColor: meta.badgeBorder,
-                        }}
-                      >
-                        <strong
-                          className="report-card-preview__hw-row-label"
-                          style={{ color: meta.badgeText }}
-                        >
-                          {meta.groupLabel} ({items.length} buổi):
-                        </strong>
-                        <span className="report-card-preview__hw-row-dates">
-                          {items.length > 0
-                            ? items.map(formatSessionItemText).join(', ')
-                            : '—'}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {report.homeworkNote.trim() && (
-                  <p className="report-card-preview__review-text report-card-preview__hw-extra">
-                    Ghi chú thêm: {report.homeworkNote.trim()}
-                  </p>
-                )}
-              </div>
             </div>
           </div>
 
           <div className="report-card-preview__payment-wrap">
             <div className="report-card-preview__payment">
               <div ref={qrContainerRef} className="report-card-preview__qr-box">
-                {qrPayload ? (
+                {isPaid ? (
+                  <div className="report-card-preview__qr-locked">
+                    <LockOutlined className="report-card-preview__qr-locked-icon" />
+                    <span>Đã thanh toán</span>
+                    <span className="report-card-preview__qr-locked-sub">
+                      Mã QR đã khóa
+                    </span>
+                  </div>
+                ) : qrStale ? (
+                  <div className="report-card-preview__qr-stale">
+                    Nhấn Lưu nháp để máy chủ cập nhật mã VietQR mới
+                  </div>
+                ) : qrPayload ? (
                   <QRCode
                     type="canvas"
                     value={qrPayload}
-                    size={136}
+                    size={184}
                     bordered={false}
                   />
                 ) : (
                   <div className="report-card-preview__qr-empty">
-                    Nhập ngân hàng và số tài khoản để tự sinh mã VietQR động
+                    Chưa có mã VietQR từ máy chủ. Vui lòng cấu hình tài khoản
+                    ngân hàng và lưu phiếu.
                   </div>
                 )}
               </div>
@@ -376,7 +331,24 @@ const ReportPreview: FC<ReportPreviewProps> = ({
                   </span>
                 </div>
 
-                {report.status === 'PAID' && (
+                {isPendingVerify && (
+                  <div className="report-card-preview__pending-banner">
+                    <ClockCircleOutlined className="shrink-0" />
+                    <span>
+                      Đang chờ giáo viên đối soát
+                      {report.claimedAmount !== null &&
+                      report.claimedAmount !== undefined &&
+                      report.claimedAmount > 0
+                        ? ` • Đã báo: ${formatVnd(report.claimedAmount)}`
+                        : ''}
+                      {report.claimedTransactionRef
+                        ? ` • Mã GD: ${report.claimedTransactionRef}`
+                        : ''}
+                    </span>
+                  </div>
+                )}
+
+                {isPaid && (
                   <div className="report-card-preview__paid-badge">
                     <CheckCircleOutlined className="mr-1" />
                     <span>
