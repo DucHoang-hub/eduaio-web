@@ -34,6 +34,7 @@ import {
   useGetClasses,
   useGetClassStudents,
 } from '@/features/teachers/services/teacher.services';
+import { WorkspacePaths } from '@/features/workspace/constants/workspace.paths';
 import { cn } from '@/utils/cn';
 
 import {
@@ -61,24 +62,21 @@ import {
 import { monthlyReportSchema } from '../schemas/mr.schemas';
 import {
   fetchDailyFeedbacksList,
-  useDeleteDailyFeedback,
   useDeleteMonthlyReport,
   useGetBankConfig,
+  useGetClassDailyFeedbacks,
   useGetMonthlyReports,
   useMarkMonthlyReportPaid,
+  useRejectMonthlyReportPayment,
   useSendMonthlyReports,
   useUpdateBankConfig,
-  useUpsertDailyFeedback,
   useUpsertMonthlyReport,
 } from '../services/mr.services';
 import type {
-  AttendanceStatus,
-  BankAccountInfo,
-  HomeworkStatus,
   MarkMonthlyReportPaidRequest,
   MonthlyReport,
   MonthlyReportStats,
-  SessionRecord,
+  UpdateBankConfigRequest,
 } from '../types/mr.types';
 import { buildTransferNote, formatVnd } from '../utils/qr.utils';
 
@@ -170,6 +168,9 @@ const TeacherReport = () => {
     [classStudentsResult]
   );
 
+  const { data: classDailyFeedbacks = [], isSuccess: isDailyFeedbacksLoaded } =
+    useGetClassDailyFeedbacks(selectedClassId, selectedMonth);
+
   const { data: bankConfigData } = useGetBankConfig();
   const defaultBankAccount = bankConfigData ?? EMPTY_BANK_ACCOUNT;
 
@@ -177,37 +178,88 @@ const TeacherReport = () => {
   const deleteMutation = useDeleteMonthlyReport();
   const sendMutation = useSendMonthlyReports();
   const markPaidMutation = useMarkMonthlyReportPaid();
+  const rejectPaymentMutation = useRejectMonthlyReportPayment();
   const updateBankConfigMutation = useUpdateBankConfig();
-  const upsertFeedbackMutation = useUpsertDailyFeedback();
-  const deleteFeedbackMutation = useDeleteDailyFeedback();
+
+  const syncedReports = useMemo<MonthlyReport[]>(() => {
+    if (!isDailyFeedbacksLoaded) return reports;
+
+    return reports.map(report => {
+      const identifiers = new Set(
+        [report.studentCode, report.studentId].filter(Boolean).map(String)
+      );
+      const liveSessions = classDailyFeedbacks
+        .filter(fb => identifiers.has(String(fb.studentId)))
+        .map(mapDailyFeedbackToSession)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const liveSessionsCount = countAttendedSessions(liveSessions);
+      const liveHomeworkStatus = derivePrimaryHomeworkStatus(liveSessions);
+      const fee = report.sessionFee ?? DEFAULT_SESSION_FEE;
+      const shouldRecalcTuition =
+        report.status === 'DRAFT' && liveSessionsCount !== report.sessionsCount;
+
+      return {
+        ...report,
+        homeworkSessions: liveSessions,
+        sessionsCount: liveSessionsCount,
+        homeworkStatus: liveHomeworkStatus,
+        sessionFee: fee,
+        tuitionAmount: shouldRecalcTuition
+          ? liveSessionsCount * fee
+          : report.tuitionAmount,
+      };
+    });
+  }, [reports, classDailyFeedbacks, isDailyFeedbacksLoaded]);
 
   const stats = useMemo<MonthlyReportStats>(() => {
-    return reports.reduce(
+    return syncedReports.reduce(
       (acc, report) => {
         acc.total += 1;
         if (report.status === 'DRAFT') acc.draft += 1;
         if (report.status === 'SENT') acc.sent += 1;
+        if (report.status === 'PENDING_VERIFY') acc.pendingVerify += 1;
         if (report.status === 'PAID') acc.paid += 1;
         return acc;
       },
-      { total: 0, draft: 0, sent: 0, paid: 0 }
+      { total: 0, draft: 0, sent: 0, pendingVerify: 0, paid: 0 }
     );
-  }, [reports]);
+  }, [syncedReports]);
 
   const resolvedActiveId = useMemo(() => {
-    if (activeReportId && reports.some(item => item.id === activeReportId)) {
+    if (
+      activeReportId &&
+      syncedReports.some(item => item.id === activeReportId)
+    ) {
       return activeReportId;
     }
-    return reports[0]?.id ?? null;
-  }, [activeReportId, reports]);
+    return syncedReports[0]?.id ?? null;
+  }, [activeReportId, syncedReports]);
 
   const activeReport = useMemo<MonthlyReport | null>(() => {
     if (!resolvedActiveId) return null;
-    const base =
-      draftOverrides[resolvedActiveId] ??
-      reports.find(item => item.id === resolvedActiveId) ??
-      null;
-    if (!base) return null;
+    const syncedBase =
+      syncedReports.find(item => item.id === resolvedActiveId) ?? null;
+    if (!syncedBase) return null;
+
+    const override = draftOverrides[resolvedActiveId];
+    const base: MonthlyReport = override
+      ? isDailyFeedbacksLoaded
+        ? {
+            ...override,
+            homeworkSessions: syncedBase.homeworkSessions,
+            sessionsCount: syncedBase.sessionsCount,
+            homeworkStatus: syncedBase.homeworkStatus,
+            tuitionAmount:
+              override.status === 'DRAFT' &&
+              syncedBase.sessionsCount !== override.sessionsCount
+                ? syncedBase.sessionsCount *
+                  (override.sessionFee ?? DEFAULT_SESSION_FEE)
+                : override.tuitionAmount,
+          }
+        : override
+      : syncedBase;
+
     return {
       ...base,
       classType: base.classType ?? currentClass?.classType,
@@ -216,10 +268,23 @@ const TeacherReport = () => {
   }, [
     resolvedActiveId,
     draftOverrides,
-    reports,
+    syncedReports,
+    isDailyFeedbacksLoaded,
     currentClass?.classType,
     loggedInTeacherName,
   ]);
+
+  const qrStale = useMemo(() => {
+    if (!resolvedActiveId || !activeReport || activeReport.status === 'PAID') {
+      return false;
+    }
+    const serverReport = reports.find(item => item.id === resolvedActiveId);
+    if (!serverReport) return false;
+    return (
+      activeReport.tuitionAmount !== serverReport.tuitionAmount ||
+      (activeReport.transferNote ?? '') !== (serverReport.transferNote ?? '')
+    );
+  }, [resolvedActiveId, activeReport, reports]);
 
   const handleDraftChange = (nextReport: MonthlyReport) => {
     setDraftOverrides(prev => ({
@@ -295,124 +360,24 @@ const TeacherReport = () => {
       const saved = await upsertMutation.mutateAsync({
         ...payloadReport,
         id: payloadReport.id,
-        status: payloadReport.status === 'PAID' ? 'PAID' : 'SENT',
-        sentAt: payloadReport.sentAt ?? new Date().toISOString(),
       });
-      clearOverride(saved.id);
-      setActiveReportId(saved.id);
 
-      if (payloadReport.status === 'PAID') {
-        AppMessage.success(`Đã cập nhật phiếu của ${saved.studentName}`);
-      } else {
+      if (saved.status === 'DRAFT') {
+        await sendMutation.mutateAsync([saved.id]);
         AppMessage.success(
           `Đã gửi phiếu báo cáo tháng ${selectedMonth} cho phụ huynh em ${saved.studentName}`
         );
+      } else {
+        AppMessage.success(`Đã cập nhật phiếu của ${saved.studentName}`);
       }
+
+      clearOverride(saved.id);
+      setActiveReportId(saved.id);
     } catch (error) {
       AppMessage.error(
         getMonthlyReportApiErrorMessage(
           error,
           'Không thể gửi phiếu báo cáo. Vui lòng thử lại!'
-        )
-      );
-    }
-  };
-
-  const handleUpsertSessionFromReport = async (
-    date: string,
-    attendanceStatus: AttendanceStatus,
-    homeworkStatus: HomeworkStatus,
-    note?: string
-  ) => {
-    if (!activeReport) return;
-    const numericClassId = Number(activeReport.classId);
-    const studentKey = activeReport.studentCode || activeReport.studentId;
-
-    try {
-      let persistedId: number | undefined;
-      if (Number.isFinite(numericClassId) && numericClassId > 0) {
-        const saved = await upsertFeedbackMutation.mutateAsync({
-          classId: numericClassId,
-          studentId: studentKey,
-          studentName: activeReport.studentName,
-          sessionDate: date,
-          attendanceStatus,
-          homeworkStatus,
-          note,
-        });
-        persistedId = saved.id;
-      }
-
-      const nextRecord: SessionRecord = {
-        id: persistedId,
-        date,
-        attendanceStatus,
-        homeworkStatus,
-        note,
-      };
-
-      const filtered = (activeReport.homeworkSessions ?? []).filter(
-        item => item.date !== date
-      );
-      const nextSessions = [...filtered, nextRecord].sort((a, b) =>
-        a.date.localeCompare(b.date)
-      );
-      const nextCount = countAttendedSessions(nextSessions);
-      const fee = activeReport.sessionFee ?? DEFAULT_SESSION_FEE;
-
-      handleDraftChange({
-        ...activeReport,
-        homeworkSessions: nextSessions,
-        sessionsCount: nextCount,
-        sessionFee: fee,
-        tuitionAmount: nextCount * fee,
-        homeworkStatus: derivePrimaryHomeworkStatus(nextSessions),
-      });
-
-      AppMessage.success(`Đã cập nhật buổi học ngày ${date}`);
-    } catch (error) {
-      AppMessage.error(
-        getMonthlyReportApiErrorMessage(
-          error,
-          'Không thể lưu buổi học vào lịch. Vui lòng thử lại!'
-        )
-      );
-    }
-  };
-
-  const handleDeleteSessionFromReport = async (session: SessionRecord) => {
-    if (!activeReport) return;
-    const numericClassId = Number(activeReport.classId);
-
-    try {
-      if (session.id && Number.isFinite(numericClassId) && numericClassId > 0) {
-        await deleteFeedbackMutation.mutateAsync({
-          classId: numericClassId,
-          feedbackId: session.id,
-        });
-      }
-
-      const nextSessions = (activeReport.homeworkSessions ?? []).filter(
-        item => item.date !== session.date
-      );
-      const nextCount = countAttendedSessions(nextSessions);
-      const fee = activeReport.sessionFee ?? DEFAULT_SESSION_FEE;
-
-      handleDraftChange({
-        ...activeReport,
-        homeworkSessions: nextSessions,
-        sessionsCount: nextCount,
-        sessionFee: fee,
-        tuitionAmount: nextCount * fee,
-        homeworkStatus: derivePrimaryHomeworkStatus(nextSessions),
-      });
-
-      AppMessage.success(`Đã bỏ buổi học ngày ${session.date}`);
-    } catch (error) {
-      AppMessage.error(
-        getMonthlyReportApiErrorMessage(
-          error,
-          'Không thể xóa buổi học. Vui lòng thử lại!'
         )
       );
     }
@@ -594,6 +559,29 @@ const TeacherReport = () => {
     }
   };
 
+  const handleRejectPayment = async (reason: string) => {
+    if (!payModalReport) return;
+    const studentName = payModalReport.studentName;
+    try {
+      await rejectPaymentMutation.mutateAsync({
+        id: payModalReport.id,
+        reason,
+      });
+      clearOverride(payModalReport.id);
+      setPayModalReport(null);
+      AppMessage.success(
+        `Đã từ chối xác nhận và gửi yêu cầu bổ sung cho phụ huynh em ${studentName}`
+      );
+    } catch (error) {
+      AppMessage.error(
+        getMonthlyReportApiErrorMessage(
+          error,
+          'Không thể từ chối xác nhận thanh toán!'
+        )
+      );
+    }
+  };
+
   const handleDeleteRow = async (record: MonthlyReport) => {
     try {
       await deleteMutation.mutateAsync(record.id);
@@ -607,32 +595,16 @@ const TeacherReport = () => {
     }
   };
 
-  const handleSaveDefaultBank = async (
-    account: BankAccountInfo,
-    applyToDrafts: boolean
-  ) => {
+  const handleSaveDefaultBank = async (payload: UpdateBankConfigRequest) => {
     try {
-      await updateBankConfigMutation.mutateAsync({
-        bankBin: account.bankBin,
-        bankShortName: account.bankShortName,
-        accountNumber: account.accountNumber,
-        accountName: account.accountName,
-      });
-      if (applyToDrafts) {
-        const draftReports = reports.filter(item => item.status === 'DRAFT');
-        for (const draft of draftReports) {
-          await upsertMutation.mutateAsync({
-            ...draft,
-            id: draft.id,
-            bankAccount: { ...account },
-          });
-        }
+      const updated = await updateBankConfigMutation.mutateAsync(payload);
+      if (payload.applyToDrafts) {
         setDraftOverrides(prev => {
           const next: Record<string, MonthlyReport> = {};
           Object.entries(prev).forEach(([id, draft]) => {
             next[id] =
               draft.status === 'DRAFT'
-                ? { ...draft, bankAccount: { ...account } }
+                ? { ...draft, bankAccount: { ...updated } }
                 : draft;
           });
           return next;
@@ -704,7 +676,7 @@ const TeacherReport = () => {
             )}
             {grouped.NOT_DONE.length > 0 && (
               <AppTag color="error" size="small">
-                Chưa: {grouped.NOT_DONE.length}
+                Chưa làm: {grouped.NOT_DONE.length}
               </AppTag>
             )}
           </Space>
@@ -763,13 +735,16 @@ const TeacherReport = () => {
             </AppButton>
           )}
 
-          {record.status === 'SENT' && (
+          {(record.status === 'SENT' || record.status === 'PENDING_VERIFY') && (
             <AppButton
               size="small"
+              type={record.status === 'PENDING_VERIFY' ? 'primary' : 'default'}
               icon={<CheckCircleOutlined />}
               onClick={() => setPayModalReport(record)}
             >
-              Đối chiếu &amp; Đã đóng
+              {record.status === 'PENDING_VERIFY'
+                ? 'Duyệt thanh toán'
+                : 'Đối chiếu & Đã đóng'}
             </AppButton>
           )}
 
@@ -918,7 +893,7 @@ const TeacherReport = () => {
                   <Spin size="large" />
                 </div>
               </AppCard>
-            ) : reports.length === 0 ? (
+            ) : syncedReports.length === 0 ? (
               <AppCard>
                 <Empty
                   description={
@@ -945,7 +920,7 @@ const TeacherReport = () => {
                   <span className="mr-1 text-xs font-semibold text-slate-500 uppercase">
                     Học sinh:
                   </span>
-                  {reports.map(report => {
+                  {syncedReports.map(report => {
                     const isActive = report.id === resolvedActiveId;
                     const statusMeta = REPORT_STATUS_META[report.status];
                     const hideCode =
@@ -984,29 +959,29 @@ const TeacherReport = () => {
                       sending={
                         upsertMutation.isPending || sendMutation.isPending
                       }
-                      savingSession={
-                        upsertFeedbackMutation.isPending ||
-                        deleteFeedbackMutation.isPending
-                      }
                       onChange={handleDraftChange}
                       onSaveDraft={handleSaveDraft}
                       onSend={handleSendActiveReport}
-                      onUpsertSession={handleUpsertSessionFromReport}
-                      onDeleteSession={handleDeleteSessionFromReport}
+                      onOpenSchedule={() => navigate(WorkspacePaths.CALENDAR)}
+                      onOpenBankConfig={() => setBankModalOpen(true)}
                     />
 
                     <div className="teacher-monthly-report__preview-col">
                       <ReportPreview
                         report={activeReport}
+                        qrStale={qrStale}
                         showExportActions
                         extraActions={
-                          activeReport.status === 'SENT' ? (
+                          activeReport.status === 'SENT' ||
+                          activeReport.status === 'PENDING_VERIFY' ? (
                             <AppButton
                               type="primary"
                               icon={<CheckCircleOutlined />}
                               onClick={() => setPayModalReport(activeReport)}
                             >
-                              Đối chiếu &amp; Đã đóng
+                              {activeReport.status === 'PENDING_VERIFY'
+                                ? 'Duyệt thanh toán'
+                                : 'Đối chiếu & Đã đóng'}
                             </AppButton>
                           ) : undefined
                         }
@@ -1047,6 +1022,15 @@ const TeacherReport = () => {
 
                   <div className="teacher-monthly-report__stat-card">
                     <span className="teacher-monthly-report__stat-label">
+                      Chờ xác nhận
+                    </span>
+                    <span className="teacher-monthly-report__stat-value teacher-monthly-report__stat-value--pending">
+                      {stats.pendingVerify}
+                    </span>
+                  </div>
+
+                  <div className="teacher-monthly-report__stat-card">
+                    <span className="teacher-monthly-report__stat-label">
                       Đã đóng học phí
                     </span>
                     <span className="teacher-monthly-report__stat-value teacher-monthly-report__stat-value--paid">
@@ -1057,7 +1041,7 @@ const TeacherReport = () => {
 
                 <AppTable<MonthlyReport>
                   rowKey="id"
-                  dataSource={reports}
+                  dataSource={syncedReports}
                   columns={columns}
                   pagination={false}
                   rowSelection={{
@@ -1101,9 +1085,12 @@ const TeacherReport = () => {
         key={payModalReport ? `pay-${payModalReport.id}` : 'pay-closed'}
         open={Boolean(payModalReport)}
         report={payModalReport}
+        mode="teacher_verify"
         saving={markPaidMutation.isPending}
+        rejecting={rejectPaymentMutation.isPending}
         onCancel={() => setPayModalReport(null)}
         onConfirm={handleConfirmPaid}
+        onReject={handleRejectPayment}
       />
     </AppPage>
   );

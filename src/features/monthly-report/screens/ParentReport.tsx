@@ -1,4 +1,8 @@
-import { ArrowLeftOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import {
+  ArrowLeftOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+} from '@ant-design/icons';
 import { Alert, Empty, Segmented, Select, Spin } from 'antd';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -22,17 +26,28 @@ import {
   groupSessionsByHomework,
 } from '../helpers/mr.helpers';
 import {
+  useClaimMonthlyReportPayment,
   useGetMonthlyReports,
-  useMarkMonthlyReportPaid,
 } from '../services/mr.services';
-import type { MarkMonthlyReportPaidRequest } from '../types/mr.types';
+import type {
+  MarkMonthlyReportPaidRequest,
+  ReportStatus,
+} from '../types/mr.types';
 import { formatMonthLabel, formatVnd } from '../utils/qr.utils';
 
-type PaymentFilter = 'ALL' | 'SENT' | 'PAID';
+type PaymentFilter = 'ALL' | 'SENT' | 'PENDING_VERIFY' | 'PAID';
+
+const getParentStatusLabel = (status: ReportStatus): string => {
+  if (status === 'PAID') return 'Đã thanh toán';
+  if (status === 'PENDING_VERIFY') return 'Chờ xác nhận';
+  return 'Chờ thanh toán';
+};
 
 const ParentReport = () => {
   const navigate = useNavigate();
   const role = useAuthStore(state => state.role);
+  const isParentRole = role === 'PARENT';
+
   const {
     data: reports = [],
     isLoading,
@@ -40,7 +55,7 @@ const ParentReport = () => {
     error,
     refetch,
   } = useGetMonthlyReports();
-  const markPaidMutation = useMarkMonthlyReportPaid();
+  const claimPaymentMutation = useClaimMonthlyReportPayment();
 
   const [selectedStudentCode, setSelectedStudentCode] = useState<string>('ALL');
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('ALL');
@@ -49,7 +64,12 @@ const ParentReport = () => {
 
   const visibleReports = useMemo(() => {
     return reports
-      .filter(report => report.status === 'SENT' || report.status === 'PAID')
+      .filter(
+        report =>
+          report.status === 'SENT' ||
+          report.status === 'PENDING_VERIFY' ||
+          report.status === 'PAID'
+      )
       .sort((a, b) => {
         if (a.month !== b.month) return b.month.localeCompare(a.month);
         return (b.sentAt ?? b.updatedAt).localeCompare(a.sentAt ?? a.updatedAt);
@@ -104,19 +124,25 @@ const ParentReport = () => {
     return filteredReports[0] ?? null;
   }, [selectedReportId, filteredReports]);
 
-  const handleConfirmPaid = async (payload: MarkMonthlyReportPaidRequest) => {
-    if (!activeReport) return;
+  const handleClaimPayment = async (payload: MarkMonthlyReportPaidRequest) => {
+    if (!activeReport || !isParentRole) return;
     try {
-      await markPaidMutation.mutateAsync(payload);
+      await claimPaymentMutation.mutateAsync({
+        id: payload.id,
+        paidAmount: payload.paidAmount,
+        paymentMethod: payload.paymentMethod,
+        transactionRef: payload.transactionRef,
+        paymentNote: payload.paymentNote,
+      });
       setPayModalOpen(false);
       AppMessage.success(
-        `Đã xác nhận thanh toán học phí tháng ${formatMonthLabel(activeReport.month)} cho em ${activeReport.studentName}`
+        `Đã gửi báo chuyển khoản học phí tháng ${formatMonthLabel(activeReport.month)}. Đang chờ giáo viên xác nhận!`
       );
     } catch (err) {
       AppMessage.error(
         getMonthlyReportApiErrorMessage(
           err,
-          'Không thể xác nhận thanh toán học phí!'
+          'Không thể gửi báo đã chuyển khoản!'
         )
       );
     }
@@ -131,7 +157,7 @@ const ParentReport = () => {
         { title: 'Báo cáo học tập & Học phí' },
       ]}
       actions={
-        role !== 'PARENT' ? (
+        !isParentRole ? (
           <AppButton
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate(MonthlyReportPaths.TEACHER_REPORT)}
@@ -142,6 +168,14 @@ const ParentReport = () => {
       }
     >
       <div className="parent-monthly-report">
+        {!isParentRole && (
+          <Alert
+            type="info"
+            showIcon
+            title="Đang xem ở góc nhìn Phụ huynh (chỉ xem)"
+          />
+        )}
+
         <div className="parent-monthly-report__filters">
           <Select
             value={selectedStudentCode}
@@ -156,6 +190,7 @@ const ParentReport = () => {
             options={[
               { value: 'ALL', label: 'Tất cả' },
               { value: 'SENT', label: 'Chờ thanh toán' },
+              { value: 'PENDING_VERIFY', label: 'Chờ xác nhận' },
               { value: 'PAID', label: 'Đã thanh toán' },
             ]}
           />
@@ -199,7 +234,7 @@ const ParentReport = () => {
                 const grouped = groupSessionsByHomework(sessions);
                 const hwLabel =
                   sessions.length > 0
-                    ? `BTVN: ${grouped.COMPLETE.length} đủ${grouped.INCOMPLETE.length > 0 ? ` / ${grouped.INCOMPLETE.length} thiếu` : ''}${grouped.NOT_DONE.length > 0 ? ` / ${grouped.NOT_DONE.length} chưa` : ''}`
+                    ? `BTVN: ${grouped.COMPLETE.length} đủ${grouped.INCOMPLETE.length > 0 ? ` / ${grouped.INCOMPLETE.length} thiếu` : ''}${grouped.NOT_DONE.length > 0 ? ` / ${grouped.NOT_DONE.length} chưa làm` : ''}`
                     : `BTVN: ${hwMeta.label}`;
 
                 return (
@@ -217,9 +252,7 @@ const ParentReport = () => {
                         Tháng {formatMonthLabel(report.month)}
                       </span>
                       <AppTag color={statusMeta.tagColor} size="small">
-                        {report.status === 'PAID'
-                          ? 'Đã thanh toán'
-                          : 'Chờ thanh toán'}
+                        {getParentStatusLabel(report.status)}
                       </AppTag>
                     </div>
 
@@ -246,45 +279,63 @@ const ParentReport = () => {
             </div>
 
             {activeReport && (
-              <ReportPreview
-                report={activeReport}
-                title={`Phiếu tháng ${formatMonthLabel(activeReport.month)}`}
-                showExportActions
-                extraActions={
-                  activeReport.status === 'SENT' ? (
-                    <AppButton
-                      type="primary"
-                      icon={<CheckCircleOutlined />}
-                      onClick={() => setPayModalOpen(true)}
-                    >
-                      Xác nhận đã chuyển khoản
-                    </AppButton>
-                  ) : (
-                    <AppTag color="success" icon={<CheckCircleOutlined />}>
-                      Đã hoàn thành học phí
-                    </AppTag>
-                  )
-                }
-              />
+              <div className="flex flex-col gap-3">
+                {activeReport.rejectReason && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    title="Yêu cầu kiểm tra / bổ sung thông tin chuyển khoản"
+                    description={activeReport.rejectReason}
+                  />
+                )}
+
+                <ReportPreview
+                  report={activeReport}
+                  title={`Phiếu tháng ${formatMonthLabel(activeReport.month)}`}
+                  showExportActions
+                  extraActions={
+                    activeReport.status === 'SENT' ? (
+                      isParentRole ? (
+                        <AppButton
+                          type="primary"
+                          icon={<CheckCircleOutlined />}
+                          onClick={() => setPayModalOpen(true)}
+                        >
+                          Báo đã chuyển khoản
+                        </AppButton>
+                      ) : undefined
+                    ) : activeReport.status === 'PENDING_VERIFY' ? (
+                      <AppTag color="warning" icon={<ClockCircleOutlined />}>
+                        Đang chờ giáo viên xác nhận
+                      </AppTag>
+                    ) : (
+                      <AppTag color="success" icon={<CheckCircleOutlined />}>
+                        Đã hoàn thành học phí
+                      </AppTag>
+                    )
+                  }
+                />
+              </div>
             )}
           </div>
         )}
       </div>
 
-      <PayModal
-        key={
-          payModalOpen && activeReport
-            ? `parent-pay-${activeReport.id}`
-            : 'parent-pay-closed'
-        }
-        open={payModalOpen && Boolean(activeReport)}
-        report={activeReport}
-        title="Xác nhận đã thanh toán học phí"
-        confirmText="Xác nhận đã chuyển khoản"
-        saving={markPaidMutation.isPending}
-        onCancel={() => setPayModalOpen(false)}
-        onConfirm={handleConfirmPaid}
-      />
+      {isParentRole && (
+        <PayModal
+          key={
+            payModalOpen && activeReport
+              ? `parent-claim-${activeReport.id}`
+              : 'parent-claim-closed'
+          }
+          open={payModalOpen && Boolean(activeReport)}
+          report={activeReport}
+          mode="parent_claim"
+          saving={claimPaymentMutation.isPending}
+          onCancel={() => setPayModalOpen(false)}
+          onConfirm={handleClaimPayment}
+        />
+      )}
     </AppPage>
   );
 };

@@ -9,34 +9,85 @@ import type {
   MonthlyReport,
   PaymentMethod,
 } from '../types/mr.types';
-import { formatMonthLabel, formatVnd } from '../utils/qr.utils';
+import {
+  formatDateTimeVi,
+  formatMonthLabel,
+  formatVnd,
+} from '../utils/qr.utils';
+
+export type PayModalMode = 'teacher_verify' | 'parent_claim';
 
 export type PayModalProps = {
   open: boolean;
   report: MonthlyReport | null;
+  mode?: PayModalMode;
   title?: string;
   confirmText?: string;
   saving?: boolean;
+  rejecting?: boolean;
   onCancel: () => void;
   onConfirm: (payload: MarkMonthlyReportPaidRequest) => Promise<void> | void;
+  onReject?: (reason: string) => Promise<void> | void;
 };
 
 const PayModal: FC<PayModalProps> = ({
   open,
   report,
-  title = 'Đối chiếu & Xác nhận đã đóng học phí',
-  confirmText = 'Xác nhận đã đóng',
+  mode = 'teacher_verify',
+  title,
+  confirmText,
   saving = false,
+  rejecting = false,
   onCancel,
   onConfirm,
+  onReject,
 }) => {
+  const isParentClaim = mode === 'parent_claim';
+  const isPendingClaim = !isParentClaim && report?.status === 'PENDING_VERIFY';
   const expectedAmount = report?.tuitionAmount ?? 0;
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('TRANSFER');
-  const [paidAmount, setPaidAmount] = useState<number>(expectedAmount);
-  const [transactionRef, setTransactionRef] = useState<string>('');
-  const [paymentNote, setPaymentNote] = useState<string>('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(() => {
+    if (isParentClaim) return 'TRANSFER';
+    if (isPendingClaim && report?.claimedMethod) return report.claimedMethod;
+    return 'TRANSFER';
+  });
+  const [paidAmount, setPaidAmount] = useState<number>(() => {
+    if (
+      isPendingClaim &&
+      report?.claimedAmount !== null &&
+      report?.claimedAmount !== undefined &&
+      report.claimedAmount > 0
+    ) {
+      return report.claimedAmount;
+    }
+    return expectedAmount;
+  });
+  const [transactionRef, setTransactionRef] = useState<string>(() => {
+    if (isPendingClaim && report?.claimedTransactionRef) {
+      return report.claimedTransactionRef;
+    }
+    return '';
+  });
+  const [paymentNote, setPaymentNote] = useState<string>(() => {
+    if (isPendingClaim && report?.claimedNote) {
+      return report.claimedNote;
+    }
+    return '';
+  });
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [rejectOpen, setRejectOpen] = useState<boolean>(false);
+  const [rejectReason, setRejectReason] = useState<string>('');
+  const [rejectError, setRejectError] = useState<string>('');
+
+  const busy = saving || rejecting;
+  const resolvedTitle =
+    title ??
+    (isParentClaim
+      ? 'Báo đã chuyển khoản'
+      : 'Đối chiếu & Xác nhận đã đóng học phí');
+  const resolvedConfirmText =
+    confirmText ??
+    (isParentClaim ? 'Gửi xác nhận chờ duyệt' : 'Xác nhận đã đóng');
 
   const amountMismatch =
     expectedAmount > 0 && paidAmount > 0 && paidAmount !== expectedAmount;
@@ -48,7 +99,7 @@ const PayModal: FC<PayModalProps> = ({
   };
 
   const handleSubmit = async () => {
-    if (!report || saving) return;
+    if (!report || busy) return;
 
     try {
       const schema = createMarkPaidSchema(expectedAmount);
@@ -69,28 +120,41 @@ const PayModal: FC<PayModalProps> = ({
         paymentMethod,
         transactionRef: transactionRef.trim() || undefined,
         paymentNote: paymentNote.trim() || undefined,
-        paidAt: new Date().toISOString(),
+        paidAt: isParentClaim ? undefined : new Date().toISOString(),
       });
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : 'Vui lòng kiểm tra lại thông tin đối soát thanh toán';
+          : 'Vui lòng kiểm tra lại thông tin thanh toán';
       setErrorMsg(message);
     }
+  };
+
+  const handleRejectSubmit = async () => {
+    if (!onReject || busy) return;
+    const trimmed = rejectReason.trim();
+    if (!trimmed) {
+      setRejectError('Vui lòng nhập lý do từ chối hoặc yêu cầu bổ sung.');
+      return;
+    }
+    setRejectError('');
+    await onReject(trimmed);
   };
 
   return (
     <Modal
       open={open && Boolean(report)}
-      title={title}
-      okText={confirmText}
+      title={resolvedTitle}
+      okText={resolvedConfirmText}
       cancelText="Hủy"
       confirmLoading={saving}
-      onCancel={saving ? undefined : onCancel}
+      okButtonProps={{ disabled: busy }}
+      cancelButtonProps={{ disabled: busy }}
+      onCancel={busy ? undefined : onCancel}
       onOk={handleSubmit}
       destroyOnHidden
-      width={520}
+      width={540}
     >
       {report && (
         <div className="pay-modal">
@@ -133,6 +197,43 @@ const PayModal: FC<PayModalProps> = ({
             </div>
           </div>
 
+          {isPendingClaim && (
+            <Alert
+              type="warning"
+              showIcon
+              title="Thông tin phụ huynh đã báo chuyển khoản"
+              description={
+                <div className="mt-1 flex flex-col gap-0.5 text-xs">
+                  <div>
+                    Số tiền đã báo:{' '}
+                    <strong>
+                      {report.claimedAmount !== null &&
+                      report.claimedAmount !== undefined
+                        ? formatVnd(report.claimedAmount)
+                        : '—'}
+                    </strong>
+                    {report.claimedMethod
+                      ? ` (${PAYMENT_METHOD_META[report.claimedMethod].shortLabel})`
+                      : ''}
+                  </div>
+                  {report.claimedTransactionRef && (
+                    <div>
+                      Mã GD: <strong>{report.claimedTransactionRef}</strong>
+                    </div>
+                  )}
+                  {report.claimedNote && (
+                    <div>Ghi chú PH: {report.claimedNote}</div>
+                  )}
+                  {report.claimedAt && (
+                    <div>
+                      Thời gian báo: {formatDateTimeVi(report.claimedAt)}
+                    </div>
+                  )}
+                </div>
+              }
+            />
+          )}
+
           <div className="pay-modal__field">
             <label className="pay-modal__label">Phương thức thanh toán</label>
             <Segmented<PaymentMethod>
@@ -156,7 +257,11 @@ const PayModal: FC<PayModalProps> = ({
           </div>
 
           <div className="pay-modal__field">
-            <label className="pay-modal__label">Số tiền thực nhận (VNĐ)</label>
+            <label className="pay-modal__label">
+              {isParentClaim
+                ? 'Số tiền đã thanh toán (VNĐ)'
+                : 'Số tiền thực nhận (VNĐ)'}
+            </label>
             <InputNumber
               className="w-full"
               min={0}
@@ -177,7 +282,7 @@ const PayModal: FC<PayModalProps> = ({
             <Alert
               type="warning"
               showIcon
-              title={`Số tiền thực nhận (${formatVnd(paidAmount)}) khác học phí dự kiến (${formatVnd(expectedAmount)}). Vui lòng nhập ghi chú lý do chênh lệch.`}
+              title={`Số tiền (${formatVnd(paidAmount)}) khác học phí dự kiến (${formatVnd(expectedAmount)}). Vui lòng nhập ghi chú lý do chênh lệch.`}
             />
           )}
 
@@ -186,7 +291,7 @@ const PayModal: FC<PayModalProps> = ({
               <label className="pay-modal__label">
                 Mã giao dịch {paymentMethod === 'TRANSFER' ? '*' : '(tuỳ chọn)'}
               </label>
-              {report.transferNote && (
+              {!isParentClaim && report.transferNote && (
                 <Button
                   type="link"
                   size="small"
@@ -203,7 +308,11 @@ const PayModal: FC<PayModalProps> = ({
                 setTransactionRef(event.target.value.slice(0, 100));
                 setErrorMsg('');
               }}
-              placeholder="VD: FT27002123456 hoặc xác nhận mã CK"
+              placeholder={
+                isParentClaim
+                  ? 'Nhập mã giao dịch trên biên lai ngân hàng (VD: FT27002...)'
+                  : 'VD: FT27002123456 hoặc xác nhận mã CK'
+              }
               maxLength={100}
             />
           </div>
@@ -229,6 +338,54 @@ const PayModal: FC<PayModalProps> = ({
           </div>
 
           {errorMsg && <Alert type="error" showIcon title={errorMsg} />}
+
+          {!isParentClaim && isPendingClaim && onReject && (
+            <div className="pay-modal__reject">
+              <Button
+                type="link"
+                danger
+                size="small"
+                className="px-0"
+                disabled={busy}
+                onClick={() => {
+                  setRejectOpen(prev => !prev);
+                  setRejectError('');
+                }}
+              >
+                {rejectOpen ? 'Ẩn phần từ chối' : 'Từ chối / Yêu cầu bổ sung'}
+              </Button>
+
+              {rejectOpen && (
+                <div className="pay-modal__reject-box">
+                  <Input.TextArea
+                    value={rejectReason}
+                    onChange={event => {
+                      setRejectReason(event.target.value);
+                      setRejectError('');
+                    }}
+                    placeholder="Nhập lý do từ chối (VD: Chưa thấy biến động số dư, sai mã giao dịch...)"
+                    autoSize={{ minRows: 2, maxRows: 3 }}
+                    maxLength={500}
+                  />
+                  {rejectError && (
+                    <div className="text-xs font-medium text-red-600">
+                      {rejectError}
+                    </div>
+                  )}
+                  <div className="flex justify-end">
+                    <Button
+                      danger
+                      loading={rejecting}
+                      disabled={saving}
+                      onClick={handleRejectSubmit}
+                    >
+                      Xác nhận từ chối
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </Modal>
