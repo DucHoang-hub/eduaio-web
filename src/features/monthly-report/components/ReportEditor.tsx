@@ -1,31 +1,32 @@
-import { ReloadOutlined, SaveOutlined, SendOutlined } from '@ant-design/icons';
-import { Input, InputNumber, Select } from 'antd';
-import { type FC, useMemo } from 'react';
+import {
+  BankOutlined,
+  LockOutlined,
+  ReloadOutlined,
+  SaveOutlined,
+  SendOutlined,
+} from '@ant-design/icons';
+import { Alert, Input, InputNumber } from 'antd';
+import { type FC, useMemo, useState } from 'react';
 
 import AppButton from '@/components/AppButton/AppButton';
 import AppCard from '@/components/AppCard/AppCard';
 import AppTag from '@/components/AppTag/AppTag';
 
 import {
-  ALGEBRA_SUGGESTIONS,
+  ALGEBRA_SUGGESTION_POOL,
   DEFAULT_SESSION_FEE,
-  GEOMETRY_SUGGESTIONS,
+  GEOMETRY_SUGGESTION_POOL,
   HOMEWORK_STATUS_META,
   REPORT_STATUS_META,
-  VIETQR_BANKS,
 } from '../constants/mr.const';
 import {
   countAttendedSessions,
   formatSessionItemText,
+  getMonthlySuggestions,
   groupSessionsByHomework,
 } from '../helpers/mr.helpers';
-import type {
-  AttendanceStatus,
-  HomeworkStatus,
-  MonthlyReport,
-  SessionRecord,
-} from '../types/mr.types';
-import { buildTransferNote, sanitizeAsciiUpper } from '../utils/qr.utils';
+import type { HomeworkStatus, MonthlyReport } from '../types/mr.types';
+import { buildTransferNote } from '../utils/qr.utils';
 import SessionCal from './SessionCal';
 import TagPicker from './TagPicker';
 
@@ -33,25 +34,12 @@ type ReportEditorProps = {
   report: MonthlyReport;
   saving?: boolean;
   sending?: boolean;
-  savingSession?: boolean;
   onChange: (nextReport: MonthlyReport) => void;
   onSaveDraft: () => void;
   onSend: () => void;
-  onUpsertSession?: (
-    date: string,
-    att: AttendanceStatus,
-    hw: HomeworkStatus,
-    note?: string
-  ) => Promise<void> | void;
-  onDeleteSession?: (session: SessionRecord) => Promise<void> | void;
+  onOpenSchedule?: () => void;
+  onOpenBankConfig?: () => void;
 };
-
-const BANK_SELECT_OPTIONS = VIETQR_BANKS.map(bank => ({
-  value: bank.bin,
-  label: `${bank.shortName} (${bank.code})`,
-  shortName: bank.shortName,
-  searchText: `${bank.shortName} ${bank.code} ${bank.name}`.toLowerCase(),
-}));
 
 const HW_GROUP_ORDER: HomeworkStatus[] = ['COMPLETE', 'INCOMPLETE', 'NOT_DONE'];
 
@@ -59,21 +47,62 @@ const ReportEditor: FC<ReportEditorProps> = ({
   report,
   saving = false,
   sending = false,
-  savingSession = false,
   onChange,
   onSaveDraft,
   onSend,
-  onUpsertSession,
-  onDeleteSession,
+  onOpenSchedule,
+  onOpenBankConfig,
 }) => {
+  const [shuffleByKey, setShuffleByKey] = useState<Record<string, number>>({});
+
   const statusMeta = REPORT_STATUS_META[report.status];
   const isPaid = report.status === 'PAID';
+  const isPendingVerify = report.status === 'PENDING_VERIFY';
+  const isFinancialLocked = isPendingVerify || isPaid;
   const isTutor = report.classType === 'TUTOR';
   const sessionFee = report.sessionFee ?? DEFAULT_SESSION_FEE;
   const sessions = useMemo(
     () => report.homeworkSessions ?? [],
     [report.homeworkSessions]
   );
+
+  const algebraShuffleKey = `${report.month}::algebra`;
+  const geometryShuffleKey = `${report.month}::geometry`;
+  const algebraNonce = shuffleByKey[algebraShuffleKey] ?? 0;
+  const geometryNonce = shuffleByKey[geometryShuffleKey] ?? 0;
+
+  const algebraSuggestions = useMemo(
+    () =>
+      getMonthlySuggestions(
+        ALGEBRA_SUGGESTION_POOL,
+        report.month,
+        'algebra',
+        algebraNonce,
+        5,
+        report.algebraTags
+      ),
+    [report.month, algebraNonce, report.algebraTags]
+  );
+
+  const geometrySuggestions = useMemo(
+    () =>
+      getMonthlySuggestions(
+        GEOMETRY_SUGGESTION_POOL,
+        report.month,
+        'geometry',
+        geometryNonce,
+        5,
+        report.geometryTags
+      ),
+    [report.month, geometryNonce, report.geometryTags]
+  );
+
+  const handleShuffleSuggestions = (key: string) => {
+    setShuffleByKey(prev => ({
+      ...prev,
+      [key]: (prev[key] ?? 0) + 1,
+    }));
+  };
 
   const groupedHomework = useMemo(
     () => groupSessionsByHomework(sessions),
@@ -96,6 +125,7 @@ const ReportEditor: FC<ReportEditorProps> = ({
   };
 
   const handleSessionFeeChange = (value: number | null) => {
+    if (isFinancialLocked) return;
     const nextFee = Math.max(0, Math.round(value ?? 0));
     const count =
       sessions.length > 0 ? syncedSessionsCount : report.sessionsCount;
@@ -107,22 +137,11 @@ const ReportEditor: FC<ReportEditorProps> = ({
     });
   };
 
-  const handleBankChange = (bankBin: string) => {
-    const bank = VIETQR_BANKS.find(item => item.bin === bankBin);
-    onChange({
-      ...report,
-      bankAccount: {
-        ...report.bankAccount,
-        bankBin,
-        bankShortName: bank?.shortName ?? report.bankAccount.bankShortName,
-      },
-    });
-  };
-
   const handleResetTransferNote = () => {
+    if (isFinancialLocked) return;
     updateField(
       'transferNote',
-      buildTransferNote(report.month, report.studentName)
+      buildTransferNote(report.month, report.studentName, report.paymentCode)
     );
   };
 
@@ -197,9 +216,10 @@ const ReportEditor: FC<ReportEditorProps> = ({
           <TagPicker
             title="1) Phần Đại số"
             placeholder="Nhập nhận xét phần Đại số của học sinh..."
-            suggestions={ALGEBRA_SUGGESTIONS}
+            suggestions={algebraSuggestions}
             selectedTagIds={report.algebraTags}
             value={report.algebraComment}
+            onShuffle={() => handleShuffleSuggestions(algebraShuffleKey)}
             onChange={(nextValue, nextTagIds) =>
               onChange({
                 ...report,
@@ -212,9 +232,10 @@ const ReportEditor: FC<ReportEditorProps> = ({
           <TagPicker
             title="2) Phần Hình học"
             placeholder="Nhập nhận xét phần Hình học của học sinh..."
-            suggestions={GEOMETRY_SUGGESTIONS}
+            suggestions={geometrySuggestions}
             selectedTagIds={report.geometryTags}
             value={report.geometryComment}
+            onShuffle={() => handleShuffleSuggestions(geometryShuffleKey)}
             onChange={(nextValue, nextTagIds) =>
               onChange({
                 ...report,
@@ -230,7 +251,7 @@ const ReportEditor: FC<ReportEditorProps> = ({
                 3) Bài tập về nhà theo từng buổi
               </span>
               <span className="text-xs text-slate-500">
-                Tự động đồng bộ từ lịch học bên dưới
+                Tự động đồng bộ từ Công việc &amp; Lịch → Lịch trình
               </span>
             </div>
 
@@ -283,11 +304,22 @@ const ReportEditor: FC<ReportEditorProps> = ({
           <SessionCal
             month={report.month}
             sessions={sessions}
-            interactive
-            saving={savingSession}
-            onUpsertSession={onUpsertSession}
-            onDeleteSession={onDeleteSession}
+            locked
+            onOpenSchedule={onOpenSchedule}
           />
+
+          {isFinancialLocked && (
+            <Alert
+              type={isPaid ? 'success' : 'warning'}
+              showIcon
+              icon={<LockOutlined />}
+              title={
+                isPaid
+                  ? 'Phiếu đã thanh toán — Thông tin học phí và nội dung chuyển khoản đã được khóa.'
+                  : 'Phụ huynh đang báo đã chuyển khoản — Thông tin học phí tạm khóa cho đến khi hoàn tất đối soát.'
+              }
+            />
+          )}
 
           <div className="report-editor-form__grid-3">
             <div className="report-editor-form__field">
@@ -308,6 +340,7 @@ const ReportEditor: FC<ReportEditorProps> = ({
                 className="w-full"
                 min={0}
                 step={10000}
+                disabled={isFinancialLocked}
                 value={sessionFee}
                 onChange={handleSessionFeeChange}
                 formatter={value =>
@@ -325,6 +358,7 @@ const ReportEditor: FC<ReportEditorProps> = ({
                 className="w-full"
                 min={0}
                 step={50000}
+                disabled={isFinancialLocked}
                 value={report.tuitionAmount}
                 onChange={value =>
                   updateField('tuitionAmount', Math.max(0, value ?? 0))
@@ -337,71 +371,63 @@ const ReportEditor: FC<ReportEditorProps> = ({
             </div>
           </div>
 
-          <div className="report-editor-form__grid-2">
-            <div className="report-editor-form__field">
-              <label className="report-editor-form__label">
-                Ngân hàng nhận tiền
-              </label>
-              <Select
-                showSearch
-                optionFilterProp="searchText"
-                value={report.bankAccount.bankBin || undefined}
-                options={BANK_SELECT_OPTIONS}
-                onChange={handleBankChange}
-                placeholder="Chọn ngân hàng"
-              />
+          <div className="report-editor-form__bank-readonly">
+            <div className="report-editor-form__bank-readonly-info">
+              <div className="report-editor-form__bank-readonly-head">
+                <LockOutlined />
+                <span>Tài khoản nhận học phí đã xác thực</span>
+              </div>
+              <div className="report-editor-form__bank-readonly-grid">
+                <div>
+                  <span className="report-editor-form__bank-readonly-label">
+                    Ngân hàng:
+                  </span>
+                  <strong>
+                    {report.bankAccount.bankShortName || 'Chưa cấu hình'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="report-editor-form__bank-readonly-label">
+                    STK:
+                  </span>
+                  <strong>{report.bankAccount.accountNumber || '—'}</strong>
+                </div>
+                <div className="report-editor-form__bank-readonly-full">
+                  <span className="report-editor-form__bank-readonly-label">
+                    Chủ TK:
+                  </span>
+                  <strong>{report.bankAccount.accountName || '—'}</strong>
+                </div>
+              </div>
             </div>
 
-            <div className="report-editor-form__field">
-              <label className="report-editor-form__label">Số tài khoản</label>
-              <Input
-                value={report.bankAccount.accountNumber}
-                onChange={event =>
-                  onChange({
-                    ...report,
-                    bankAccount: {
-                      ...report.bankAccount,
-                      accountNumber: event.target.value
-                        .replace(/\s+/g, '')
-                        .slice(0, 20),
-                    },
-                  })
-                }
-                placeholder="Nhập số tài khoản"
-              />
-            </div>
-          </div>
-
-          <div className="report-editor-form__field">
-            <label className="report-editor-form__label">
-              Tên chủ tài khoản (không dấu)
-            </label>
-            <Input
-              value={report.bankAccount.accountName}
-              onChange={event =>
-                onChange({
-                  ...report,
-                  bankAccount: {
-                    ...report.bankAccount,
-                    accountName: sanitizeAsciiUpper(event.target.value).slice(
-                      0,
-                      60
-                    ),
-                  },
-                })
-              }
-              placeholder="Ví dụ: TRAN MINH DUC"
-            />
+            {onOpenBankConfig && (
+              <AppButton
+                size="small"
+                icon={<BankOutlined />}
+                onClick={onOpenBankConfig}
+              >
+                Đổi tài khoản nhận tiền
+              </AppButton>
+            )}
           </div>
 
           <div className="report-editor-form__field">
             <div className="report-editor-form__label-row">
-              <label className="report-editor-form__label">
-                Nội dung chuyển khoản tự động
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="report-editor-form__label">
+                  Nội dung chuyển khoản tự động
+                </label>
+                {report.paymentCode && (
+                  <AppTag size="small" color="geekblue">
+                    Mã đối soát: {report.paymentCode}
+                  </AppTag>
+                )}
+              </div>
               <AppButton
                 type="link"
                 size="small"
+                disabled={isFinancialLocked}
                 icon={<ReloadOutlined />}
                 onClick={handleResetTransferNote}
               >
@@ -409,6 +435,7 @@ const ReportEditor: FC<ReportEditorProps> = ({
               </AppButton>
             </div>
             <Input
+              disabled={isFinancialLocked}
               value={report.transferNote}
               onChange={event =>
                 updateField('transferNote', event.target.value.slice(0, 50))
@@ -435,7 +462,7 @@ const ReportEditor: FC<ReportEditorProps> = ({
             loading={sending}
             onClick={onSend}
           >
-            {isPaid ? 'Cập nhật phiếu' : 'Gửi cho phụ huynh'}
+            {isPaid || isPendingVerify ? 'Cập nhật phiếu' : 'Gửi cho phụ huynh'}
           </AppButton>
         </div>
       </div>

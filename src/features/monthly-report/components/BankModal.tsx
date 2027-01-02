@@ -1,9 +1,12 @@
-import { Checkbox, Input, Modal, Select } from 'antd';
+import { Alert, Checkbox, Input, Modal, Select } from 'antd';
 import { type FC, useState } from 'react';
 
 import { VIETQR_BANKS } from '../constants/mr.const';
-import { bankAccountSchema } from '../schemas/mr.schemas';
-import type { BankAccountInfo } from '../types/mr.types';
+import { bankAccountUpdateSchema } from '../schemas/mr.schemas';
+import type {
+  BankAccountInfo,
+  UpdateBankConfigRequest,
+} from '../types/mr.types';
 import { sanitizeAsciiUpper } from '../utils/qr.utils';
 
 type BankModalProps = {
@@ -11,10 +14,7 @@ type BankModalProps = {
   initialAccount: BankAccountInfo;
   saving?: boolean;
   onCancel: () => void;
-  onSave: (
-    account: BankAccountInfo,
-    applyToDrafts: boolean
-  ) => Promise<void> | void;
+  onSave: (payload: UpdateBankConfigRequest) => Promise<void> | void;
 };
 
 const BANK_OPTIONS = VIETQR_BANKS.map(bank => ({
@@ -31,6 +31,7 @@ const BankModal: FC<BankModalProps> = ({
   onSave,
 }) => {
   const [account, setAccount] = useState<BankAccountInfo>(initialAccount);
+  const [currentPassword, setCurrentPassword] = useState<string>('');
   const [applyToDrafts, setApplyToDrafts] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string>('');
 
@@ -44,12 +45,30 @@ const BankModal: FC<BankModalProps> = ({
     setErrorMsg('');
   };
 
+  const handleCancel = () => {
+    if (saving) return;
+    setCurrentPassword('');
+    setErrorMsg('');
+    onCancel();
+  };
+
   const handleSubmit = async () => {
     if (saving) return;
     try {
-      await bankAccountSchema.validate(account, { abortEarly: true });
+      await bankAccountUpdateSchema.validate(
+        {
+          ...account,
+          currentPassword,
+        },
+        { abortEarly: true }
+      );
       setErrorMsg('');
-      await onSave(account, applyToDrafts);
+      await onSave({
+        ...account,
+        currentPassword,
+        applyToDrafts,
+      });
+      setCurrentPassword('');
     } catch (error) {
       const message =
         error instanceof Error
@@ -66,11 +85,17 @@ const BankModal: FC<BankModalProps> = ({
       okText="Lưu cài đặt"
       cancelText="Hủy"
       confirmLoading={saving}
-      onCancel={saving ? undefined : onCancel}
+      onCancel={handleCancel}
       onOk={handleSubmit}
       destroyOnHidden
     >
       <div className="bank-qr-config-modal__form">
+        <Alert
+          type="info"
+          showIcon
+          title="Thay đổi tài khoản ngân hàng sẽ được ghi nhận lịch sử bảo mật và gửi cảnh báo."
+        />
+
         <div className="bank-qr-config-modal__field">
           <label className="bank-qr-config-modal__label">Ngân hàng</label>
           <Select
@@ -117,6 +142,21 @@ const BankModal: FC<BankModalProps> = ({
               setErrorMsg('');
             }}
             placeholder="Ví dụ: NGUYEN VAN A"
+          />
+        </div>
+
+        <div className="bank-qr-config-modal__field">
+          <label className="bank-qr-config-modal__label">
+            Mật khẩu hiện tại *
+          </label>
+          <Input.Password
+            value={currentPassword}
+            autoComplete="current-password"
+            onChange={event => {
+              setCurrentPassword(event.target.value);
+              setErrorMsg('');
+            }}
+            placeholder="Nhập mật khẩu để xác thực thay đổi"
           />
         </div>
 
