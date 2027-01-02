@@ -9,12 +9,14 @@ import {
 } from '../constants/mr.endpoints';
 import type {
   BankAccountInfo,
+  ClaimPaymentRequest,
   DailyFeedbackRecord,
   DeleteDailyFeedbackParams,
   GetDailyFeedbacksParams,
   GetMonthlyReportsParams,
   MarkMonthlyReportPaidRequest,
   MonthlyReport,
+  RejectPaymentRequest,
   SendMonthlyReportsRequest,
   UpdateBankConfigRequest,
   UpsertDailyFeedbackPayload,
@@ -43,6 +45,18 @@ export const sendMonthlyReportsApi = (
   payload: SendMonthlyReportsRequest
 ): Promise<AxiosResponse<ApiResponse<MonthlyReport[]> | MonthlyReport[]>> => {
   return instanceApi.post(MonthlyReportEndpoints.SEND_REPORTS, payload);
+};
+
+export const claimMonthlyReportPaymentApi = (
+  payload: ClaimPaymentRequest
+): Promise<AxiosResponse<ApiResponse<MonthlyReport> | MonthlyReport>> => {
+  return instanceApi.post(MonthlyReportEndpoints.CLAIM_PAYMENT, payload);
+};
+
+export const rejectMonthlyReportPaymentApi = (
+  payload: RejectPaymentRequest
+): Promise<AxiosResponse<ApiResponse<MonthlyReport> | MonthlyReport>> => {
+  return instanceApi.post(MonthlyReportEndpoints.REJECT_PAYMENT, payload);
 };
 
 export const markMonthlyReportPaidApi = (

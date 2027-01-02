@@ -40,7 +40,7 @@ export const VIETQR_BANKS: VietQrBankOption[] = [
   },
 ];
 
-export const ALGEBRA_SUGGESTIONS: ReviewSuggestionItem[] = [
+export const ALGEBRA_SUGGESTION_POOL: ReviewSuggestionItem[] = [
   {
     id: 'alg-solid',
     label: 'Nắm chắc kiến thức',
@@ -52,6 +52,42 @@ export const ALGEBRA_SUGGESTIONS: ReviewSuggestionItem[] = [
     label: 'Làm bài tập tốt',
     content:
       'Làm tốt các dạng bài phương trình, hệ phương trình và biết kiểm tra lại kết quả.',
+  },
+  {
+    id: 'alg-fast-progress',
+    label: 'Tiến bộ rõ rệt',
+    content:
+      'Có tinh thần học tập tích cực, tốc độ tiếp thu và làm bài tiến bộ rõ rệt trong tháng qua.',
+  },
+  {
+    id: 'alg-logic-think',
+    label: 'Tư duy biến đổi tốt',
+    content:
+      'Tư duy biến đổi đại số linh hoạt, biết lựa chọn cách giải ngắn gọn và hợp lý.',
+  },
+  {
+    id: 'alg-careful-work',
+    label: 'Trình bày mạch lạc',
+    content:
+      'Lời giải các bài toán Đại số rõ ràng, sạch đẹp và tuân thủ đúng từng bước biến đổi.',
+  },
+  {
+    id: 'alg-active-class',
+    label: 'Chủ động giải bài',
+    content:
+      'Chủ động đặt câu hỏi và xung phong giải các dạng bài tập mới ngay trên lớp.',
+  },
+  {
+    id: 'alg-word-problem',
+    label: 'Giải tốt toán có lời văn',
+    content:
+      'Phân tích đề tốt, biết lập phương trình chính xác cho các bài toán thực tế.',
+  },
+  {
+    id: 'alg-mental-calc',
+    label: 'Tính toán nhanh nhạy',
+    content:
+      'Kỹ năng tính nhẩm và ước lượng kết quả tốt, hoàn thành bài luyện tập đúng thời gian.',
   },
   {
     id: 'alg-transform',
@@ -66,14 +102,44 @@ export const ALGEBRA_SUGGESTIONS: ReviewSuggestionItem[] = [
       'Tính toán đôi lúc còn nhầm dấu, cần trình bày từng bước cẩn thận hơn.',
   },
   {
-    id: 'alg-fast-progress',
-    label: 'Tiến bộ rõ rệt',
+    id: 'alg-condition',
+    label: 'Hay quên điều kiện xác định',
     content:
-      'Có tinh thần học tập tích cực, tốc độ tiếp thu và làm bài tiến bộ rõ rệt trong tháng qua.',
+      'Cần chú ý đặt và đối chiếu điều kiện xác định trước khi kết luận nghiệm của bài toán.',
+  },
+  {
+    id: 'alg-word-setup',
+    label: 'Lập phương trình còn lúng túng',
+    content:
+      'Cần rèn thêm kỹ năng đọc hiểu đề và chọn ẩn khi giải bài toán bằng cách lập phương trình.',
+  },
+  {
+    id: 'alg-slow-pace',
+    label: 'Tốc độ làm bài còn chậm',
+    content:
+      'Cần tăng cường luyện tập các dạng bài quen thuộc để cải thiện tốc độ tính toán khi kiểm tra.',
+  },
+  {
+    id: 'alg-factoring',
+    label: 'Cần ôn hằng đẳng thức',
+    content:
+      'Cần ôn lại các hằng đẳng thức đáng nhớ và phương pháp phân tích đa thức thành nhân tử.',
+  },
+  {
+    id: 'alg-check-result',
+    label: 'Chưa quen soát lại bài',
+    content:
+      'Nên hình thành thói quen thử lại nghiệm và soát lỗi tính toán sau khi hoàn thành mỗi câu.',
+  },
+  {
+    id: 'alg-advanced-practice',
+    label: 'Cần thêm bài nâng cao',
+    content:
+      'Đã nắm vững kiến thức cơ bản, cần thử sức thêm các bài Đại số vận dụng cao để bứt phá.',
   },
 ];
 
-export const GEOMETRY_SUGGESTIONS: ReviewSuggestionItem[] = [
+export const GEOMETRY_SUGGESTION_POOL: ReviewSuggestionItem[] = [
   {
     id: 'geo-proof',
     label: 'Tư duy chứng minh tốt',
@@ -85,6 +151,42 @@ export const GEOMETRY_SUGGESTIONS: ReviewSuggestionItem[] = [
     label: 'Vẽ hình cẩn thận',
     content:
       'Vẽ hình chính xác, trình bày lời giải mạch lạc và ký hiệu đầy đủ trên hình.',
+  },
+  {
+    id: 'geo-spatial',
+    label: 'Nhận diện hình tốt',
+    content:
+      'Quan sát và nhận diện nhanh các tính chất, mối liên hệ giữa các yếu tố trên hình vẽ.',
+  },
+  {
+    id: 'geo-apply-theorem',
+    label: 'Vận dụng định lý linh hoạt',
+    content:
+      'Ghi nhớ chắc các định lý trọng tâm và biết áp dụng đúng vào từng bước chứng minh.',
+  },
+  {
+    id: 'geo-clean-layout',
+    label: 'Lập luận chặt chẽ',
+    content:
+      'Chuỗi suy luận Hình học logic, nêu rõ căn cứ và giả thiết ở mỗi bước giải.',
+  },
+  {
+    id: 'geo-progress',
+    label: 'Tiến bộ phần chứng minh',
+    content:
+      'Khả năng phân tích bài toán Hình học cải thiện rõ rệt, tự tin hơn khi làm các ý khó.',
+  },
+  {
+    id: 'geo-aux-line',
+    label: 'Biết gợi mở đường phụ',
+    content:
+      'Có trực giác Hình học tốt, biết kẻ thêm đường phụ hợp lý ở các bài toán vận dụng.',
+  },
+  {
+    id: 'geo-calc-length',
+    label: 'Tính góc và độ dài chuẩn',
+    content:
+      'Áp dụng thành thạo công thức tính số đo góc, độ dài đoạn thẳng và diện tích hình.',
   },
   {
     id: 'geo-draw-skill',
@@ -104,7 +206,43 @@ export const GEOMETRY_SUGGESTIONS: ReviewSuggestionItem[] = [
     content:
       'Cần luyện thêm các bài toán Hình học tổng hợp có nhiều bước suy luận để nâng điểm số.',
   },
+  {
+    id: 'geo-missing-reason',
+    label: 'Lập luận còn thiếu căn cứ',
+    content:
+      'Một số bước chứng minh còn nhảy ý, cần ghi rõ lý do hoặc định lý sử dụng kèm theo.',
+  },
+  {
+    id: 'geo-symbols',
+    label: 'Cần chú ý ký hiệu hình',
+    content:
+      'Cần cẩn thận hơn khi ghi ký hiệu góc, đoạn thẳng và tam giác đồng dạng để tránh mất điểm.',
+  },
+  {
+    id: 'geo-special-case',
+    label: 'Hay ngộ nhận từ hình vẽ',
+    content:
+      'Cần tránh suy luận trực tiếp theo mắt nhìn trên hình vẽ khi chưa có chứng minh chặt chẽ.',
+  },
+  {
+    id: 'geo-reverse-think',
+    label: 'Cần tập suy luận ngược',
+    content:
+      'Nên rèn thói quen phân tích từ kết luận đi ngược lên giả thiết để dễ tìm hướng chứng minh.',
+  },
+  {
+    id: 'geo-unit-check',
+    label: 'Còn nhầm đơn vị đo',
+    content:
+      'Khi tính chu vi và diện tích cần kiểm tra thống nhất đơn vị trước khi thay số tính toán.',
+  },
 ];
+
+export const ALGEBRA_SUGGESTIONS: ReviewSuggestionItem[] =
+  ALGEBRA_SUGGESTION_POOL;
+
+export const GEOMETRY_SUGGESTIONS: ReviewSuggestionItem[] =
+  GEOMETRY_SUGGESTION_POOL;
 
 export interface HomeworkStatusMeta {
   value: HomeworkStatus;
@@ -168,7 +306,7 @@ export const HOMEWORK_STATUS_OPTIONS: HomeworkStatusMeta[] = [
 export interface ReportStatusMeta {
   value: ReportStatus;
   label: string;
-  tagColor: 'default' | 'processing' | 'success';
+  tagColor: 'default' | 'processing' | 'warning' | 'success';
   dotColor: string;
 }
 
@@ -184,6 +322,12 @@ export const REPORT_STATUS_META: Record<ReportStatus, ReportStatusMeta> = {
     label: 'Đã gửi',
     tagColor: 'processing',
     dotColor: '#2563eb',
+  },
+  PENDING_VERIFY: {
+    value: 'PENDING_VERIFY',
+    label: 'Chờ xác nhận',
+    tagColor: 'warning',
+    dotColor: '#d97706',
   },
   PAID: {
     value: 'PAID',

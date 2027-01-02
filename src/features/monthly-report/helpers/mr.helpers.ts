@@ -2,6 +2,7 @@ import type {
   AttendanceStatus,
   DailyFeedbackRecord,
   HomeworkStatus,
+  ReviewSuggestionItem,
   SessionRecord,
 } from '../types/mr.types';
 
@@ -209,4 +210,52 @@ export const buildVerifiedPaymentSummary = (params: {
   }
   const ref = params.transactionRef?.trim();
   return ref ? `Đã đối soát • Mã GD: ${ref}` : 'Đã đối soát • Chuyển khoản';
+};
+
+const hashStringToSeed = (input: string): number => {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
+const createMulberry32 = (seed: number): (() => number) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+export const getMonthlySuggestions = (
+  pool: ReviewSuggestionItem[],
+  month: string,
+  seedKey: string,
+  shuffleNonce = 0,
+  count = 5,
+  pinnedIds: string[] = []
+): ReviewSuggestionItem[] => {
+  const rng = createMulberry32(
+    hashStringToSeed(`${month}::${seedKey}::${shuffleNonce}`)
+  );
+  const shuffled = [...pool];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  const picked = shuffled.slice(0, Math.min(count, shuffled.length));
+  if (pinnedIds.length === 0) return picked;
+
+  const pickedIds = new Set(picked.map(item => item.id));
+  const pinnedSet = new Set(pinnedIds);
+  const pinnedExtras = pool.filter(
+    item => pinnedSet.has(item.id) && !pickedIds.has(item.id)
+  );
+
+  return [...picked, ...pinnedExtras];
 };

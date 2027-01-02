@@ -42,12 +42,16 @@ export const formatDateTimeVi = (isoString?: string): string => {
 
 export const buildTransferNote = (
   month: string,
-  studentName: string
+  studentName: string,
+  paymentCode?: string
 ): string => {
   const monthPart = month.split('-')[1] ?? '';
   const monthCode = monthPart ? `T${monthPart}` : 'THANG';
   const cleanName = sanitizeAsciiUpper(studentName);
-  return `HOCPHI ${monthCode} ${cleanName}`.trim().slice(0, 50);
+  const cleanCode = paymentCode?.trim().toUpperCase() ?? '';
+  const base = `HOCPHI ${monthCode} ${cleanName}`.trim();
+  const full = cleanCode ? `${cleanCode} ${base}` : base;
+  return full.slice(0, 50).trim();
 };
 
 export const calculateCrc16Ccitt = (payload: string): string => {

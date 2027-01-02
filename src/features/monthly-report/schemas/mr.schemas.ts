@@ -18,6 +18,13 @@ export const bankAccountSchema = yup.object({
     .max(60, 'Tên chủ tài khoản tối đa 60 ký tự'),
 });
 
+export const bankAccountUpdateSchema = bankAccountSchema.shape({
+  currentPassword: yup
+    .string()
+    .required('Vui lòng nhập mật khẩu hiện tại để xác thực')
+    .min(1, 'Vui lòng nhập mật khẩu hiện tại để xác thực'),
+});
+
 export const monthlyReportSchema = yup.object({
   studentName: yup.string().trim().required('Thiếu tên học sinh'),
   parentName: yup.string().trim().required('Vui lòng nhập tên phụ huynh'),
@@ -59,7 +66,6 @@ export const monthlyReportSchema = yup.object({
     .trim()
     .required('Vui lòng nhập nội dung chuyển khoản')
     .max(50, 'Nội dung chuyển khoản tối đa 50 ký tự'),
-  bankAccount: bankAccountSchema.required(),
 });
 
 export const createMarkPaidSchema = (expectedAmount: number) =>
@@ -103,4 +109,7 @@ export const createMarkPaidSchema = (expectedAmount: number) =>
   });
 
 export type BankAccountFormValues = yup.InferType<typeof bankAccountSchema>;
+export type BankAccountUpdateFormValues = yup.InferType<
+  typeof bankAccountUpdateSchema
+>;
 export type MonthlyReportFormValues = yup.InferType<typeof monthlyReportSchema>;

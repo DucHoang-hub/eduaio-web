@@ -1,5 +1,5 @@
-import { CheckOutlined } from '@ant-design/icons';
-import { Input, Tag } from 'antd';
+import { CheckOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Input, Tag } from 'antd';
 import { type FC } from 'react';
 
 import type { ReviewSuggestionItem } from '../types/mr.types';
@@ -11,6 +11,7 @@ type TagPickerProps = {
   selectedTagIds: string[];
   value: string;
   onChange: (nextValue: string, nextTagIds: string[]) => void;
+  onShuffle?: () => void;
   disabled?: boolean;
 };
 
@@ -21,6 +22,7 @@ const TagPicker: FC<TagPickerProps> = ({
   selectedTagIds,
   value,
   onChange,
+  onShuffle,
   disabled = false,
 }) => {
   const handleToggleTag = (item: ReviewSuggestionItem, checked: boolean) => {
@@ -48,9 +50,26 @@ const TagPicker: FC<TagPickerProps> = ({
     <div className="suggestion-tag-picker">
       <div className="suggestion-tag-picker__header">
         <span className="suggestion-tag-picker__title">{title}</span>
-        <span className="suggestion-tag-picker__hint">
-          Chọn nhanh gợi ý để ghép câu
-        </span>
+        {onShuffle ? (
+          <div className="suggestion-tag-picker__header-right">
+            <span className="suggestion-tag-picker__hint">
+              Chọn nhanh gợi ý để ghép câu
+            </span>
+            <Button
+              type="link"
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={onShuffle}
+              disabled={disabled}
+            >
+              Đổi gợi ý
+            </Button>
+          </div>
+        ) : (
+          <span className="suggestion-tag-picker__hint">
+            Chọn nhanh gợi ý để ghép câu
+          </span>
+        )}
       </div>
 
       <div className="suggestion-tag-picker__tags">

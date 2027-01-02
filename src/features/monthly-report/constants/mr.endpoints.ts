@@ -3,6 +3,8 @@ export const MonthlyReportEndpoints = {
   UPSERT_REPORT: '/monthly-reports',
   DELETE_REPORT: '/monthly-reports',
   SEND_REPORTS: '/monthly-reports/send',
+  CLAIM_PAYMENT: '/monthly-reports/claim-payment',
+  REJECT_PAYMENT: '/monthly-reports/reject-payment',
   MARK_PAID: '/monthly-reports/pay',
   BANK_CONFIG: '/monthly-reports/bank-config',
 } as const;

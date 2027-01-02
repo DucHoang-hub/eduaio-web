@@ -3,12 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryHookOptions } from '@/types/app.types';
 
 import {
+  claimMonthlyReportPaymentApi,
   deleteDailyFeedbackApi,
   deleteMonthlyReportApi,
   getBankConfigApi,
   getDailyFeedbacksApi,
   getMonthlyReportsApi,
   markMonthlyReportPaidApi,
+  rejectMonthlyReportPaymentApi,
   sendMonthlyReportsApi,
   updateBankConfigApi,
   upsertDailyFeedbackApi,
@@ -19,12 +21,14 @@ import { normalizeSessionRecords } from '../helpers/mr.helpers';
 import { useMonthlyReportStore } from '../stores/mr.store';
 import type {
   BankAccountInfo,
+  ClaimPaymentRequest,
   DailyFeedbackRecord,
   DeleteDailyFeedbackParams,
   GetDailyFeedbacksParams,
   GetMonthlyReportsParams,
   MarkMonthlyReportPaidRequest,
   MonthlyReport,
+  RejectPaymentRequest,
   UpdateBankConfigRequest,
   UpsertDailyFeedbackPayload,
   UpsertMonthlyReportPayload,
@@ -79,6 +83,26 @@ const normalizeReport = (raw: MonthlyReport): MonthlyReport => {
     tuitionAmount: Number.isFinite(Number(raw.tuitionAmount))
       ? Number(raw.tuitionAmount)
       : 0,
+    paymentCode: raw.paymentCode ?? undefined,
+    qrPayload:
+      typeof raw.qrPayload === 'string'
+        ? raw.qrPayload
+        : (raw.qrPayload ?? null),
+    claimedAmount:
+      raw.claimedAmount !== undefined && raw.claimedAmount !== null
+        ? Number(raw.claimedAmount)
+        : null,
+    claimedMethod:
+      raw.claimedMethod === 'CASH' || raw.claimedMethod === 'TRANSFER'
+        ? raw.claimedMethod
+        : null,
+    claimedTransactionRef: raw.claimedTransactionRef ?? null,
+    claimedNote: raw.claimedNote ?? null,
+    claimedAt: raw.claimedAt ?? null,
+    claimedBy:
+      raw.claimedBy !== undefined && raw.claimedBy !== null
+        ? Number(raw.claimedBy)
+        : null,
     paidAmount:
       raw.paidAmount !== undefined && raw.paidAmount !== null
         ? Number(raw.paidAmount)
@@ -93,6 +117,12 @@ const normalizeReport = (raw: MonthlyReport): MonthlyReport => {
       raw.verifiedBy !== undefined && raw.verifiedBy !== null
         ? Number(raw.verifiedBy)
         : undefined,
+    verifiedAt: raw.verifiedAt ?? null,
+    paymentSource:
+      raw.paymentSource === 'MANUAL' || raw.paymentSource === 'WEBHOOK'
+        ? raw.paymentSource
+        : null,
+    rejectReason: raw.rejectReason ?? null,
     bankAccount: normalizeBankAccount(raw.bankAccount),
   };
 };
@@ -180,6 +210,52 @@ export const useSendMonthlyReports = () => {
   });
 };
 
+export const useClaimMonthlyReportPayment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['claimMonthlyReportPaymentApi'],
+    mutationFn: async (
+      payload: ClaimPaymentRequest
+    ): Promise<MonthlyReport> => {
+      const res = await claimMonthlyReportPaymentApi(payload);
+      const data = unwrapMonthlyReportData<MonthlyReport>(res.data);
+      if (!data?.id) {
+        throw new Error('Phản hồi gửi báo đã chuyển khoản không hợp lệ.');
+      }
+      const normalized = normalizeReport(data);
+      useMonthlyReportStore.getState().upsertReport(normalized);
+      return normalized;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
+    },
+  });
+};
+
+export const useRejectMonthlyReportPayment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['rejectMonthlyReportPaymentApi'],
+    mutationFn: async (
+      payload: RejectPaymentRequest
+    ): Promise<MonthlyReport> => {
+      const res = await rejectMonthlyReportPaymentApi(payload);
+      const data = unwrapMonthlyReportData<MonthlyReport>(res.data);
+      if (!data?.id) {
+        throw new Error('Phản hồi từ chối xác nhận thanh toán không hợp lệ.');
+      }
+      const normalized = normalizeReport(data);
+      useMonthlyReportStore.getState().upsertReport(normalized);
+      return normalized;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['getMonthlyReportsApi'] });
+    },
+  });
+};
+
 export const useMarkMonthlyReportPaid = () => {
   const queryClient = useQueryClient();
 
@@ -248,6 +324,25 @@ export const fetchDailyFeedbacksList = async (
   const res = await getDailyFeedbacksApi(params);
   const raw = unwrapMonthlyReportData<DailyFeedbackRecord[]>(res.data);
   return Array.isArray(raw) ? raw : [];
+};
+
+export const useGetClassDailyFeedbacks = (
+  classId?: string | number,
+  month?: string
+) => {
+  const numericClassId = Number(classId);
+  const enabled =
+    Number.isFinite(numericClassId) && numericClassId > 0 && Boolean(month);
+
+  return useQuery<DailyFeedbackRecord[]>({
+    queryKey: ['getClassDailyFeedbacksApi', String(classId ?? ''), month ?? ''],
+    queryFn: () =>
+      fetchDailyFeedbacksList({
+        classId: numericClassId,
+        month,
+      }),
+    enabled,
+  });
 };
 
 export const useUpsertDailyFeedback = () => {

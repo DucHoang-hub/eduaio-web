@@ -1,8 +1,13 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { EMPTY_BANK_ACCOUNT } from '../constants/mr.const';
 import type { BankAccountInfo, MonthlyReport } from '../types/mr.types';
+
+try {
+  localStorage.removeItem('eduaio_monthly_reports_storage');
+} catch {
+  // Ignore storage access errors
+}
 
 interface MonthlyReportState {
   reports: MonthlyReport[];
@@ -15,65 +20,56 @@ interface MonthlyReportState {
 }
 
 export const useMonthlyReportStore = create<MonthlyReportState>()(
-  persist(
-    (set, get) => ({
-      reports: [],
-      defaultBankAccount: { ...EMPTY_BANK_ACCOUNT },
+  (set, get) => ({
+    reports: [],
+    defaultBankAccount: { ...EMPTY_BANK_ACCOUNT },
 
-      setReports: reports => {
-        set({ reports });
-      },
+    setReports: reports => {
+      set({ reports });
+    },
 
-      upsertReport: report => {
-        const existingIndex = get().reports.findIndex(
-          item => item.id === report.id
-        );
+    upsertReport: report => {
+      const existingIndex = get().reports.findIndex(
+        item => item.id === report.id
+      );
 
-        if (existingIndex >= 0) {
-          set(state => ({
-            reports: state.reports.map(item =>
-              item.id === report.id ? report : item
-            ),
-          }));
-          return report;
-        }
-
+      if (existingIndex >= 0) {
         set(state => ({
-          reports: [report, ...state.reports],
+          reports: state.reports.map(item =>
+            item.id === report.id ? report : item
+          ),
         }));
         return report;
-      },
+      }
 
-      removeReport: id => {
-        set(state => ({
-          reports: state.reports.filter(item => item.id !== id),
-        }));
-      },
+      set(state => ({
+        reports: [report, ...state.reports],
+      }));
+      return report;
+    },
 
-      setDefaultBankAccount: bankAccount => {
-        set({
-          defaultBankAccount: {
-            bankBin: bankAccount.bankBin ?? '',
-            bankShortName: bankAccount.bankShortName ?? '',
-            accountNumber: bankAccount.accountNumber ?? '',
-            accountName: bankAccount.accountName ?? '',
-          },
-        });
-      },
+    removeReport: id => {
+      set(state => ({
+        reports: state.reports.filter(item => item.id !== id),
+      }));
+    },
 
-      resetReports: () => {
-        set({
-          reports: [],
-          defaultBankAccount: { ...EMPTY_BANK_ACCOUNT },
-        });
-      },
-    }),
-    {
-      name: 'eduaio_monthly_reports_storage',
-      partialize: state => ({
-        defaultBankAccount: state.defaultBankAccount,
-      }),
-      storage: createJSONStorage(() => localStorage),
-    }
-  )
+    setDefaultBankAccount: bankAccount => {
+      set({
+        defaultBankAccount: {
+          bankBin: bankAccount.bankBin ?? '',
+          bankShortName: bankAccount.bankShortName ?? '',
+          accountNumber: bankAccount.accountNumber ?? '',
+          accountName: bankAccount.accountName ?? '',
+        },
+      });
+    },
+
+    resetReports: () => {
+      set({
+        reports: [],
+        defaultBankAccount: { ...EMPTY_BANK_ACCOUNT },
+      });
+    },
+  })
 );

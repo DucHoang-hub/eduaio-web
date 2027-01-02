@@ -6,7 +6,7 @@ export type PaymentMethod = 'TRANSFER' | 'CASH';
 
 export type ClassType = 'SCHOOL' | 'TUTOR';
 
-export type ReportStatus = 'DRAFT' | 'SENT' | 'PAID';
+export type ReportStatus = 'DRAFT' | 'SENT' | 'PENDING_VERIFY' | 'PAID';
 
 export interface SessionRecord {
   id?: number;
@@ -68,6 +68,14 @@ export interface MonthlyReport {
   transferNote: string;
   bankAccount: BankAccountInfo;
   status: ReportStatus;
+  paymentCode?: string;
+  qrPayload?: string | null;
+  claimedAmount?: number | null;
+  claimedMethod?: PaymentMethod | null;
+  claimedTransactionRef?: string | null;
+  claimedNote?: string | null;
+  claimedAt?: string | null;
+  claimedBy?: number | null;
   sentAt?: string;
   paidAt?: string;
   paidAmount?: number;
@@ -75,6 +83,9 @@ export interface MonthlyReport {
   transactionRef?: string;
   paymentNote?: string;
   verifiedBy?: number;
+  verifiedAt?: string | null;
+  paymentSource?: 'MANUAL' | 'WEBHOOK' | null;
+  rejectReason?: string | null;
   updatedAt: string;
 }
 
@@ -104,12 +115,29 @@ export interface MarkMonthlyReportPaidRequest {
   paidAt?: string;
 }
 
-export type UpdateBankConfigRequest = BankAccountInfo;
+export interface ClaimPaymentRequest {
+  id: string;
+  paidAmount: number;
+  paymentMethod: PaymentMethod;
+  transactionRef?: string;
+  paymentNote?: string;
+}
+
+export interface RejectPaymentRequest {
+  id: string;
+  reason: string;
+}
+
+export interface UpdateBankConfigRequest extends BankAccountInfo {
+  currentPassword: string;
+  applyToDrafts?: boolean;
+}
 
 export interface MonthlyReportStats {
   total: number;
   draft: number;
   sent: number;
+  pendingVerify: number;
   paid: number;
 }
 
